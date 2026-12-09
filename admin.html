@@ -63,7 +63,7 @@
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 7px 10px; }
     .btn-danger:hover { background: var(--danger); color: #fff; }
 
-    .grid-layout { display: grid; grid-template-columns: 370px 1fr; gap: 24px; }
+    .grid-layout { display: grid; grid-template-columns: 1fr 370px; gap: 24px; }
     @media (max-width: 960px) { .grid-layout { grid-template-columns: 1fr; } }
 
     .card {
@@ -136,14 +136,64 @@
     </header>
 
     <div class="grid-layout">
+      <!-- KOLOM KIRI ADMIN: DAFTAR KARTU APLIKASI -->
+      <div class="card" style="align-self:start;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <h2 style="border:none; margin:0; padding:0;">🗂️ Daftar Kartu Aplikasi</h2>
+          <button type="button" class="btn btn-primary" id="addMenuBtn">+ Tambah Aplikasi</button>
+        </div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
+          *Urutan kolom: <b>Ikon/URL</b> | <b>Nama Aplikasi</b> | <b>Link Tujuan</b> | <b>Status (FREE / PAID)</b>. Klik <b>Simpan ke Database</b> setelah mengedit.
+        </p>
+        <div id="menuList" class="item-list"></div>
+      </div>
+
+      <!-- KOLOM KANAN ADMIN: PENGATURAN UMUM DI ATAS & KOLOM INFO 3 BARIS DI BAWAH -->
       <div>
-        <!-- Pengaturan Kolom Kanan (3 Baris) -->
+        <!-- 1. Pengaturan Tampilan Umum (Atas) -->
         <div class="card">
-          <h2>✨ Kolom Kanan Header (3 Baris)</h2>
+          <h2>🎨 Pengaturan Tampilan Umum</h2>
+          <div class="form-group">
+            <label>Judul Website / Tab</label>
+            <input type="text" id="siteTitle">
+          </div>
+          <div class="form-group">
+            <label>Ikon Header Pencarian (Emoji atau URL Logo)</label>
+            <input type="text" id="headerIcon" placeholder="🚀 atau https://.../logo.png">
+          </div>
+          <div class="form-group">
+            <label>Label Header Pencarian</label>
+            <input type="text" id="headerLabel">
+          </div>
+          <div class="form-group">
+            <label>Placeholder Pencarian</label>
+            <input type="text" id="searchPlaceholder">
+          </div>
+          <div class="form-group">
+            <label>Teks Copyright Footer</label>
+            <input type="text" id="footerText" placeholder="Copyright @ 2026. Buana Media.">
+          </div>
+          <div class="form-group">
+            <label>Tema Default Pengunjung Baru</label>
+            <select id="defaultTheme">
+              <option value="system">System (Ikuti Perangkat)</option>
+              <option value="dark">Dark (Gelap)</option>
+              <option value="light">Light (Terang)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Jumlah Kolom Grid (Desktop)</label>
+            <input type="number" id="gridCols" min="1" max="5">
+          </div>
+        </div>
+
+        <!-- 2. Pengaturan Kolom Kiri Header 3 Baris (Bawah) -->
+        <div class="card">
+          <h2>✨ Kolom Kiri Header (Info & Profil 3 Baris)</h2>
           <div class="form-group">
             <label>Baris 1: Judul Utama</label>
             <input type="text" id="rightRow1Title" placeholder="👑 Pusat *Alat* & Sumber Daya *Konten* Kreator ⭐">
-            <div class="hint">*Apit kata dengan tanda bintang (*kata*) untuk memberi warna kuning emas.</div>
+            <div class="hint">*Apit kata dengan tanda bintang (*kata*) untuk memberi warna biru.</div>
           </div>
           <div class="form-group">
             <label>Baris 2: Teks Efek Mengetik (1 Kalimat per Baris)</label>
@@ -172,55 +222,6 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
             <input type="url" id="rightAdminUrl" placeholder="https://wa.me/6287884242420">
           </div>
         </div>
-
-        <!-- Pengaturan Umum -->
-        <div class="card">
-          <h2>🎨 Pengaturan Tampilan Umum</h2>
-          <div class="form-group">
-            <label>Judul Website / Tab</label>
-            <input type="text" id="siteTitle">
-          </div>
-          <div class="form-group">
-            <label>Ikon Header Kiri (Emoji atau URL Logo)</label>
-            <input type="text" id="headerIcon" placeholder="🚀 atau https://.../logo.png">
-          </div>
-          <div class="form-group">
-            <label>Label Header Kiri</label>
-            <input type="text" id="headerLabel">
-          </div>
-          <div class="form-group">
-            <label>Placeholder Pencarian</label>
-            <input type="text" id="searchPlaceholder">
-          </div>
-          <div class="form-group">
-            <label>Teks Copyright Footer</label>
-            <input type="text" id="footerText" placeholder="Copyright @ 2026. Buana Media.">
-          </div>
-          <div class="form-group">
-            <label>Tema Default Pengunjung Baru</label>
-            <select id="defaultTheme">
-              <option value="system">System (Ikuti Perangkat)</option>
-              <option value="dark">Dark (Gelap)</option>
-              <option value="light">Light (Terang)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Jumlah Kolom Grid (Desktop)</label>
-            <input type="number" id="gridCols" min="1" max="5">
-          </div>
-        </div>
-      </div>
-
-      <!-- Daftar Menu & Link -->
-      <div class="card" style="align-self:start;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
-          <h2 style="border:none; margin:0; padding:0;">🗂️ Daftar Kartu Aplikasi</h2>
-          <button type="button" class="btn btn-primary" id="addMenuBtn">+ Tambah Aplikasi</button>
-        </div>
-        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
-          *Urutan kolom: <b>Ikon/URL</b> | <b>Nama Aplikasi</b> | <b>Link Tujuan</b> | <b>Status (FREE / PAID)</b>. Klik <b>Simpan ke Database</b> setelah mengedit.
-        </p>
-        <div id="menuList" class="item-list"></div>
       </div>
     </div>
   </div>
