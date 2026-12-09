@@ -36,7 +36,7 @@
       margin-bottom: 16px; display: none;
     }
 
-    .dashboard { display: none; max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .dashboard { display: none; max-width: 1200px; margin: 0 auto; padding: 24px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 16px; background: var(--panel); padding: 20px 24px; border-radius: 18px;
@@ -63,11 +63,12 @@
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 7px 10px; }
     .btn-danger:hover { background: var(--danger); color: #fff; }
 
-    .grid-layout { display: grid; grid-template-columns: 330px 1fr; gap: 24px; }
-    @media (max-width: 920px) { .grid-layout { grid-template-columns: 1fr; } }
+    .grid-layout { display: grid; grid-template-columns: 350px 1fr; gap: 24px; }
+    @media (max-width: 940px) { .grid-layout { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+      margin-bottom: 20px;
     }
     .card h2 {
       font-size: 1rem; font-weight: 700; margin-bottom: 16px; padding-bottom: 12px;
@@ -76,11 +77,11 @@
 
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input[type="text"], input[type="url"], input[type="number"], input[type="email"], input[type="password"], select {
+    input[type="text"], input[type="url"], input[type="number"], input[type="email"], input[type="password"], select, textarea {
       width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
       padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; outline: none; transition: 0.2s;
     }
-    input:focus, select:focus { border-color: var(--accent); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
     .item-list { display: flex; flex-direction: column; gap: 12px; }
     .menu-row {
@@ -134,43 +135,76 @@
     </header>
 
     <div class="grid-layout">
-      <div class="card">
-        <h2>🎨 Pengaturan Tampilan</h2>
-        <div class="form-group">
-          <label>Judul Website / Tab</label>
-          <input type="text" id="siteTitle">
+      <div>
+        <!-- Pengaturan Umum -->
+        <div class="card">
+          <h2>🎨 Pengaturan Tampilan</h2>
+          <div class="form-group">
+            <label>Judul Website / Tab</label>
+            <input type="text" id="siteTitle">
+          </div>
+          <div class="form-group">
+            <label>Ikon Header (Emoji atau URL Logo)</label>
+            <input type="text" id="headerIcon" placeholder="🚀 atau https://.../logo.png">
+          </div>
+          <div class="form-group">
+            <label>Label Header Atas</label>
+            <input type="text" id="headerLabel">
+          </div>
+          <div class="form-group">
+            <label>Placeholder Pencarian</label>
+            <input type="text" id="searchPlaceholder">
+          </div>
+          <div class="form-group">
+            <label>Teks Copyright Footer</label>
+            <input type="text" id="footerText" placeholder="Copyright @ 2026. Buana Media.">
+          </div>
+          <div class="form-group">
+            <label>Tema Default Pengunjung Baru</label>
+            <select id="defaultTheme">
+              <option value="system">System (Ikuti Perangkat)</option>
+              <option value="dark">Dark (Gelap)</option>
+              <option value="light">Light (Terang)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Jumlah Kolom Grid (Desktop)</label>
+            <input type="number" id="gridCols" min="1" max="5">
+          </div>
         </div>
-        <div class="form-group">
-          <label>Ikon Header (Emoji atau URL Logo)</label>
-          <input type="text" id="headerIcon" placeholder="🚀 atau https://.../logo.png">
-        </div>
-        <div class="form-group">
-          <label>Label Header Atas</label>
-          <input type="text" id="headerLabel">
-        </div>
-        <div class="form-group">
-          <label>Placeholder Pencarian</label>
-          <input type="text" id="searchPlaceholder">
-        </div>
-        <div class="form-group">
-          <label>Teks Copyright Footer</label>
-          <input type="text" id="footerText" placeholder="Copyright @ 2026. Buana Media.">
-        </div>
-        <div class="form-group">
-          <label>Tema Default Pengunjung Baru</label>
-          <select id="defaultTheme">
-            <option value="system">System (Ikuti Perangkat)</option>
-            <option value="dark">Dark (Gelap)</option>
-            <option value="light">Light (Terang)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Jumlah Kolom Grid (Desktop)</label>
-          <input type="number" id="gridCols" min="1" max="5">
+
+        <!-- Pengaturan Kolom Kanan (Running Text / Gambar) -->
+        <div class="card">
+          <h2>📢 Kolom Kanan Header (Info / Banner)</h2>
+          <div class="form-group">
+            <label>Mode Tampilan Kolom Kanan</label>
+            <select id="rightBoxMode">
+              <option value="text">Running Text (Teks Berjalan)</option>
+              <option value="image">Banner Gambar (Menyesuaikan Kolom)</option>
+              <option value="hidden">Sembunyikan Kolom Kanan (1 Kolom Penuh)</option>
+            </select>
+          </div>
+          <div class="form-group" id="groupRightText">
+            <label>Isi Running Text</label>
+            <textarea id="rightRunningText" rows="3" placeholder="Selamat datang di Portal Aplikasi Buana Media! Gunakan fitur pencarian atau tandai aplikasi favorit Anda..."></textarea>
+          </div>
+          <div class="form-group" id="groupRightSpeed">
+            <label>Kecepatan Jalan Teks (Detik, makin kecil makin cepat)</label>
+            <input type="number" id="rightTextSpeed" min="5" max="60" value="18">
+          </div>
+          <div class="form-group" id="groupRightImage" style="display:none;">
+            <label>URL Gambar Banner</label>
+            <input type="url" id="rightImageUrl" placeholder="https://.../banner.jpg">
+          </div>
+          <div class="form-group">
+            <label>Link Tujuan Saat Diklik (Opsional)</label>
+            <input type="url" id="rightLinkUrl" placeholder="https://buanamedia.my.id">
+          </div>
         </div>
       </div>
 
-      <div class="card">
+      <!-- Daftar Menu & Link -->
+      <div class="card" style="align-self:start;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
           <h2 style="border:none; margin:0; padding:0;">🗂️ Daftar Kartu Aplikasi</h2>
           <button type="button" class="btn btn-primary" id="addMenuBtn">+ Tambah Aplikasi</button>
@@ -213,6 +247,11 @@
       footerText: 'Copyright @ 2026. Buana Media.',
       defaultTheme: 'system',
       gridCols: 4,
+      rightBoxMode: 'text',
+      rightRunningText: 'Selamat datang di Portal Aplikasi Buana Media • Temukan berbagai alat bantu kreatif & produktivitas Anda di sini!',
+      rightTextSpeed: 18,
+      rightImageUrl: '',
+      rightLinkUrl: '',
       menus: [
         { id: 1, title: 'STREAMFLOW', icon: '🌊', url: 'https://', badge: 'free' },
         { id: 2, title: 'YT AUTO SCHEDULER', icon: '📅', url: 'https://', badge: 'paid' }
@@ -220,6 +259,14 @@
     };
 
     let currentConfig = JSON.parse(JSON.stringify(defaultConfig));
+
+    function toggleRightModeInputs() {
+      const mode = document.getElementById('rightBoxMode').value;
+      document.getElementById('groupRightText').style.display = mode === 'text' ? 'block' : 'none';
+      document.getElementById('groupRightSpeed').style.display = mode === 'text' ? 'block' : 'none';
+      document.getElementById('groupRightImage').style.display = mode === 'image' ? 'block' : 'none';
+    }
+    document.getElementById('rightBoxMode').addEventListener('change', toggleRightModeInputs);
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -283,6 +330,13 @@
       document.getElementById('footerText').value = currentConfig.footerText ?? 'Copyright @ 2026. Buana Media.';
       document.getElementById('defaultTheme').value = currentConfig.defaultTheme || 'system';
       document.getElementById('gridCols').value = currentConfig.gridCols || 4;
+
+      document.getElementById('rightBoxMode').value = currentConfig.rightBoxMode || 'text';
+      document.getElementById('rightRunningText').value = currentConfig.rightRunningText || '';
+      document.getElementById('rightTextSpeed').value = currentConfig.rightTextSpeed || 18;
+      document.getElementById('rightImageUrl').value = currentConfig.rightImageUrl || '';
+      document.getElementById('rightLinkUrl').value = currentConfig.rightLinkUrl || '';
+      toggleRightModeInputs();
 
       const list = document.getElementById('menuList');
       list.innerHTML = '';
@@ -386,6 +440,12 @@
       currentConfig.footerText = document.getElementById('footerText').value;
       currentConfig.defaultTheme = document.getElementById('defaultTheme').value;
       currentConfig.gridCols = parseInt(document.getElementById('gridCols').value) || 4;
+
+      currentConfig.rightBoxMode = document.getElementById('rightBoxMode').value;
+      currentConfig.rightRunningText = document.getElementById('rightRunningText').value;
+      currentConfig.rightTextSpeed = parseInt(document.getElementById('rightTextSpeed').value) || 18;
+      currentConfig.rightImageUrl = document.getElementById('rightImageUrl').value;
+      currentConfig.rightLinkUrl = document.getElementById('rightLinkUrl').value;
 
       try {
         await set(PORTAL_REF, currentConfig);
