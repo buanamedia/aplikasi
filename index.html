@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Aplikasi Buana Media</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <style>
     :root, [data-theme="dark"] {
       --bg-body: #111319;
-      --bg-body-blur: rgba(17, 19, 25, 0.86);
+      --bg-body-blur: rgba(17, 19, 25, 0.88);
       --bg-surface: #1b1e28;
+      --bg-pill: #232734;
       --bg-card: #181b24;
       --bg-input: #12141c;
       --border-color: rgba(255, 255, 255, 0.08);
@@ -18,6 +19,7 @@
       --text-secondary: #94a3b8;
       --accent: #818cf8;
       --accent-soft: rgba(129, 140, 248, 0.14);
+      --gold: #fbbf24;
       --star-active: #fbbf24;
       --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.35);
       --popover-bg: #262934;
@@ -25,8 +27,9 @@
 
     [data-theme="light"] {
       --bg-body: #f4f6fb;
-      --bg-body-blur: rgba(244, 246, 251, 0.88);
+      --bg-body-blur: rgba(244, 246, 251, 0.9);
       --bg-surface: #ffffff;
+      --bg-pill: #f1f5f9;
       --bg-card: #ffffff;
       --bg-input: #f1f5f9;
       --border-color: rgba(15, 23, 42, 0.09);
@@ -35,6 +38,7 @@
       --text-secondary: #64748b;
       --accent: #6366f1;
       --accent-soft: rgba(99, 102, 241, 0.12);
+      --gold: #d97706;
       --star-active: #eab308;
       --shadow-card: 0 8px 22px rgba(15, 23, 42, 0.06);
       --popover-bg: #ffffff;
@@ -52,7 +56,7 @@
     }
     .wrapper {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       flex: 1;
       display: flex;
@@ -67,20 +71,17 @@
       background: var(--bg-body-blur);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      padding: 20px 0 18px;
+      padding: 18px 0 16px;
       margin-bottom: 14px;
     }
 
     .top-columns {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.1fr 1.1fr;
       gap: 18px;
       align-items: stretch;
     }
-    .top-columns.single-col {
-      grid-template-columns: 1fr;
-    }
-    @media (max-width: 860px) {
+    @media (max-width: 960px) {
       .top-columns { grid-template-columns: 1fr; }
     }
 
@@ -90,7 +91,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 16px 20px;
+      padding: 18px 20px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
@@ -100,7 +101,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       gap: 12px;
     }
     .header-title-group {
@@ -115,11 +116,7 @@
       align-items: center;
       justify-content: center;
     }
-    .header-icon img {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-    }
+    .header-icon img { width: 20px; height: 20px; object-fit: contain; }
     .header-label {
       font-size: 0.76rem;
       font-weight: 800;
@@ -128,57 +125,116 @@
       text-transform: uppercase;
     }
 
-    /* KOLOM KANAN: RUNNING TEXT / BANNER GAMBAR */
-    .right-media-box {
-      position: relative;
+    /* KOLOM KANAN: 3 BARIS SESUAI REFERENSI */
+    .right-info-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: 18px;
+      padding: 14px 18px;
       box-shadow: var(--shadow-card);
-      overflow: hidden;
-      min-height: 98px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      text-decoration: none;
-      color: var(--text-primary);
-      transition: border-color 0.2s;
-    }
-    .right-media-box.clickable:hover {
-      border-color: var(--border-hover);
+      justify-content: center;
+      gap: 10px;
     }
 
-    /* Mode Running Text */
-    .marquee-track {
-      width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
-      padding: 16px 0;
-      display: flex;
-      align-items: center;
-    }
-    .marquee-content {
-      display: inline-block;
-      padding-left: 100%;
-      font-size: 0.95rem;
+    /* Baris 1: Judul dengan sorotan emas */
+    .r-row-1 {
+      font-size: 0.86rem;
       font-weight: 700;
+      text-align: center;
       color: var(--text-primary);
-      animation: marqueeScroll var(--marquee-speed, 18s) linear infinite;
+      letter-spacing: 0.3px;
     }
-    .right-media-box:hover .marquee-content {
-      animation-play-state: paused;
-    }
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
+    .r-row-1 .gold-word {
+      color: var(--gold);
+      font-weight: 800;
     }
 
-    /* Mode Gambar Menyesuaikan Kolom */
-    .right-banner-img {
-      width: 100%;
-      height: 100%;
-      max-height: 112px;
+    /* Baris 2: Kapsul Efek Mengetik */
+    .r-row-2-pill {
+      background: var(--bg-pill);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 7px 18px;
+      min-height: 34px;
+      max-width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .typing-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background-color: var(--gold);
+      margin-left: 3px;
+      animation: blinkCursor 0.75s infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Baris 3: Kapsul Profil, Website & Kontak */
+    .r-row-3-pill {
+      background: var(--bg-pill);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 16px 5px 7px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: 100%;
+    }
+    .r-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
       object-fit: cover;
-      display: block;
+      background: var(--bg-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .r-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .r-meta-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s;
+    }
+    .r-meta-link:hover { color: var(--gold); }
+
+    .r-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border-color);
+    }
+    @media (max-width: 480px) {
+      .r-divider { display: none; }
+      .r-row-3-pill { border-radius: 14px; padding: 8px 12px; }
     }
 
     /* APPEARANCE POPOVER */
@@ -325,7 +381,7 @@
   <div class="wrapper">
     <!-- HEADER STICKY 2 KOLOM -->
     <div class="sticky-top-bar">
-      <div class="top-columns" id="topColumns">
+      <div class="top-columns">
         <!-- KOLOM KIRI: PENCARIAN -->
         <div class="search-box-wrapper">
           <div class="top-header-row">
@@ -370,13 +426,30 @@
           </div>
         </div>
 
-        <!-- KOLOM KANAN: RUNNING TEXT / BANNER GAMBAR -->
-        <a class="right-media-box" id="rightMediaBox" target="_blank" rel="noopener">
-          <div class="marquee-track" id="marqueeTrack">
-            <div class="marquee-content" id="marqueeContent">Selamat datang di Portal Aplikasi Buana Media!</div>
+        <!-- KOLOM KANAN: 3 BARIS -->
+        <div class="right-info-card">
+          <!-- Baris 1 -->
+          <div class="r-row-1" id="rightRow1Title">
+            👑 Pusat <span class="gold-word">Alat</span> & Sumber Daya <span class="gold-word">Konten</span> Kreator ⭐
           </div>
-          <img class="right-banner-img" id="rightBannerImg" alt="Banner" style="display:none;">
-        </a>
+
+          <!-- Baris 2: Typewriter -->
+          <div class="r-row-2-pill">
+            <span class="typing-text" id="typingOutput"></span><span class="typing-cursor"></span>
+          </div>
+
+          <!-- Baris 3: Avatar, Web & Admin -->
+          <div class="r-row-3-pill">
+            <div class="r-avatar" id="rightAvatarBox">👤</div>
+            <a class="r-meta-link" id="rightWebLink" href="https://www.buanamedia.my.id" target="_blank" rel="noopener">
+              <span>🌐</span> <span id="rightWebText">www.buanamedia.my.id</span>
+            </a>
+            <div class="r-divider"></div>
+            <a class="r-meta-link" id="rightAdminLink" target="_blank" rel="noopener">
+              <span>👤</span> <span id="rightAdminText">Admin : 087884242420</span>
+            </a>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -419,11 +492,13 @@
       footerText: 'Copyright @ 2026. Buana Media.',
       defaultTheme: 'system',
       gridCols: 4,
-      rightBoxMode: 'text',
-      rightRunningText: 'Selamat datang di Portal Aplikasi Buana Media!',
-      rightTextSpeed: 18,
-      rightImageUrl: '',
-      rightLinkUrl: '',
+      rightRow1Title: '👑 Pusat *Alat* & Sumber Daya *Konten* Kreator ⭐',
+      rightTypingLines: 'Musik, Visual, SEO — satu tempat untuk semua 🎯\nKumpulan aplikasi kreatif Buana Media 🚀',
+      rightAvatarUrl: '',
+      rightWebText: 'www.buanamedia.my.id',
+      rightWebUrl: 'https://www.buanamedia.my.id',
+      rightAdminText: 'Admin : 087884242420',
+      rightAdminUrl: '',
       menus: []
     };
 
@@ -472,41 +547,92 @@
       return /^https?:\/\//i.test(str) || String(str).startsWith('data:image');
     }
 
-    function updateRightColumn() {
-      const colsWrap = document.getElementById('topColumns');
-      const box = document.getElementById('rightMediaBox');
-      const marqueeTrack = document.getElementById('marqueeTrack');
-      const marqueeContent = document.getElementById('marqueeContent');
-      const bannerImg = document.getElementById('rightBannerImg');
+    // --- EFEK MENGETIK LALU MENGHAPUS (TYPEWRITER) ---
+    let typingSentences = ['Musik, Visual, SEO — satu tempat untuk semua 🎯'];
+    let sentenceIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    let typingTimer = null;
 
-      const mode = config.rightBoxMode || 'text';
-      if (mode === 'hidden') {
-        box.style.display = 'none';
-        colsWrap.classList.add('single-col');
-        return;
+    function runTypewriter() {
+      const outputEl = document.getElementById('typingOutput');
+      if (!outputEl || typingSentences.length === 0) return;
+
+      const currentText = typingSentences[sentenceIndex % typingSentences.length];
+      // Gunakan Array.from agar emoji tidak terpotong setengah karakter
+      const chars = Array.from(currentText);
+
+      if (!isDeleting) {
+        charIndex++;
+        outputEl.textContent = chars.slice(0, charIndex).join('');
+        if (charIndex >= chars.length) {
+          isDeleting = true;
+          typingTimer = setTimeout(runTypewriter, 1800); // Jeda setelah selesai mengetik
+          return;
+        }
+        typingTimer = setTimeout(runTypewriter, 55);
+      } else {
+        charIndex--;
+        outputEl.textContent = chars.slice(0, charIndex).join('');
+        if (charIndex <= 0) {
+          isDeleting = false;
+          sentenceIndex = (sentenceIndex + 1) % typingSentences.length;
+          typingTimer = setTimeout(runTypewriter, 450); // Jeda sebelum mulai kalimat berikutnya
+          return;
+        }
+        typingTimer = setTimeout(runTypewriter, 32);
+      }
+    }
+
+    function formatHighlightText(rawText) {
+      const escaped = String(rawText || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>');
+      return escaped.replace(/\*([^*]+)\*/g, '<span class="gold-word">$1</span>');
+    }
+
+    function renderRightColumn() {
+      document.getElementById('rightRow1Title').innerHTML = formatHighlightText(
+        config.rightRow1Title || '👑 Pusat *Alat* & Sumber Daya *Konten* Kreator ⭐'
+      );
+
+      const rawLines = (config.rightTypingLines || 'Musik, Visual, SEO — satu tempat untuk semua 🎯')
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      const newList = rawLines.length > 0 ? rawLines : ['Portal Aplikasi Buana Media'];
+      if (JSON.stringify(newList) !== JSON.stringify(typingSentences)) {
+        typingSentences = newList;
+        sentenceIndex = 0;
+        charIndex = 0;
+        isDeleting = false;
+        clearTimeout(typingTimer);
+        runTypewriter();
       }
 
-      box.style.display = 'flex';
-      colsWrap.classList.remove('single-col');
-
-      if (config.rightLinkUrl && config.rightLinkUrl.trim() !== '') {
-        box.href = config.rightLinkUrl.trim();
-        box.classList.add('clickable');
+      const avatarBox = document.getElementById('rightAvatarBox');
+      if (config.rightAvatarUrl && isImageUrl(config.rightAvatarUrl)) {
+        avatarBox.innerHTML = '<img src="' + config.rightAvatarUrl + '" alt="Profil">';
       } else {
-        box.removeAttribute('href');
-        box.classList.remove('clickable');
+        avatarBox.textContent = '👤';
       }
 
-      if (mode === 'image' && config.rightImageUrl) {
-        marqueeTrack.style.display = 'none';
-        bannerImg.style.display = 'block';
-        bannerImg.src = config.rightImageUrl;
+      const webLink = document.getElementById('rightWebLink');
+      document.getElementById('rightWebText').textContent = config.rightWebText || 'www.buanamedia.my.id';
+      if (config.rightWebUrl && config.rightWebUrl.trim() !== '') {
+        webLink.href = config.rightWebUrl.trim();
       } else {
-        bannerImg.style.display = 'none';
-        marqueeTrack.style.display = 'flex';
-        marqueeContent.textContent = config.rightRunningText || 'Selamat datang di Portal Aplikasi Buana Media!';
-        const speed = parseInt(config.rightTextSpeed) || 18;
-        marqueeContent.style.setProperty('--marquee-speed', speed + 's');
+        webLink.removeAttribute('href');
+      }
+
+      const adminLink = document.getElementById('rightAdminLink');
+      document.getElementById('rightAdminText').textContent = config.rightAdminText || 'Admin : 087884242420';
+      if (config.rightAdminUrl && config.rightAdminUrl.trim() !== '') {
+        adminLink.href = config.rightAdminUrl.trim();
+      } else {
+        adminLink.removeAttribute('href');
       }
     }
 
@@ -584,7 +710,7 @@
         document.getElementById('footerText').textContent = config.footerText || 'Copyright @ 2026. Buana Media.';
         document.documentElement.style.setProperty('--grid-cols', config.gridCols || 4);
 
-        updateRightColumn();
+        renderRightColumn();
 
         if (!themeInitialized) {
           const savedTheme = localStorage.getItem(THEME_KEY) || config.defaultTheme || 'system';
@@ -602,27 +728,7 @@
     });
 
     applyTheme(localStorage.getItem(THEME_KEY) || 'system');
+    runTypewriter();
   </script>
-
-</script>
-
-<!-- 1. Script Modal Popup & Floating -->
-<script src="https://raw.githack.com/buanamedia/qris/main/qris-popup.js?v=300"></script>
-<script src="https://raw.githack.com/buanamedia/qris/main/qris-floating.js?v=300"></script>
-
-<!-- 2. Script Banner Firebase Realtime (Wajib type="module") -->
-<script type="module" src="https://raw.githack.com/buanamedia/qris/main/qris-banner.js?v=300"></script>
-
-<!-- Pemicu Otomatis Buka Modal -->
-<script>
-window.addEventListener('load', function() {
-setTimeout(function() {
-if (typeof window.openQrisModal === 'function') {
-window.openQrisModal();
-}
-}, 300);
-});
-</script>
-  
 </body>
 </html>
