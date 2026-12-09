@@ -8,6 +8,7 @@
   <style>
     :root, [data-theme="dark"] {
       --bg-body: #111319;
+      --bg-body-blur: rgba(17, 19, 25, 0.86);
       --bg-surface: #1b1e28;
       --bg-card: #181b24;
       --bg-input: #12141c;
@@ -24,6 +25,7 @@
 
     [data-theme="light"] {
       --bg-body: #f4f6fb;
+      --bg-body-blur: rgba(244, 246, 251, 0.88);
       --bg-surface: #ffffff;
       --bg-card: #ffffff;
       --bg-input: #f1f5f9;
@@ -45,7 +47,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 28px 20px 32px;
+      padding: 0 20px 32px;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
     .wrapper {
@@ -57,14 +59,42 @@
       flex-direction: column;
     }
 
+    /* STICKY HEADER 2 KOLOM */
+    .sticky-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-body-blur);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 20px 0 18px;
+      margin-bottom: 14px;
+    }
+
+    .top-columns {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .top-columns.single-col {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 860px) {
+      .top-columns { grid-template-columns: 1fr; }
+    }
+
+    /* KOLOM KIRI: PENCARIAN */
     .search-box-wrapper {
       position: relative;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 18px 20px;
-      margin-bottom: 30px;
+      padding: 16px 20px;
       box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     .top-header-row {
       display: flex;
@@ -98,6 +128,60 @@
       text-transform: uppercase;
     }
 
+    /* KOLOM KANAN: RUNNING TEXT / BANNER GAMBAR */
+    .right-media-box {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      min-height: 98px;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: border-color 0.2s;
+    }
+    .right-media-box.clickable:hover {
+      border-color: var(--border-hover);
+    }
+
+    /* Mode Running Text */
+    .marquee-track {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 16px 0;
+      display: flex;
+      align-items: center;
+    }
+    .marquee-content {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      animation: marqueeScroll var(--marquee-speed, 18s) linear infinite;
+    }
+    .right-media-box:hover .marquee-content {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Mode Gambar Menyesuaikan Kolom */
+    .right-banner-img {
+      width: 100%;
+      height: 100%;
+      max-height: 112px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* APPEARANCE POPOVER */
     .appearance-wrap { position: relative; }
     .theme-trigger-btn {
       background: var(--bg-input);
@@ -125,7 +209,7 @@
       border-radius: 18px;
       padding: 18px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-      z-index: 50;
+      z-index: 60;
       display: none;
     }
     .appearance-popover.open { display: block; animation: popIn 0.16s ease-out; }
@@ -153,24 +237,25 @@
     .preview-light::after { content: ""; width: 72%; height: 64%; border-radius: 5px; background: #ffffff; }
     .popover-note { font-size: 0.76rem; color: var(--text-secondary); }
 
-    .search-row { display: flex; gap: 12px; align-items: center; }
+    .search-row { display: flex; gap: 10px; align-items: center; }
     .input-group { position: relative; flex: 1; }
-    .input-group span.search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 1rem; opacity: 0.75; }
+    .input-group span.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.95rem; opacity: 0.75; }
     #searchInput {
       width: 100%; background: var(--bg-input); border: 1px solid var(--border-color);
-      color: var(--text-primary); padding: 13px 16px 13px 44px; border-radius: 12px;
-      font-size: 0.92rem; outline: none; transition: 0.2s;
+      color: var(--text-primary); padding: 12px 14px 12px 40px; border-radius: 12px;
+      font-size: 0.9rem; outline: none; transition: 0.2s;
     }
     #searchInput:focus { border-color: var(--accent); }
 
     .fav-filter-btn {
       background: var(--accent-soft); border: 1px solid rgba(129, 140, 248, 0.35);
-      color: var(--accent); padding: 13px 18px; border-radius: 12px; font-weight: 700;
-      font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      color: var(--accent); padding: 12px 15px; border-radius: 12px; font-weight: 700;
+      font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 6px;
       white-space: nowrap; transition: 0.2s;
     }
     .fav-filter-btn.active, .fav-filter-btn:hover { background: var(--accent); color: #ffffff; }
 
+    /* GRID APLIKASI */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(var(--grid-cols, 4), minmax(0, 1fr));
@@ -189,7 +274,6 @@
     }
     .menu-card:hover { transform: translateY(-4px); border-color: var(--border-hover); }
 
-    /* TOMBOL FAVORIT POJOK KIRI ATAS */
     .star-btn {
       position: absolute; top: 14px; left: 14px; width: 32px; height: 32px;
       border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border-color);
@@ -199,7 +283,6 @@
     .star-btn:hover { border-color: var(--star-active); color: var(--star-active); }
     .star-btn.starred { color: var(--star-active); border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.14); }
 
-    /* BADGE FREE / PAID POJOK KANAN ATAS */
     .plan-badge {
       position: absolute;
       top: 14px;
@@ -228,7 +311,6 @@
     .card-title { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--text-secondary); }
 
-    /* FOOTER COPYRIGHT */
     .site-footer {
       margin-top: auto;
       padding-top: 44px;
@@ -241,49 +323,64 @@
 </head>
 <body>
   <div class="wrapper">
-    <div class="search-box-wrapper">
-      <div class="top-header-row">
-        <div class="header-title-group">
-          <span class="header-icon" id="headerIcon">🚀</span>
-          <div class="header-label" id="headerLabel">CARI APLIKASI BUANA MEDIA</div>
-        </div>
-
-        <div class="appearance-wrap" id="appearanceWrap">
-          <button type="button" class="theme-trigger-btn" onclick="toggleAppearanceMenu()">
-            <span id="currentThemeIcon">🌓</span> <span id="currentThemeLabel">System</span>
-          </button>
-          <div class="appearance-popover" id="appearancePopover">
-            <div class="popover-title">Appearance</div>
-            <div class="theme-options">
-              <button type="button" class="theme-choice" data-mode="system" onclick="setThemeMode('system')">
-                <div class="theme-preview preview-system"></div>
-                <span>System</span>
-              </button>
-              <button type="button" class="theme-choice" data-mode="dark" onclick="setThemeMode('dark')">
-                <div class="theme-preview preview-dark"></div>
-                <span>Dark</span>
-              </button>
-              <button type="button" class="theme-choice" data-mode="light" onclick="setThemeMode('light')">
-                <div class="theme-preview preview-light"></div>
-                <span>Light</span>
-              </button>
+    <!-- HEADER STICKY 2 KOLOM -->
+    <div class="sticky-top-bar">
+      <div class="top-columns" id="topColumns">
+        <!-- KOLOM KIRI: PENCARIAN -->
+        <div class="search-box-wrapper">
+          <div class="top-header-row">
+            <div class="header-title-group">
+              <span class="header-icon" id="headerIcon">🚀</span>
+              <div class="header-label" id="headerLabel">CARI APLIKASI BUANA MEDIA</div>
             </div>
-            <div class="popover-note">Setting applies to this browser only</div>
+
+            <div class="appearance-wrap" id="appearanceWrap">
+              <button type="button" class="theme-trigger-btn" id="themeTriggerBtn">
+                <span id="currentThemeIcon">🌓</span> <span id="currentThemeLabel">System</span>
+              </button>
+              <div class="appearance-popover" id="appearancePopover">
+                <div class="popover-title">Appearance</div>
+                <div class="theme-options">
+                  <button type="button" class="theme-choice" data-mode="system">
+                    <div class="theme-preview preview-system"></div>
+                    <span>System</span>
+                  </button>
+                  <button type="button" class="theme-choice" data-mode="dark">
+                    <div class="theme-preview preview-dark"></div>
+                    <span>Dark</span>
+                  </button>
+                  <button type="button" class="theme-choice" data-mode="light">
+                    <div class="theme-preview preview-light"></div>
+                    <span>Light</span>
+                  </button>
+                </div>
+                <div class="popover-note">Setting applies to this browser only</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <div class="input-group">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" placeholder="Cari Aplikasi...">
+            </div>
+            <button type="button" class="fav-filter-btn" id="favFilterBtn">
+              ★ Favorit <span id="favCount">0</span>
+            </button>
           </div>
         </div>
-      </div>
 
-      <div class="search-row">
-        <div class="input-group">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" placeholder="Cari Aplikasi...">
-        </div>
-        <button type="button" class="fav-filter-btn" id="favFilterBtn" onclick="toggleFavFilter()">
-          ★ Favorit <span id="favCount">0</span>
-        </button>
+        <!-- KOLOM KANAN: RUNNING TEXT / BANNER GAMBAR -->
+        <a class="right-media-box" id="rightMediaBox" target="_blank" rel="noopener">
+          <div class="marquee-track" id="marqueeTrack">
+            <div class="marquee-content" id="marqueeContent">Selamat datang di Portal Aplikasi Buana Media!</div>
+          </div>
+          <img class="right-banner-img" id="rightBannerImg" alt="Banner" style="display:none;">
+        </a>
       </div>
     </div>
 
+    <!-- DAFTAR KARTU APLIKASI -->
     <div class="menu-grid" id="menuGrid">
       <div class="empty-state">Memuat daftar aplikasi...</div>
     </div>
@@ -294,34 +391,39 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
     const firebaseConfig = {
-      apiKey: "AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ",
-      authDomain: "aplikasi-67284.firebaseapp.com",
-      databaseURL: "https://aplikasi-67284-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "aplikasi-67284",
-      storageBucket: "aplikasi-67284.firebasestorage.app",
-      messagingSenderId: "93937162466",
-      appId: "1:93937162466:web:9450bfe8ebf727044d26bb"
+      apiKey: 'AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ',
+      authDomain: 'aplikasi-67284.firebaseapp.com',
+      databaseURL: 'https://aplikasi-67284-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'aplikasi-67284',
+      storageBucket: 'aplikasi-67284.firebasestorage.app',
+      messagingSenderId: '93937162466',
+      appId: '1:93937162466:web:9450bfe8ebf727044d26bb'
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const PORTAL_REF = ref(db, "portal/settings");
+    const PORTAL_REF = ref(db, 'portal/settings');
 
-    const FAV_KEY = "portal_favorites_v2";
-    const THEME_KEY = "portal_appearance_mode";
+    const FAV_KEY = 'portal_favorites_v2';
+    const THEME_KEY = 'portal_appearance_mode';
 
     let config = {
-      siteTitle: "Portal Aplikasi Buana Media",
-      headerIcon: "🚀",
-      headerLabel: "CARI APLIKASI BUANA MEDIA",
-      searchPlaceholder: "Cari Aplikasi...",
-      footerText: "Copyright @ 2026. Buana Media.",
-      defaultTheme: "system",
+      siteTitle: 'Portal Aplikasi Buana Media',
+      headerIcon: '🚀',
+      headerLabel: 'CARI APLIKASI BUANA MEDIA',
+      searchPlaceholder: 'Cari Aplikasi...',
+      footerText: 'Copyright @ 2026. Buana Media.',
+      defaultTheme: 'system',
       gridCols: 4,
+      rightBoxMode: 'text',
+      rightRunningText: 'Selamat datang di Portal Aplikasi Buana Media!',
+      rightTextSpeed: 18,
+      rightImageUrl: '',
+      rightLinkUrl: '',
       menus: []
     };
 
@@ -329,48 +431,89 @@
     let showOnlyFav = false;
     let themeInitialized = false;
 
-    const systemMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    const systemMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
     function applyTheme(mode) {
-      let effectiveTheme = mode === "system" ? (systemMedia.matches ? "dark" : "light") : mode;
-      document.documentElement.setAttribute("data-theme", effectiveTheme);
-      const labels = { system: ["🌓", "System"], dark: ["🌙", "Dark"], light: ["☀️", "Light"] };
-      document.getElementById("currentThemeIcon").textContent = labels[mode][0];
-      document.getElementById("currentThemeLabel").textContent = labels[mode][1];
-      document.querySelectorAll(".theme-choice").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.mode === mode);
+      let effectiveTheme = mode === 'system' ? (systemMedia.matches ? 'dark' : 'light') : mode;
+      document.documentElement.setAttribute('data-theme', effectiveTheme);
+      const labels = { system: ['🌓', 'System'], dark: ['🌙', 'Dark'], light: ['☀️', 'Light'] };
+      document.getElementById('currentThemeIcon').textContent = labels[mode][0];
+      document.getElementById('currentThemeLabel').textContent = labels[mode][1];
+      document.querySelectorAll('.theme-choice').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
       });
     }
 
-    window.setThemeMode = (mode) => {
-      localStorage.setItem(THEME_KEY, mode);
-      applyTheme(mode);
-    };
+    document.getElementById('themeTriggerBtn').addEventListener('click', () => {
+      document.getElementById('appearancePopover').classList.toggle('open');
+    });
 
-    window.toggleAppearanceMenu = () => {
-      document.getElementById("appearancePopover").classList.toggle("open");
-    };
+    document.querySelectorAll('.theme-choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        localStorage.setItem(THEME_KEY, mode);
+        applyTheme(mode);
+      });
+    });
 
-    document.addEventListener("click", (e) => {
-      const wrap = document.getElementById("appearanceWrap");
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('appearanceWrap');
       if (!wrap.contains(e.target)) {
-        document.getElementById("appearancePopover").classList.remove("open");
+        document.getElementById('appearancePopover').classList.remove('open');
       }
     });
 
-    systemMedia.addEventListener("change", () => {
-      const saved = localStorage.getItem(THEME_KEY) || config.defaultTheme || "system";
-      if (saved === "system") applyTheme("system");
+    systemMedia.addEventListener('change', () => {
+      const saved = localStorage.getItem(THEME_KEY) || config.defaultTheme || 'system';
+      if (saved === 'system') applyTheme('system');
     });
 
     function isImageUrl(str) {
-      return /^https?:\/\//i.test(str) || String(str).startsWith("data:image");
+      return /^https?:\/\//i.test(str) || String(str).startsWith('data:image');
+    }
+
+    function updateRightColumn() {
+      const colsWrap = document.getElementById('topColumns');
+      const box = document.getElementById('rightMediaBox');
+      const marqueeTrack = document.getElementById('marqueeTrack');
+      const marqueeContent = document.getElementById('marqueeContent');
+      const bannerImg = document.getElementById('rightBannerImg');
+
+      const mode = config.rightBoxMode || 'text';
+      if (mode === 'hidden') {
+        box.style.display = 'none';
+        colsWrap.classList.add('single-col');
+        return;
+      }
+
+      box.style.display = 'flex';
+      colsWrap.classList.remove('single-col');
+
+      if (config.rightLinkUrl && config.rightLinkUrl.trim() !== '') {
+        box.href = config.rightLinkUrl.trim();
+        box.classList.add('clickable');
+      } else {
+        box.removeAttribute('href');
+        box.classList.remove('clickable');
+      }
+
+      if (mode === 'image' && config.rightImageUrl) {
+        marqueeTrack.style.display = 'none';
+        bannerImg.style.display = 'block';
+        bannerImg.src = config.rightImageUrl;
+      } else {
+        bannerImg.style.display = 'none';
+        marqueeTrack.style.display = 'flex';
+        marqueeContent.textContent = config.rightRunningText || 'Selamat datang di Portal Aplikasi Buana Media!';
+        const speed = parseInt(config.rightTextSpeed) || 18;
+        marqueeContent.style.setProperty('--marquee-speed', speed + 's');
+      }
     }
 
     function renderMenus() {
-      const query = document.getElementById("searchInput").value.toLowerCase().trim();
-      const grid = document.getElementById("menuGrid");
-      document.getElementById("favCount").textContent = favorites.length;
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const grid = document.getElementById('menuGrid');
+      document.getElementById('favCount').textContent = favorites.length;
 
       const filtered = (config.menus || []).filter(item => {
         const matchText = item.title.toLowerCase().includes(query);
@@ -379,47 +522,47 @@
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">Aplikasi tidak ditemukan.</div>`;
+        grid.innerHTML = '<div class="empty-state">Aplikasi tidak ditemukan.</div>';
         return;
       }
 
       grid.innerHTML = filtered.map(item => {
         const isStarred = favorites.includes(item.id);
         const iconHtml = isImageUrl(item.icon)
-          ? `<img src="${item.icon}" alt="${item.title}">`
+          ? '<img src="' + item.icon + '" alt="' + item.title + '">'
           : item.icon;
-        const badgeType = (item.badge || "free").toLowerCase() === "paid" ? "paid" : "free";
-        const badgeText = badgeType === "paid" ? "PAID" : "FREE";
+        const badgeType = (item.badge || 'free').toLowerCase() === 'paid' ? 'paid' : 'free';
+        const badgeText = badgeType === 'paid' ? 'PAID' : 'FREE';
 
-        return `
-          <a href="${item.url}" class="menu-card">
-            <button type="button" class="star-btn ${isStarred ? "starred" : ""}"
-                    onclick="toggleFavorite(event, ${item.id})" title="Simpan ke Favorit">
-              ${isStarred ? "★" : "☆"}
-            </button>
-            <span class="plan-badge ${badgeType}">${badgeText}</span>
-            <div class="card-icon">${iconHtml}</div>
-            <div class="card-title">${item.title}</div>
-          </a>
-        `;
-      }).join("");
+        return '<a href="' + item.url + '" class="menu-card">' +
+          '<button type="button" class="star-btn ' + (isStarred ? 'starred' : '') + '" data-id="' + item.id + '" title="Simpan ke Favorit">' +
+            (isStarred ? '★' : '☆') +
+          '</button>' +
+          '<span class="plan-badge ' + badgeType + '">' + badgeText + '</span>' +
+          '<div class="card-icon">' + iconHtml + '</div>' +
+          '<div class="card-title">' + item.title + '</div>' +
+        '</a>';
+      }).join('');
+
+      grid.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const id = Number(btn.dataset.id);
+          favorites = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
+          localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+          renderMenus();
+        });
+      });
     }
 
-    window.toggleFavorite = (event, id) => {
-      event.preventDefault();
-      event.stopPropagation();
-      favorites = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
-      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
-      renderMenus();
-    };
-
-    window.toggleFavFilter = () => {
+    document.getElementById('favFilterBtn').addEventListener('click', () => {
       showOnlyFav = !showOnlyFav;
-      document.getElementById("favFilterBtn").classList.toggle("active", showOnlyFav);
+      document.getElementById('favFilterBtn').classList.toggle('active', showOnlyFav);
       renderMenus();
-    };
+    });
 
-    document.getElementById("searchInput").addEventListener("input", renderMenus);
+    document.getElementById('searchInput').addEventListener('input', renderMenus);
 
     onValue(PORTAL_REF, (snapshot) => {
       if (snapshot.exists()) {
@@ -431,32 +574,34 @@
         };
         document.title = config.siteTitle;
 
-        const iconVal = config.headerIcon ?? "🚀";
-        document.getElementById("headerIcon").innerHTML = isImageUrl(iconVal)
-          ? `<img src="${iconVal}" alt="Icon">`
+        const iconVal = config.headerIcon ?? '🚀';
+        document.getElementById('headerIcon').innerHTML = isImageUrl(iconVal)
+          ? '<img src="' + iconVal + '" alt="Icon">'
           : iconVal;
 
-        document.getElementById("headerLabel").textContent = config.headerLabel;
-        document.getElementById("searchInput").placeholder = config.searchPlaceholder;
-        document.getElementById("footerText").textContent = config.footerText || "Copyright @ 2026. Buana Media.";
-        document.documentElement.style.setProperty("--grid-cols", config.gridCols || 4);
+        document.getElementById('headerLabel').textContent = config.headerLabel;
+        document.getElementById('searchInput').placeholder = config.searchPlaceholder;
+        document.getElementById('footerText').textContent = config.footerText || 'Copyright @ 2026. Buana Media.';
+        document.documentElement.style.setProperty('--grid-cols', config.gridCols || 4);
+
+        updateRightColumn();
 
         if (!themeInitialized) {
-          const savedTheme = localStorage.getItem(THEME_KEY) || config.defaultTheme || "system";
+          const savedTheme = localStorage.getItem(THEME_KEY) || config.defaultTheme || 'system';
           applyTheme(savedTheme);
           themeInitialized = true;
         }
         renderMenus();
       } else {
-        document.getElementById("menuGrid").innerHTML =
-          `<div class="empty-state">Data kosong di Firebase. Buka <b>admin.html</b> lalu klik <b>Simpan ke Database</b>.</div>`;
+        document.getElementById('menuGrid').innerHTML =
+          '<div class="empty-state">Data kosong di Firebase. Buka <b>admin.html</b> lalu klik <b>Simpan ke Database</b>.</div>';
       }
     }, (error) => {
-      document.getElementById("menuGrid").innerHTML =
-        `<div class="empty-state" style="color:#f87171;">Gagal memuat database: ${error.message}</div>`;
+      document.getElementById('menuGrid').innerHTML =
+        '<div class="empty-state" style="color:#f87171;">Gagal memuat database: ' + error.message + '</div>';
     });
 
-    applyTheme(localStorage.getItem(THEME_KEY) || "system");
+    applyTheme(localStorage.getItem(THEME_KEY) || 'system');
   </script>
 
 </script>
@@ -478,7 +623,6 @@ window.openQrisModal();
 }, 300);
 });
 </script>
-
   
 </body>
 </html>
