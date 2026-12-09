@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Editor Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --border: #1e2636;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #eab308;
+      --primary: #3b82f6;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; background: var(--panel); padding: 20px 24px; border-radius: 16px;
+      border: 1px solid var(--border); margin-bottom: 24px;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .badge { background: rgba(234, 179, 8, 0.15); color: var(--accent); font-size: 0.75rem; padding: 4px 10px; border-radius: 99px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, .btn {
+      cursor: pointer; border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 0.875rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;
+      transition: 0.2s; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-accent { background: var(--accent); color: #0b0e14; }
+    .btn-accent:hover { background: #ca8a04; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #059669; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #1e2636; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 6px 10px; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .grid-layout { display: grid; grid-template-columns: 340px 1fr; gap: 24px; }
+    @media (max-width: 860px) { .grid-layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    input[type="text"], input[type="url"], input[type="number"] {
+      width: 100%; background: #0b0e14; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 0.875rem; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .color-row { display: flex; gap: 10px; align-items: center; }
+    input[type="color"] { width: 44px; height: 38px; border: none; background: none; cursor: pointer; }
+
+    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    .menu-row {
+      display: grid; grid-template-columns: 70px 1fr 1.2fr auto; gap: 10px; align-items: center;
+      background: #0b0e14; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    @media (max-width: 640px) { .menu-row { grid-template-columns: 1fr; } }
+
+    .icon-preview {
+      width: 44px; height: 44px; border-radius: 10px; background: #131822;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; overflow: hidden;
+    }
+    .icon-preview img { width: 32px; height: 32px; object-fit: contain; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--success); color: #fff;
+      padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 0.875rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4); transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 99;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>⚙️ Panel Editor Halaman Portal <span class="badge">Sinkronisasi Aktif</span></h1>
+      <p style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">Edit menu, link, ikon, & warna di sini. Perubahan otomatis tersimpan ke halaman tampilan.</p>
+    </div>
+    <div class="actions">
+      <a href="index.html" target="_blank" class="btn btn-outline">👁️ Buka index.html</a>
+      <button class="btn btn-accent" onclick="copyFullHTML()">📋 Salin HTML Halaman</button>
+      <button class="btn btn-success" onclick="downloadIndexHTML()">⬇️ Download index.html</button>
+    </div>
+  </header>
+
+  <div class="grid-layout">
+    <!-- Kolom Pengaturan Tampilan -->
+    <div class="card">
+      <h2>🎨 Pengaturan Tampilan</h2>
+      <div class="form-group">
+        <label>Judul Tab Browser</label>
+        <input type="text" id="siteTitle" oninput="saveData()">
+      </div>
+      <div class="form-group">
+        <label>Label Header (di atas kotak pencarian)</label>
+        <input type="text" id="headerLabel" oninput="saveData()">
+      </div>
+      <div class="form-group">
+        <label>Placeholder Kotak Pencarian</label>
+        <input type="text" id="searchPlaceholder" oninput="saveData()">
+      </div>
+      <div class="form-group">
+        <label>Jumlah Kolom Grid (Desktop)</label>
+        <input type="number" id="gridCols" min="1" max="5" oninput="saveData()">
+      </div>
+      <div class="form-group">
+        <label>Warna Latar Belakang</label>
+        <div class="color-row">
+          <input type="color" id="bgColor" oninput="saveData()">
+          <input type="text" id="bgColorText" readonly>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Warna Kartu Menu</label>
+        <div class="color-row">
+          <input type="color" id="cardColor" oninput="saveData()">
+          <input type="text" id="cardColorText" readonly>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Warna Aksen (Tombol Favorit & Sorotan)</label>
+        <div class="color-row">
+          <input type="color" id="accentColor" oninput="saveData()">
+          <input type="text" id="accentColorText" readonly>
+        </div>
+      </div>
+      <button class="btn btn-outline" style="width:100%; justify-content:center; margin-top:8px;" onclick="resetDefault()">🔄 Reset ke Pengaturan Awal</button>
+    </div>
+
+    <!-- Kolom Daftar Kartu Menu -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <h2 style="border:none; margin:0; padding:0;">🗂️ Daftar Menu & Link</h2>
+        <button class="btn btn-primary" onclick="addMenu()">+ Tambah Menu</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
+        *Kolom <b>Ikon</b> bisa diisi <b>Emoji</b> (contoh: 🤖, 📖, 🎵) atau <b>URL Gambar PNG/SVG</b> (contoh: <code>https://.../logo.png</code>).
+      </p>
+      <div id="menuList" class="item-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Tersimpan!</div>
+
+<script>
+  const STORAGE_KEY = 'portal_blog_config_v1';
+
+  const defaultConfig = {
+    siteTitle: 'Portal Menu Alat & Konten',
+    headerLabel: 'CARI MENU ALAT',
+    searchPlaceholder: 'Cari menu...',
+    gridCols: 3,
+    bgColor: '#0b0e14',
+    cardColor: '#12161f',
+    accentColor: '#eab308',
+    menus: [
+      { id: 1, title: 'APLIKASI ANDROID', icon: '🤖', url: 'https://imamjanuar.my.id/p/aplikasi-android.html' },
+      { id: 2, title: 'KAMPUNG QURAN', icon: '📖', url: 'https://imamjanuar.my.id/p/kampung-quran.html' },
+      { id: 3, title: 'VIZUALIZER', icon: '📊', url: 'https://imamjanuar.my.id/p/vizualizer.html' },
+      { id: 4, title: 'PETA KONTEN MUSIC', icon: '🎛️', url: 'https://imamjanuar.my.id/p/peta-konten-music.html' },
+      { id: 5, title: 'PETA KONTEN MUROTTAL', icon: '📿', url: 'https://imamjanuar.my.id/p/peta-konten-murottal.html' },
+      { id: 6, title: 'PLAN MUSIC', icon: '🎵', url: 'https://imamjanuar.my.id/p/plan-music.html' },
+      { id: 7, title: 'KAMPUNG LIRIK', icon: '🎼', url: 'https://imamjanuar.my.id/p/kampung-lirik.html' },
+      { id: 8, title: 'KAMPUNG LAGU', icon: '🎶', url: 'https://imamjanuar.my.id/p/kampung-lagu.html' },
+      { id: 9, title: 'KAMPUNG MUSIC', icon: '🎧', url: 'https://imamjanuar.my.id/p/kampung-music.html' }
+    ]
+  };
+
+  let config = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultConfig);
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function renderEditor() {
+    document.getElementById('siteTitle').value = config.siteTitle;
+    document.getElementById('headerLabel').value = config.headerLabel;
+    document.getElementById('searchPlaceholder').value = config.searchPlaceholder;
+    document.getElementById('gridCols').value = config.gridCols;
+    document.getElementById('bgColor').value = config.bgColor;
+    document.getElementById('bgColorText').value = config.bgColor;
+    document.getElementById('cardColor').value = config.cardColor;
+    document.getElementById('cardColorText').value = config.cardColor;
+    document.getElementById('accentColor').value = config.accentColor;
+    document.getElementById('accentColorText').value = config.accentColor;
+
+    const list = document.getElementById('menuList');
+    list.innerHTML = '';
+
+    config.menus.forEach((item, index) => {
+      const row = document.createElement('div');
+      row.className = 'menu-row';
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(item.icon)}" placeholder="Ikon/URL" title="Emoji atau URL Gambar"
+               onchange="updateMenu(${index}, 'icon', this.value)" style="text-align:center; font-size:1.1rem;">
+        <input type="text" value="${escapeHtml(item.title)}" placeholder="Judul Menu"
+               oninput="updateMenu(${index}, 'title', this.value)">
+        <input type="url" value="${escapeHtml(item.url)}" placeholder="https://link-tujuan.com"
+               oninput="updateMenu(${index}, 'url', this.value)">
+        <div style="display:flex; gap:6px; justify-content:flex-end;">
+          <button class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, -1)" title="Geser Atas">↑</button>
+          <button class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, 1)" title="Geser Bawah">↓</button>
+          <button class="btn btn-danger" onclick="deleteMenu(${index})" title="Hapus">✕</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&').replace(/"/g, '"').replace(/</g, '<').replace(/>/g, '>');
+  }
+
+  function saveData() {
+    config.siteTitle = document.getElementById('siteTitle').value;
+    config.headerLabel = document.getElementById('headerLabel').value;
+    config.searchPlaceholder = document.getElementById('searchPlaceholder').value;
+    config.gridCols = parseInt(document.getElementById('gridCols').value) || 3;
+    config.bgColor = document.getElementById('bgColor').value;
+    config.cardColor = document.getElementById('cardColor').value;
+    config.accentColor = document.getElementById('accentColor').value;
+
+    document.getElementById('bgColorText').value = config.bgColor;
+    document.getElementById('cardColorText').value = config.cardColor;
+    document.getElementById('accentColorText').value = config.accentColor;
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  }
+
+  function updateMenu(index, key, value) {
+    config.menus[index][key] = value;
+    saveData();
+  }
+
+  function addMenu() {
+    config.menus.push({
+      id: Date.now(),
+      title: 'MENU BARU',
+      icon: '✨',
+      url: 'https://'
+    });
+    saveData();
+    renderEditor();
+    showToast('Menu baru ditambahkan');
+  }
+
+  function deleteMenu(index) {
+    config.menus.splice(index, 1);
+    saveData();
+    renderEditor();
+    showToast('Menu dihapus');
+  }
+
+  function moveMenu(index, dir) {
+    const target = index + dir;
+    if (target < 0 || target >= config.menus.length) return;
+    [config.menus[index], config.menus[target]] = [config.menus[target], config.menus[index]];
+    saveData();
+    renderEditor();
+  }
+
+  function resetDefault() {
+    if (!confirm('Kembalikan semua pengaturan dan menu ke bawaan awal?')) return;
+    config = structuredClone(defaultConfig);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    renderEditor();
+    showToast('Direset ke bawaan awal');
+  }
+
+  // Menghasilkan kode index.html mandiri yang sudah tertanam data hasil editan terbaru
+  function buildStandaloneIndexHTML() {
+    const embeddedJson = JSON.stringify(config);
+    return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(config.siteTitle)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: ${config.bgColor};
+      --card-color: ${config.cardColor};
+      --accent-color: ${config.accentColor};
+      --grid-cols: ${config.gridCols};
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body {
+      background-color: var(--bg-color);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 28px 20px 60px;
+    }
+    .wrapper { max-width: 1140px; margin: 0 auto; }
+
+    /* Top Search Bar Container */
+    .search-box-wrapper {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .header-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .search-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .input-group {
+      position: relative;
+      flex: 1;
+    }
+    .input-group span.search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      opacity: 0.75;
+    }
+    #searchInput {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 14px 16px 14px 44px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #searchInput:focus { border-color: var(--accent-color); }
+
+    .fav-filter-btn {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: var(--accent-color);
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .fav-filter-btn.active, .fav-filter-btn:hover {
+      background: var(--accent-color);
+      color: #0b0e14;
+    }
+
+    /* Grid Menu */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+      gap: 22px;
+    }
+    @media (max-width: 900px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
+
+    .menu-card {
+      position: relative;
+      background: var(--card-color);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      min-height: 175px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: #f8fafc;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .star-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      transition: 0.2s;
+    }
+    .star-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+    .star-btn.starred {
+      color: var(--accent-color);
+      border-color: rgba(234, 179, 8, 0.5);
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .card-icon {
+      font-size: 2.6rem;
+      margin-bottom: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+    }
+    .card-icon img {
+      max-height: 52px;
+      max-width: 140px;
+      object-fit: contain;
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #f1f5f9;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="search-box-wrapper">
+      <div class="header-label" id="headerLabel">CARI MENU ALAT</div>
+      <div class="search-row">
+        <div class="input-group">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari menu...">
+        </div>
+        <button class="fav-filter-btn" id="favFilterBtn" onclick="toggleFavFilter()">
+          ★ Favorit <span id="favCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'portal_blog_config_v1';
+    const FAV_KEY = 'portal_blog_favorites_v1';
+
+    // Data bawaan yang tertanam dari hasil ekspor Admin
+    const EMBEDDED_CONFIG = ${embeddedJson};
+
+    function getActiveConfig() {
+      try {
+        const local = localStorage.getItem(STORAGE_KEY);
+        return local ? JSON.parse(local) : EMBEDDED_CONFIG;
+      } catch (e) {
+        return EMBEDDED_CONFIG;
+      }
+    }
+
+    let config = getActiveConfig();
+    let favorites = JSON.parse(localStorage.getItem(FAV_KEY)) || [];
+    let showOnlyFav = false;
+
+    function applyTheme() {
+      document.title = config.siteTitle;
+      document.getElementById('headerLabel').textContent = config.headerLabel;
+      document.getElementById('searchInput').placeholder = config.searchPlaceholder;
+      document.documentElement.style.setProperty('--bg-color', config.bgColor);
+      document.documentElement.style.setProperty('--card-color', config.cardColor);
+      document.documentElement.style.setProperty('--accent-color', config.accentColor);
+      document.documentElement.style.setProperty('--grid-cols', config.gridCols);
+    }
+
+    function isImageUrl(str) {
+      return /^https?:\\/\\//i.test(str) || str.startsWith('data:image');
+    }
+
+    function renderMenus() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const grid = document.getElementById('menuGrid');
+      document.getElementById('favCount').textContent = favorites.length;
+
+      const filtered = config.menus.filter(item => {
+        const matchText = item.title.toLowerCase().includes(query);
+        const matchFav = !showOnlyFav || favorites.includes(item.id);
+        return matchText && matchFav;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">Menu tidak ditemukan.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isStarred = favorites.includes(item.id);
+        const iconHtml = isImageUrl(item.icon)
+          ? \`<img src="\${item.icon}" alt="\${item.title}">\`
+          : item.icon;
+
+        return \`
+          <a href="\${item.url}" class="menu-card">
+            <button type="button" class="star-btn \${isStarred ? 'starred' : ''}"
+                    onclick="toggleFavorite(event, \${item.id})" title="Simpan ke Favorit">
+              \${isStarred ? '★' : '☆'}
+            </button>
+            <div class="card-icon">\${iconHtml}</div>
+            <div class="card-title">\${item.title}</div>
+          </a>
+        \`;
+      }).join('');
+    }
+
+    function toggleFavorite(event, id) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+      renderMenus();
+    }
+
+    function toggleFavFilter() {
+      showOnlyFav = !showOnlyFav;
+      document.getElementById('favFilterBtn').classList.toggle('active', showOnlyFav);
+      renderMenus();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderMenus);
+
+    // Dengarkan perubahan langsung jika admin.html dibuka di tab lain
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        config = getActiveConfig();
+        applyTheme();
+        renderMenus();
+      }
+    });
+
+    applyTheme();
+    renderMenus();
+  <\/script>
+</body>
+</html>`;
+  }
+
+  function copyFullHTML() {
+    const htmlCode = buildStandaloneIndexHTML();
+    navigator.clipboard.writeText(htmlCode).then(() => {
+      showToast('Kode HTML siap pakai berhasil disalin!');
+    });
+  }
+
+  function downloadIndexHTML() {
+    const htmlCode = buildStandaloneIndexHTML();
+    const blob = new Blob([htmlCode], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+    showToast('File index.html berhasil diunduh!');
+  }
+
+  renderEditor();
+</script>
+</body>
+</html>

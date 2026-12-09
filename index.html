@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Menu Alat & Konten</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0b0e14;
+      --card-color: #12161f;
+      --accent-color: #eab308;
+      --grid-cols: 3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body {
+      background-color: var(--bg-color);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 28px 20px 60px;
+    }
+    .wrapper { max-width: 1140px; margin: 0 auto; }
+
+    /* Top Search Bar Container */
+    .search-box-wrapper {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .header-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .search-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .input-group {
+      position: relative;
+      flex: 1;
+    }
+    .input-group span.search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      opacity: 0.75;
+    }
+    #searchInput {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 14px 16px 14px 44px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #searchInput:focus { border-color: var(--accent-color); }
+
+    .fav-filter-btn {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: var(--accent-color);
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .fav-filter-btn.active, .fav-filter-btn:hover {
+      background: var(--accent-color);
+      color: #0b0e14;
+    }
+
+    /* Grid Menu */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+      gap: 22px;
+    }
+    @media (max-width: 900px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
+
+    .menu-card {
+      position: relative;
+      background: var(--card-color);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      min-height: 175px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: #f8fafc;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .star-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      transition: 0.2s;
+    }
+    .star-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+    .star-btn.starred {
+      color: var(--accent-color);
+      border-color: rgba(234, 179, 8, 0.5);
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .card-icon {
+      font-size: 2.6rem;
+      margin-bottom: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+    }
+    .card-icon img {
+      max-height: 52px;
+      max-width: 140px;
+      object-fit: contain;
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #f1f5f9;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="search-box-wrapper">
+      <div class="header-label" id="headerLabel">CARI MENU ALAT</div>
+      <div class="search-row">
+        <div class="input-group">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari menu...">
+        </div>
+        <button class="fav-filter-btn" id="favFilterBtn" onclick="toggleFavFilter()">
+          ★ Favorit <span id="favCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'portal_blog_config_v1';
+    const FAV_KEY = 'portal_blog_favorites_v1';
+
+    const EMBEDDED_CONFIG = {
+      siteTitle: 'Portal Menu Alat & Konten',
+      headerLabel: 'CARI MENU ALAT',
+      searchPlaceholder: 'Cari menu...',
+      gridCols: 3,
+      bgColor: '#0b0e14',
+      cardColor: '#12161f',
+      accentColor: '#eab308',
+      menus: [
+        { id: 1, title: 'APLIKASI ANDROID', icon: '🤖', url: 'https://imamjanuar.my.id/p/aplikasi-android.html' },
+        { id: 2, title: 'KAMPUNG QURAN', icon: '📖', url: 'https://imamjanuar.my.id/p/kampung-quran.html' },
+        { id: 3, title: 'VIZUALIZER', icon: '📊', url: 'https://imamjanuar.my.id/p/vizualizer.html' },
+        { id: 4, title: 'PETA KONTEN MUSIC', icon: '🎛️', url: 'https://imamjanuar.my.id/p/peta-konten-music.html' },
+        { id: 5, title: 'PETA KONTEN MUROTTAL', icon: '📿', url: 'https://imamjanuar.my.id/p/peta-konten-murottal.html' },
+        { id: 6, title: 'PLAN MUSIC', icon: '🎵', url: 'https://imamjanuar.my.id/p/plan-music.html' },
+        { id: 7, title: 'KAMPUNG LIRIK', icon: '🎼', url: 'https://imamjanuar.my.id/p/kampung-lirik.html' },
+        { id: 8, title: 'KAMPUNG LAGU', icon: '🎶', url: 'https://imamjanuar.my.id/p/kampung-lagu.html' },
+        { id: 9, title: 'KAMPUNG MUSIC', icon: '🎧', url: 'https://imamjanuar.my.id/p/kampung-music.html' }
+      ]
+    };
+
+    function getActiveConfig() {
+      try {
+        const local = localStorage.getItem(STORAGE_KEY);
+        return local ? JSON.parse(local) : EMBEDDED_CONFIG;
+      } catch (e) {
+        return EMBEDDED_CONFIG;
+      }
+    }
+
+    let config = getActiveConfig();
+    let favorites = JSON.parse(localStorage.getItem(FAV_KEY)) || [];
+    let showOnlyFav = false;
+
+    function applyTheme() {
+      document.title = config.siteTitle;
+      document.getElementById('headerLabel').textContent = config.headerLabel;
+      document.getElementById('searchInput').placeholder = config.searchPlaceholder;
+      document.documentElement.style.setProperty('--bg-color', config.bgColor);
+      document.documentElement.style.setProperty('--card-color', config.cardColor);
+      document.documentElement.style.setProperty('--accent-color', config.accentColor);
+      document.documentElement.style.setProperty('--grid-cols', config.gridCols);
+    }
+
+    function isImageUrl(str) {
+      return /^https?:\/\//i.test(str) || str.startsWith('data:image');
+    }
+
+    function renderMenus() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const grid = document.getElementById('menuGrid');
+      document.getElementById('favCount').textContent = favorites.length;
+
+      const filtered = config.menus.filter(item => {
+        const matchText = item.title.toLowerCase().includes(query);
+        const matchFav = !showOnlyFav || favorites.includes(item.id);
+        return matchText && matchFav;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">Menu tidak ditemukan.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isStarred = favorites.includes(item.id);
+        const iconHtml = isImageUrl(item.icon)
+          ? `<img src="${item.icon}" alt="${item.title}">`
+          : item.icon;
+
+        return `
+          <a href="${item.url}" class="menu-card">
+            <button type="button" class="star-btn ${isStarred ? 'starred' : ''}"
+                    onclick="toggleFavorite(event, ${item.id})" title="Simpan ke Favorit">
+              ${isStarred ? '★' : '☆'}
+            </button>
+            <div class="card-icon">${iconHtml}</div>
+            <div class="card-title">${item.title}</div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function toggleFavorite(event, id) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+      renderMenus();
+    }
+
+    function toggleFavFilter() {
+      showOnlyFav = !showOnlyFav;
+      document.getElementById('favFilterBtn').classList.toggle('active', showOnlyFav);
+      renderMenus();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderMenus);
+
+    // Otomatis update tampilan secara real-time saat Anda mengedit di admin.html
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        config = getActiveConfig();
+        applyTheme();
+        renderMenus();
+      }
+    });
+
+    applyTheme();
+    renderMenus();
+  </script>
+</body>
+</html>
