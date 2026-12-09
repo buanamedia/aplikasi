@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Menu Alat & Konten</title>
+  <title>Portal Aplikasi Buana Media</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root, [data-theme="dark"] {
@@ -21,6 +21,7 @@
       --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.35);
       --popover-bg: #262934;
     }
+
     [data-theme="light"] {
       --bg-body: #f4f6fb;
       --bg-surface: #ffffff;
@@ -36,15 +37,26 @@
       --shadow-card: 0 8px 22px rgba(15, 23, 42, 0.06);
       --popover-bg: #ffffff;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body {
       background-color: var(--bg-body);
       color: var(--text-primary);
       min-height: 100vh;
-      padding: 28px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 20px 32px;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .wrapper { max-width: 1140px; margin: 0 auto; }
+    .wrapper {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
     .search-box-wrapper {
       position: relative;
       background: var(--bg-surface);
@@ -59,14 +71,33 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      gap: 12px;
+    }
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header-icon img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
     }
     .header-label {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 800;
       letter-spacing: 1.2px;
       color: var(--accent);
       text-transform: uppercase;
     }
+
     .appearance-wrap { position: relative; }
     .theme-trigger-btn {
       background: var(--bg-input);
@@ -83,6 +114,7 @@
       transition: 0.2s;
     }
     .theme-trigger-btn:hover { border-color: var(--accent); }
+
     .appearance-popover {
       position: absolute;
       top: calc(100% + 10px);
@@ -98,6 +130,7 @@
     }
     .appearance-popover.open { display: block; animation: popIn 0.16s ease-out; }
     @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
     .popover-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; }
     .theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .theme-choice {
@@ -111,6 +144,7 @@
     .theme-choice.active .theme-preview { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
     .theme-choice span { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
     .theme-choice.active span { color: var(--accent); font-weight: 700; }
+
     .preview-system { background: linear-gradient(90deg, #e2e8f0 50%, #1e212b 50%); display: flex; align-items: center; justify-content: center; }
     .preview-system::after { content: ""; width: 72%; height: 64%; border-radius: 5px; background: linear-gradient(90deg, #ffffff 50%, #2d313f 50%); }
     .preview-dark { background: #181a22; display: flex; align-items: center; justify-content: center; }
@@ -118,6 +152,7 @@
     .preview-light { background: #e2e8f0; display: flex; align-items: center; justify-content: center; }
     .preview-light::after { content: ""; width: 72%; height: 64%; border-radius: 5px; background: #ffffff; }
     .popover-note { font-size: 0.76rem; color: var(--text-secondary); }
+
     .search-row { display: flex; gap: 12px; align-items: center; }
     .input-group { position: relative; flex: 1; }
     .input-group span.search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 1rem; opacity: 0.75; }
@@ -127,6 +162,7 @@
       font-size: 0.92rem; outline: none; transition: 0.2s;
     }
     #searchInput:focus { border-color: var(--accent); }
+
     .fav-filter-btn {
       background: var(--accent-soft); border: 1px solid rgba(129, 140, 248, 0.35);
       color: var(--accent); padding: 13px 18px; border-radius: 12px; font-weight: 700;
@@ -134,21 +170,26 @@
       white-space: nowrap; transition: 0.2s;
     }
     .fav-filter-btn.active, .fav-filter-btn:hover { background: var(--accent); color: #ffffff; }
+
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr));
+      grid-template-columns: repeat(var(--grid-cols, 4), minmax(0, 1fr));
       gap: 20px;
     }
-    @media (max-width: 900px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 768px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 500px) { .menu-grid { grid-template-columns: 1fr; } }
+
     .menu-card {
       position: relative; background: var(--bg-card); border: 1px solid var(--border-color);
-      border-radius: 16px; min-height: 172px; padding: 26px 20px;
+      border-radius: 16px; min-height: 172px; padding: 28px 20px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; text-decoration: none; color: var(--text-primary);
       box-shadow: var(--shadow-card); transition: transform 0.22s ease, border-color 0.22s ease;
     }
     .menu-card:hover { transform: translateY(-4px); border-color: var(--border-hover); }
+
+    /* TOMBOL FAVORIT POJOK KIRI ATAS */
     .star-btn {
       position: absolute; top: 14px; left: 14px; width: 32px; height: 32px;
       border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border-color);
@@ -157,17 +198,56 @@
     }
     .star-btn:hover { border-color: var(--star-active); color: var(--star-active); }
     .star-btn.starred { color: var(--star-active); border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.14); }
+
+    /* BADGE FREE / PAID POJOK KANAN ATAS */
+    .plan-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 7px;
+      line-height: 1;
+    }
+    .plan-badge.free {
+      background: rgba(16, 185, 129, 0.14);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .plan-badge.paid {
+      background: rgba(245, 158, 11, 0.14);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+
     .card-icon { font-size: 2.5rem; margin-bottom: 14px; line-height: 1; display: flex; align-items: center; justify-content: center; height: 52px; }
     .card-icon img { max-height: 52px; max-width: 140px; object-fit: contain; }
     .card-title { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--text-secondary); }
+
+    /* FOOTER COPYRIGHT */
+    .site-footer {
+      margin-top: auto;
+      padding-top: 44px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
   </style>
 </head>
 <body>
   <div class="wrapper">
     <div class="search-box-wrapper">
       <div class="top-header-row">
-        <div class="header-label" id="headerLabel">CARI MENU ALAT</div>
+        <div class="header-title-group">
+          <span class="header-icon" id="headerIcon">🚀</span>
+          <div class="header-label" id="headerLabel">CARI APLIKASI BUANA MEDIA</div>
+        </div>
+
         <div class="appearance-wrap" id="appearanceWrap">
           <button type="button" class="theme-trigger-btn" onclick="toggleAppearanceMenu()">
             <span id="currentThemeIcon">🌓</span> <span id="currentThemeLabel">System</span>
@@ -192,19 +272,25 @@
           </div>
         </div>
       </div>
+
       <div class="search-row">
         <div class="input-group">
           <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" placeholder="Cari menu...">
+          <input type="text" id="searchInput" placeholder="Cari Aplikasi...">
         </div>
         <button type="button" class="fav-filter-btn" id="favFilterBtn" onclick="toggleFavFilter()">
           ★ Favorit <span id="favCount">0</span>
         </button>
       </div>
     </div>
+
     <div class="menu-grid" id="menuGrid">
-      <div class="empty-state">Memuat daftar menu...</div>
+      <div class="empty-state">Memuat daftar aplikasi...</div>
     </div>
+
+    <footer class="site-footer" id="footerText">
+      Copyright @ 2026. Buana Media.
+    </footer>
   </div>
 
   <script type="module">
@@ -229,11 +315,13 @@
     const THEME_KEY = "portal_appearance_mode";
 
     let config = {
-      siteTitle: "Portal Menu Alat & Konten",
-      headerLabel: "CARI MENU ALAT",
-      searchPlaceholder: "Cari menu...",
+      siteTitle: "Portal Aplikasi Buana Media",
+      headerIcon: "🚀",
+      headerLabel: "CARI APLIKASI BUANA MEDIA",
+      searchPlaceholder: "Cari Aplikasi...",
+      footerText: "Copyright @ 2026. Buana Media.",
       defaultTheme: "system",
-      gridCols: 3,
+      gridCols: 4,
       menus: []
     };
 
@@ -276,7 +364,7 @@
     });
 
     function isImageUrl(str) {
-      return /^https?:\/\//i.test(str) || str.startsWith("data:image");
+      return /^https?:\/\//i.test(str) || String(str).startsWith("data:image");
     }
 
     function renderMenus() {
@@ -291,7 +379,7 @@
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">Menu tidak ditemukan.</div>`;
+        grid.innerHTML = `<div class="empty-state">Aplikasi tidak ditemukan.</div>`;
         return;
       }
 
@@ -300,6 +388,8 @@
         const iconHtml = isImageUrl(item.icon)
           ? `<img src="${item.icon}" alt="${item.title}">`
           : item.icon;
+        const badgeType = (item.badge || "free").toLowerCase() === "paid" ? "paid" : "free";
+        const badgeText = badgeType === "paid" ? "PAID" : "FREE";
 
         return `
           <a href="${item.url}" class="menu-card">
@@ -307,6 +397,7 @@
                     onclick="toggleFavorite(event, ${item.id})" title="Simpan ke Favorit">
               ${isStarred ? "★" : "☆"}
             </button>
+            <span class="plan-badge ${badgeType}">${badgeText}</span>
             <div class="card-icon">${iconHtml}</div>
             <div class="card-title">${item.title}</div>
           </a>
@@ -339,9 +430,16 @@
           menus: Array.isArray(data.menus) ? data.menus : Object.values(data.menus || [])
         };
         document.title = config.siteTitle;
+
+        const iconVal = config.headerIcon ?? "🚀";
+        document.getElementById("headerIcon").innerHTML = isImageUrl(iconVal)
+          ? `<img src="${iconVal}" alt="Icon">`
+          : iconVal;
+
         document.getElementById("headerLabel").textContent = config.headerLabel;
         document.getElementById("searchInput").placeholder = config.searchPlaceholder;
-        document.documentElement.style.setProperty("--grid-cols", config.gridCols || 3);
+        document.getElementById("footerText").textContent = config.footerText || "Copyright @ 2026. Buana Media.";
+        document.documentElement.style.setProperty("--grid-cols", config.gridCols || 4);
 
         if (!themeInitialized) {
           const savedTheme = localStorage.getItem(THEME_KEY) || config.defaultTheme || "system";
