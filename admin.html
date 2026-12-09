@@ -21,7 +21,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
 
-    /* LOGIN SCREEN */
     .login-wrapper {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
     }
@@ -37,7 +36,6 @@
       margin-bottom: 16px; display: none;
     }
 
-    /* ADMIN DASHBOARD */
     .dashboard { display: none; max-width: 1180px; margin: 0 auto; padding: 24px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -101,7 +99,6 @@
 </head>
 <body>
 
-  <!-- HALAMAN LOGIN -->
   <div id="loginView" class="login-wrapper">
     <div class="login-card">
       <h1>🔐 Login Admin</h1>
@@ -123,7 +120,6 @@
     </div>
   </div>
 
-  <!-- HALAMAN EDITOR ADMIN -->
   <div id="dashboardView" class="dashboard">
     <header>
       <div>
@@ -132,13 +128,12 @@
       </div>
       <div class="actions">
         <a href="index.html" target="_blank" class="btn btn-outline">👁️ Lihat Halaman Publik</a>
-        <button class="btn btn-success" onclick="saveToDatabase()">💾 Simpan ke Database</button>
-        <button class="btn btn-danger" onclick="logoutAdmin()">Keluar</button>
+        <button type="button" class="btn btn-success" id="saveBtn">💾 Simpan ke Database</button>
+        <button type="button" class="btn btn-danger" id="logoutBtn">Keluar</button>
       </div>
     </header>
 
     <div class="grid-layout">
-      <!-- Pengaturan Umum & Tema -->
       <div class="card">
         <h2>🎨 Pengaturan Tampilan</h2>
         <div class="form-group">
@@ -175,11 +170,10 @@
         </div>
       </div>
 
-      <!-- Daftar Menu & Link -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
           <h2 style="border:none; margin:0; padding:0;">🗂️ Daftar Kartu Aplikasi</h2>
-          <button class="btn btn-primary" onclick="addMenu()">+ Tambah Aplikasi</button>
+          <button type="button" class="btn btn-primary" id="addMenuBtn">+ Tambah Aplikasi</button>
         </div>
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
           *Urutan kolom: <b>Ikon/URL</b> | <b>Nama Aplikasi</b> | <b>Link Tujuan</b> | <b>Status (FREE / PAID)</b>. Klik <b>Simpan ke Database</b> setelah mengedit.
@@ -191,78 +185,77 @@
 
   <div id="toast" class="toast">Berhasil disimpan!</div>
 
-  <!-- Firebase SDK (Modular v10 - Realtime Database) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getDatabase, ref, get, set } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
     const firebaseConfig = {
-      apiKey: "AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ",
-      authDomain: "aplikasi-67284.firebaseapp.com",
-      databaseURL: "https://aplikasi-67284-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "aplikasi-67284",
-      storageBucket: "aplikasi-67284.firebasestorage.app",
-      messagingSenderId: "93937162466",
-      appId: "1:93937162466:web:9450bfe8ebf727044d26bb"
+      apiKey: 'AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ',
+      authDomain: 'aplikasi-67284.firebaseapp.com',
+      databaseURL: 'https://aplikasi-67284-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'aplikasi-67284',
+      storageBucket: 'aplikasi-67284.firebasestorage.app',
+      messagingSenderId: '93937162466',
+      appId: '1:93937162466:web:9450bfe8ebf727044d26bb'
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
-    const PORTAL_REF = ref(db, "portal/settings");
+    const PORTAL_REF = ref(db, 'portal/settings');
 
     const defaultConfig = {
-      siteTitle: "Portal Aplikasi Buana Media",
-      headerIcon: "🚀",
-      headerLabel: "CARI APLIKASI BUANA MEDIA",
-      searchPlaceholder: "Cari Aplikasi...",
-      footerText: "Copyright @ 2026. Buana Media.",
-      defaultTheme: "system",
+      siteTitle: 'Portal Aplikasi Buana Media',
+      headerIcon: '🚀',
+      headerLabel: 'CARI APLIKASI BUANA MEDIA',
+      searchPlaceholder: 'Cari Aplikasi...',
+      footerText: 'Copyright @ 2026. Buana Media.',
+      defaultTheme: 'system',
       gridCols: 4,
       menus: [
-        { id: 1, title: "STREAMFLOW", icon: "🌊", url: "https://", badge: "free" },
-        { id: 2, title: "YT AUTO SCHEDULER", icon: "📅", url: "https://", badge: "paid" }
+        { id: 1, title: 'STREAMFLOW', icon: '🌊', url: 'https://', badge: 'free' },
+        { id: 2, title: 'YT AUTO SCHEDULER', icon: '📅', url: 'https://', badge: 'paid' }
       ]
     };
 
-    let currentConfig = structuredClone(defaultConfig);
+    let currentConfig = JSON.parse(JSON.stringify(defaultConfig));
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        document.getElementById("loginView").style.display = "none";
-        document.getElementById("dashboardView").style.display = "block";
-        document.getElementById("userInfo").textContent = `Login sebagai: ${user.email}`;
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('dashboardView').style.display = 'block';
+        document.getElementById('userInfo').textContent = 'Login sebagai: ' + user.email;
         await loadFromDatabase();
       } else {
-        document.getElementById("loginView").style.display = "flex";
-        document.getElementById("dashboardView").style.display = "none";
+        document.getElementById('loginView').style.display = 'flex';
+        document.getElementById('dashboardView').style.display = 'none';
       }
     });
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminPassword").value;
-      const errBox = document.getElementById("loginError");
-      const btn = document.getElementById("loginBtn");
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPassword').value;
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
 
-      errBox.style.display = "none";
+      errBox.style.display = 'none';
       btn.disabled = true;
-      btn.textContent = "Memeriksa akun...";
+      btn.textContent = 'Memeriksa akun...';
 
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        errBox.textContent = "Login gagal: " + err.message;
-        errBox.style.display = "block";
+        errBox.textContent = 'Login gagal: ' + err.message;
+        errBox.style.display = 'block';
       } finally {
         btn.disabled = false;
-        btn.textContent = "Masuk ke Dashboard";
+        btn.textContent = 'Masuk ke Dashboard';
       }
     });
 
-    window.logoutAdmin = () => signOut(auth);
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
     async function loadFromDatabase() {
       try {
@@ -273,94 +266,137 @@
           currentConfig = {
             ...defaultConfig,
             ...data,
-            menus: rawMenus.map(m => ({ badge: "free", ...m }))
+            menus: rawMenus.map(m => ({ badge: 'free', ...m }))
           };
         }
       } catch (e) {
-        console.error("Gagal memuat Realtime Database:", e);
+        console.error('Gagal memuat Realtime Database:', e);
       }
       renderForm();
     }
 
-    function escapeAttr(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/"/g, """)
-        .replace(/</g, "<")
-        .replace(/>/g, ">");
-    }
-
     function renderForm() {
-      document.getElementById("siteTitle").value = currentConfig.siteTitle;
-      document.getElementById("headerIcon").value = currentConfig.headerIcon ?? "🚀";
-      document.getElementById("headerLabel").value = currentConfig.headerLabel;
-      document.getElementById("searchPlaceholder").value = currentConfig.searchPlaceholder;
-      document.getElementById("footerText").value = currentConfig.footerText ?? "Copyright @ 2026. Buana Media.";
-      document.getElementById("defaultTheme").value = currentConfig.defaultTheme || "system";
-      document.getElementById("gridCols").value = currentConfig.gridCols || 4;
+      document.getElementById('siteTitle').value = currentConfig.siteTitle || '';
+      document.getElementById('headerIcon').value = currentConfig.headerIcon ?? '🚀';
+      document.getElementById('headerLabel').value = currentConfig.headerLabel || '';
+      document.getElementById('searchPlaceholder').value = currentConfig.searchPlaceholder || '';
+      document.getElementById('footerText').value = currentConfig.footerText ?? 'Copyright @ 2026. Buana Media.';
+      document.getElementById('defaultTheme').value = currentConfig.defaultTheme || 'system';
+      document.getElementById('gridCols').value = currentConfig.gridCols || 4;
 
-      const list = document.getElementById("menuList");
-      list.innerHTML = "";
+      const list = document.getElementById('menuList');
+      list.innerHTML = '';
+
       currentConfig.menus.forEach((item, index) => {
-        const badgeVal = (item.badge || "free").toLowerCase();
-        const row = document.createElement("div");
-        row.className = "menu-row";
-        row.innerHTML = `
-          <input type="text" value="${escapeAttr(item.icon)}" placeholder="Ikon/URL"
-                 onchange="updateMenu(${index}, 'icon', this.value)" style="text-align:center; font-size:1.1rem;">
-          <input type="text" value="${escapeAttr(item.title)}" placeholder="Nama Aplikasi"
-                 oninput="updateMenu(${index}, 'title', this.value)">
-          <input type="url" value="${escapeAttr(item.url)}" placeholder="https://link-tujuan.com"
-                 oninput="updateMenu(${index}, 'url', this.value)">
-          <select onchange="updateMenu(${index}, 'badge', this.value)">
-            <option value="free" ${badgeVal === "free" ? "selected" : ""}>FREE</option>
-            <option value="paid" ${badgeVal === "paid" ? "selected" : ""}>PAID</option>
-          </select>
-          <div style="display:flex; gap:6px; justify-content:flex-end;">
-            <button type="button" class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, -1)" title="Geser Atas">↑</button>
-            <button type="button" class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, 1)" title="Geser Bawah">↓</button>
-            <button type="button" class="btn btn-danger" onclick="deleteMenu(${index})" title="Hapus">✕</button>
-          </div>
-        `;
+        const row = document.createElement('div');
+        row.className = 'menu-row';
+
+        const iconInput = document.createElement('input');
+        iconInput.type = 'text';
+        iconInput.placeholder = 'Ikon/URL';
+        iconInput.style.textAlign = 'center';
+        iconInput.style.fontSize = '1.1rem';
+        iconInput.value = item.icon || '';
+        iconInput.addEventListener('input', (e) => { currentConfig.menus[index].icon = e.target.value; });
+
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.placeholder = 'Nama Aplikasi';
+        titleInput.value = item.title || '';
+        titleInput.addEventListener('input', (e) => { currentConfig.menus[index].title = e.target.value; });
+
+        const urlInput = document.createElement('input');
+        urlInput.type = 'url';
+        urlInput.placeholder = 'https://link-tujuan.com';
+        urlInput.value = item.url || '';
+        urlInput.addEventListener('input', (e) => { currentConfig.menus[index].url = e.target.value; });
+
+        const badgeSelect = document.createElement('select');
+        const optFree = document.createElement('option');
+        optFree.value = 'free';
+        optFree.textContent = 'FREE';
+        const optPaid = document.createElement('option');
+        optPaid.value = 'paid';
+        optPaid.textContent = 'PAID';
+        badgeSelect.appendChild(optFree);
+        badgeSelect.appendChild(optPaid);
+        badgeSelect.value = (item.badge || 'free').toLowerCase() === 'paid' ? 'paid' : 'free';
+        badgeSelect.addEventListener('change', (e) => { currentConfig.menus[index].badge = e.target.value; });
+
+        const ctrlDiv = document.createElement('div');
+        ctrlDiv.style.display = 'flex';
+        ctrlDiv.style.gap = '6px';
+        ctrlDiv.style.justifyContent = 'flex-end';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'btn btn-outline';
+        upBtn.style.padding = '6px 9px';
+        upBtn.textContent = '↑';
+        upBtn.addEventListener('click', () => moveMenu(index, -1));
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'btn btn-outline';
+        downBtn.style.padding = '6px 9px';
+        downBtn.textContent = '↓';
+        downBtn.addEventListener('click', () => moveMenu(index, 1));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          currentConfig.menus.splice(index, 1);
+          renderForm();
+        });
+
+        ctrlDiv.appendChild(upBtn);
+        ctrlDiv.appendChild(downBtn);
+        ctrlDiv.appendChild(delBtn);
+
+        row.appendChild(iconInput);
+        row.appendChild(titleInput);
+        row.appendChild(urlInput);
+        row.appendChild(badgeSelect);
+        row.appendChild(ctrlDiv);
         list.appendChild(row);
       });
     }
 
-    window.updateMenu = (idx, key, val) => { currentConfig.menus[idx][key] = val; };
-    window.addMenu = () => {
-      currentConfig.menus.push({ id: Date.now(), title: "APLIKASI BARU", icon: "✨", url: "https://", badge: "free" });
-      renderForm();
-    };
-    window.deleteMenu = (idx) => {
-      currentConfig.menus.splice(idx, 1);
-      renderForm();
-    };
-    window.moveMenu = (idx, dir) => {
+    function moveMenu(idx, dir) {
       const target = idx + dir;
       if (target < 0 || target >= currentConfig.menus.length) return;
-      [currentConfig.menus[idx], currentConfig.menus[target]] = [currentConfig.menus[target], currentConfig.menus[idx]];
+      const temp = currentConfig.menus[idx];
+      currentConfig.menus[idx] = currentConfig.menus[target];
+      currentConfig.menus[target] = temp;
       renderForm();
-    };
+    }
 
-    window.saveToDatabase = async () => {
-      currentConfig.siteTitle = document.getElementById("siteTitle").value;
-      currentConfig.headerIcon = document.getElementById("headerIcon").value;
-      currentConfig.headerLabel = document.getElementById("headerLabel").value;
-      currentConfig.searchPlaceholder = document.getElementById("searchPlaceholder").value;
-      currentConfig.footerText = document.getElementById("footerText").value;
-      currentConfig.defaultTheme = document.getElementById("defaultTheme").value;
-      currentConfig.gridCols = parseInt(document.getElementById("gridCols").value) || 4;
+    document.getElementById('addMenuBtn').addEventListener('click', () => {
+      currentConfig.menus.push({ id: Date.now(), title: 'APLIKASI BARU', icon: '✨', url: 'https://', badge: 'free' });
+      renderForm();
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      currentConfig.siteTitle = document.getElementById('siteTitle').value;
+      currentConfig.headerIcon = document.getElementById('headerIcon').value;
+      currentConfig.headerLabel = document.getElementById('headerLabel').value;
+      currentConfig.searchPlaceholder = document.getElementById('searchPlaceholder').value;
+      currentConfig.footerText = document.getElementById('footerText').value;
+      currentConfig.defaultTheme = document.getElementById('defaultTheme').value;
+      currentConfig.gridCols = parseInt(document.getElementById('gridCols').value) || 4;
 
       try {
         await set(PORTAL_REF, currentConfig);
-        const toast = document.getElementById("toast");
-        toast.textContent = "✅ Tersimpan ke Realtime Database!";
-        toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 3000);
+        const toast = document.getElementById('toast');
+        toast.textContent = '✅ Tersimpan ke Realtime Database!';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
       } catch (err) {
-        alert("Gagal menyimpan: " + err.message);
+        alert('Gagal menyimpan: ' + err.message);
       }
-    };
+    });
   </script>
 </body>
 </html>
