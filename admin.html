@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Login & Editor - Portal</title>
+  <title>Admin Login & Editor - Portal Buana Media</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -38,7 +38,7 @@
     }
 
     /* ADMIN DASHBOARD */
-    .dashboard { display: none; max-width: 1120px; margin: 0 auto; padding: 24px; }
+    .dashboard { display: none; max-width: 1180px; margin: 0 auto; padding: 24px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 16px; background: var(--panel); padding: 20px 24px; border-radius: 18px;
@@ -66,7 +66,7 @@
     .btn-danger:hover { background: var(--danger); color: #fff; }
 
     .grid-layout { display: grid; grid-template-columns: 330px 1fr; gap: 24px; }
-    @media (max-width: 860px) { .grid-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { .grid-layout { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
@@ -80,16 +80,16 @@
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     input[type="text"], input[type="url"], input[type="number"], input[type="email"], input[type="password"], select {
       width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 11px 13px; border-radius: 10px; font-size: 0.875rem; outline: none; transition: 0.2s;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; outline: none; transition: 0.2s;
     }
     input:focus, select:focus { border-color: var(--accent); }
 
     .item-list { display: flex; flex-direction: column; gap: 12px; }
     .menu-row {
-      display: grid; grid-template-columns: 74px 1fr 1.2fr auto; gap: 10px; align-items: center;
+      display: grid; grid-template-columns: 68px 1fr 1.1fr 100px auto; gap: 10px; align-items: center;
       background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border);
     }
-    @media (max-width: 640px) { .menu-row { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .menu-row { grid-template-columns: 1fr; } }
 
     .toast {
       position: fixed; bottom: 24px; right: 24px; background: var(--success); color: #fff;
@@ -146,12 +146,20 @@
           <input type="text" id="siteTitle">
         </div>
         <div class="form-group">
+          <label>Ikon Header (Emoji atau URL Logo)</label>
+          <input type="text" id="headerIcon" placeholder="🚀 atau https://.../logo.png">
+        </div>
+        <div class="form-group">
           <label>Label Header Atas</label>
           <input type="text" id="headerLabel">
         </div>
         <div class="form-group">
           <label>Placeholder Pencarian</label>
           <input type="text" id="searchPlaceholder">
+        </div>
+        <div class="form-group">
+          <label>Teks Copyright Footer</label>
+          <input type="text" id="footerText" placeholder="Copyright @ 2026. Buana Media.">
         </div>
         <div class="form-group">
           <label>Tema Default Pengunjung Baru</label>
@@ -165,19 +173,16 @@
           <label>Jumlah Kolom Grid (Desktop)</label>
           <input type="number" id="gridCols" min="1" max="5">
         </div>
-        <button class="btn btn-outline" style="width:100%; justify-content:center; margin-top:8px;" onclick="loadDefaultTemplate()">
-          🔄 Muat Template Menu Awal
-        </button>
       </div>
 
       <!-- Daftar Menu & Link -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
-          <h2 style="border:none; margin:0; padding:0;">🗂️ Daftar Kartu Menu</h2>
-          <button class="btn btn-primary" onclick="addMenu()">+ Tambah Menu</button>
+          <h2 style="border:none; margin:0; padding:0;">🗂️ Daftar Kartu Aplikasi</h2>
+          <button class="btn btn-primary" onclick="addMenu()">+ Tambah Aplikasi</button>
         </div>
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
-          *Kolom kiri dapat diisi <b>Emoji</b> (contoh: 🤖, 📖, 🎵) atau <b>URL Gambar PNG/SVG</b>. Klik <b>Simpan ke Database</b> setelah mengedit.
+          *Urutan kolom: <b>Ikon/URL</b> | <b>Nama Aplikasi</b> | <b>Link Tujuan</b> | <b>Status (FREE / PAID)</b>. Klik <b>Simpan ke Database</b> setelah mengedit.
         </p>
         <div id="menuList" class="item-list"></div>
       </div>
@@ -208,21 +213,16 @@
     const PORTAL_REF = ref(db, "portal/settings");
 
     const defaultConfig = {
-      siteTitle: "Portal Menu Alat & Konten",
-      headerLabel: "CARI MENU ALAT",
-      searchPlaceholder: "Cari menu...",
+      siteTitle: "Portal Aplikasi Buana Media",
+      headerIcon: "🚀",
+      headerLabel: "CARI APLIKASI BUANA MEDIA",
+      searchPlaceholder: "Cari Aplikasi...",
+      footerText: "Copyright @ 2026. Buana Media.",
       defaultTheme: "system",
-      gridCols: 3,
+      gridCols: 4,
       menus: [
-        { id: 1, title: "APLIKASI ANDROID", icon: "🤖", url: "https://imamjanuar.my.id/p/aplikasi-android.html" },
-        { id: 2, title: "KAMPUNG QURAN", icon: "📖", url: "https://imamjanuar.my.id/p/kampung-quran.html" },
-        { id: 3, title: "VIZUALIZER", icon: "📊", url: "https://imamjanuar.my.id/p/vizualizer.html" },
-        { id: 4, title: "PETA KONTEN MUSIC", icon: "🎛️", url: "https://imamjanuar.my.id/p/peta-konten-music.html" },
-        { id: 5, title: "PETA KONTEN MUROTTAL", icon: "📿", url: "https://imamjanuar.my.id/p/peta-konten-murottal.html" },
-        { id: 6, title: "PLAN MUSIC", icon: "🎵", url: "https://imamjanuar.my.id/p/plan-music.html" },
-        { id: 7, title: "KAMPUNG LIRIK", icon: "🎼", url: "https://imamjanuar.my.id/p/kampung-lirik.html" },
-        { id: 8, title: "KAMPUNG LAGU", icon: "🎶", url: "https://imamjanuar.my.id/p/kampung-lagu.html" },
-        { id: 9, title: "KAMPUNG MUSIC", icon: "🎧", url: "https://imamjanuar.my.id/p/kampung-music.html" }
+        { id: 1, title: "STREAMFLOW", icon: "🌊", url: "https://", badge: "free" },
+        { id: 2, title: "YT AUTO SCHEDULER", icon: "📅", url: "https://", badge: "paid" }
       ]
     };
 
@@ -269,10 +269,11 @@
         const snapshot = await get(PORTAL_REF);
         if (snapshot.exists()) {
           const data = snapshot.val();
+          const rawMenus = Array.isArray(data.menus) ? data.menus : Object.values(data.menus || []);
           currentConfig = {
             ...defaultConfig,
             ...data,
-            menus: Array.isArray(data.menus) ? data.menus : Object.values(data.menus || [])
+            menus: rawMenus.map(m => ({ badge: "free", ...m }))
           };
         }
       } catch (e) {
@@ -282,36 +283,43 @@
     }
 
     function escapeAttr(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      return String(str ?? "")
+        .replace(/&/g, "&")
+        .replace(/"/g, """)
+        .replace(/</g, "<")
+        .replace(/>/g, ">");
     }
 
     function renderForm() {
       document.getElementById("siteTitle").value = currentConfig.siteTitle;
+      document.getElementById("headerIcon").value = currentConfig.headerIcon ?? "🚀";
       document.getElementById("headerLabel").value = currentConfig.headerLabel;
       document.getElementById("searchPlaceholder").value = currentConfig.searchPlaceholder;
+      document.getElementById("footerText").value = currentConfig.footerText ?? "Copyright @ 2026. Buana Media.";
       document.getElementById("defaultTheme").value = currentConfig.defaultTheme || "system";
-      document.getElementById("gridCols").value = currentConfig.gridCols || 3;
+      document.getElementById("gridCols").value = currentConfig.gridCols || 4;
 
       const list = document.getElementById("menuList");
       list.innerHTML = "";
       currentConfig.menus.forEach((item, index) => {
+        const badgeVal = (item.badge || "free").toLowerCase();
         const row = document.createElement("div");
         row.className = "menu-row";
         row.innerHTML = `
           <input type="text" value="${escapeAttr(item.icon)}" placeholder="Ikon/URL"
                  onchange="updateMenu(${index}, 'icon', this.value)" style="text-align:center; font-size:1.1rem;">
-          <input type="text" value="${escapeAttr(item.title)}" placeholder="Judul Menu"
+          <input type="text" value="${escapeAttr(item.title)}" placeholder="Nama Aplikasi"
                  oninput="updateMenu(${index}, 'title', this.value)">
           <input type="url" value="${escapeAttr(item.url)}" placeholder="https://link-tujuan.com"
                  oninput="updateMenu(${index}, 'url', this.value)">
+          <select onchange="updateMenu(${index}, 'badge', this.value)">
+            <option value="free" ${badgeVal === "free" ? "selected" : ""}>FREE</option>
+            <option value="paid" ${badgeVal === "paid" ? "selected" : ""}>PAID</option>
+          </select>
           <div style="display:flex; gap:6px; justify-content:flex-end;">
-            <button type="button" class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, -1)">↑</button>
-            <button type="button" class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, 1)">↓</button>
-            <button type="button" class="btn btn-danger" onclick="deleteMenu(${index})">✕</button>
+            <button type="button" class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, -1)" title="Geser Atas">↑</button>
+            <button type="button" class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, 1)" title="Geser Bawah">↓</button>
+            <button type="button" class="btn btn-danger" onclick="deleteMenu(${index})" title="Hapus">✕</button>
           </div>
         `;
         list.appendChild(row);
@@ -320,7 +328,7 @@
 
     window.updateMenu = (idx, key, val) => { currentConfig.menus[idx][key] = val; };
     window.addMenu = () => {
-      currentConfig.menus.push({ id: Date.now(), title: "MENU BARU", icon: "✨", url: "https://" });
+      currentConfig.menus.push({ id: Date.now(), title: "APLIKASI BARU", icon: "✨", url: "https://", badge: "free" });
       renderForm();
     };
     window.deleteMenu = (idx) => {
@@ -333,18 +341,15 @@
       [currentConfig.menus[idx], currentConfig.menus[target]] = [currentConfig.menus[target], currentConfig.menus[idx]];
       renderForm();
     };
-    window.loadDefaultTemplate = () => {
-      if (!confirm("Muat ulang daftar menu bawaan? Klik Simpan ke Database untuk menerapkan.")) return;
-      currentConfig = structuredClone(defaultConfig);
-      renderForm();
-    };
 
     window.saveToDatabase = async () => {
       currentConfig.siteTitle = document.getElementById("siteTitle").value;
+      currentConfig.headerIcon = document.getElementById("headerIcon").value;
       currentConfig.headerLabel = document.getElementById("headerLabel").value;
       currentConfig.searchPlaceholder = document.getElementById("searchPlaceholder").value;
+      currentConfig.footerText = document.getElementById("footerText").value;
       currentConfig.defaultTheme = document.getElementById("defaultTheme").value;
-      currentConfig.gridCols = parseInt(document.getElementById("gridCols").value) || 3;
+      currentConfig.gridCols = parseInt(document.getElementById("gridCols").value) || 4;
 
       try {
         await set(PORTAL_REF, currentConfig);
