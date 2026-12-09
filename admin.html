@@ -116,7 +116,7 @@
           <label>Password</label>
           <input type="password" id="adminPassword" required placeholder="••••••••">
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; margin-top:6px;">
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; margin-top:6px;">
           Masuk ke Dashboard
         </button>
       </form>
@@ -192,10 +192,6 @@
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // =========================================================================
-    // GANTI KONFIGURASI DI BAWAH INI DENGAN MILIK PROYEK FIREBASE ANDA
-    // PASTIKAN BARIS "databaseURL" SUDAH DIISI DENGAN BENAR
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ",
       authDomain: "aplikasi-67284.firebaseapp.com",
@@ -249,13 +245,20 @@
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPassword").value;
       const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+
       errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Memeriksa akun...";
 
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        errBox.textContent = "Login gagal: Email atau password salah (" + err.code + ")";
+        errBox.textContent = "Login gagal: " + err.message;
         errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Dashboard";
       }
     });
 
@@ -278,8 +281,12 @@
       renderForm();
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, "&").replace(/"/g, """).replace(/</g, "<").replace(/>/g, ">");
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
     function renderForm() {
@@ -295,11 +302,11 @@
         const row = document.createElement("div");
         row.className = "menu-row";
         row.innerHTML = `
-          <input type="text" value="${escapeHtml(item.icon)}" placeholder="Ikon/URL"
+          <input type="text" value="${escapeAttr(item.icon)}" placeholder="Ikon/URL"
                  onchange="updateMenu(${index}, 'icon', this.value)" style="text-align:center; font-size:1.1rem;">
-          <input type="text" value="${escapeHtml(item.title)}" placeholder="Judul Menu"
+          <input type="text" value="${escapeAttr(item.title)}" placeholder="Judul Menu"
                  oninput="updateMenu(${index}, 'title', this.value)">
-          <input type="url" value="${escapeHtml(item.url)}" placeholder="https://link-tujuan.com"
+          <input type="url" value="${escapeAttr(item.url)}" placeholder="https://link-tujuan.com"
                  oninput="updateMenu(${index}, 'url', this.value)">
           <div style="display:flex; gap:6px; justify-content:flex-end;">
             <button type="button" class="btn btn-outline" style="padding:6px 9px;" onclick="moveMenu(${index}, -1)">↑</button>
