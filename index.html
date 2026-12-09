@@ -1,81 +1,207 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Menu Alat & Konten</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-color: #0b0e14;
-      --card-color: #12161f;
-      --accent-color: #eab308;
-      --grid-cols: 3;
+    :root, [data-theme="dark"] {
+      --bg-body: #111319;
+      --bg-surface: #1b1e28;
+      --bg-card: #181b24;
+      --bg-input: #12141c;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(129, 140, 248, 0.5);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --star-active: #fbbf24;
+      --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --popover-bg: #262934;
     }
+
+    [data-theme="light"] {
+      --bg-body: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --border-color: rgba(15, 23, 42, 0.09);
+      --border-hover: rgba(99, 102, 241, 0.55);
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.12);
+      --star-active: #eab308;
+      --shadow-card: 0 8px 22px rgba(15, 23, 42, 0.06);
+      --popover-bg: #ffffff;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body {
-      background-color: var(--bg-color);
-      color: #f8fafc;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
       min-height: 100vh;
       padding: 28px 20px 60px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
     .wrapper { max-width: 1140px; margin: 0 auto; }
 
-    /* Top Search Bar Container */
     .search-box-wrapper {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 18px;
       padding: 18px 20px;
-      margin-bottom: 32px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-card);
+    }
+    .top-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
     }
     .header-label {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
       letter-spacing: 1.2px;
-      color: var(--accent-color);
+      color: var(--accent);
       text-transform: uppercase;
-      margin-bottom: 10px;
     }
-    .search-row {
-      display: flex;
-      gap: 12px;
+
+    .appearance-wrap { position: relative; }
+    .theme-trigger-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
+      gap: 6px;
+      transition: 0.2s;
     }
-    .input-group {
-      position: relative;
-      flex: 1;
-    }
-    .input-group span.search-icon {
+    .theme-trigger-btn:hover { border-color: var(--accent); }
+
+    .appearance-popover {
       position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 1rem;
-      opacity: 0.75;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 310px;
+      background: var(--popover-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      display: none;
+    }
+    .appearance-popover.open { display: block; animation: popIn 0.16s ease-out; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .popover-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+    .theme-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .theme-choice {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: none;
+      border: none;
+      text-align: left;
+    }
+    .theme-preview {
+      height: 50px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      overflow: hidden;
+      position: relative;
+      transition: 0.2s;
+    }
+    .theme-choice.active .theme-preview {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .theme-choice span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .theme-choice.active span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .preview-system {
+      background: linear-gradient(90deg, #e2e8f0 50%, #1e212b 50%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .preview-system::after {
+      content: ""; width: 72%; height: 64%; border-radius: 5px;
+      background: linear-gradient(90deg, #ffffff 50%, #2d313f 50%);
+    }
+    .preview-dark {
+      background: #181a22;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .preview-dark::after {
+      content: ""; width: 72%; height: 64%; border-radius: 5px; background: #2d313f;
+    }
+    .preview-light {
+      background: #e2e8f0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .preview-light::after {
+      content: ""; width: 72%; height: 64%; border-radius: 5px; background: #ffffff;
+    }
+
+    .popover-note {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .search-row { display: flex; gap: 12px; align-items: center; }
+    .input-group { position: relative; flex: 1; }
+    .input-group span.search-icon {
+      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; opacity: 0.75;
     }
     #searchInput {
       width: 100%;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #fff;
-      padding: 14px 16px 14px 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 13px 16px 13px 44px;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: 0.2s;
     }
-    #searchInput:focus { border-color: var(--accent-color); }
+    #searchInput:focus { border-color: var(--accent); }
 
     .fav-filter-btn {
-      background: rgba(234, 179, 8, 0.12);
-      border: 1px solid rgba(234, 179, 8, 0.45);
-      color: var(--accent-color);
+      background: var(--accent-soft);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: var(--accent);
       padding: 13px 18px;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -84,39 +210,38 @@
       transition: 0.2s;
     }
     .fav-filter-btn.active, .fav-filter-btn:hover {
-      background: var(--accent-color);
-      color: #0b0e14;
+      background: var(--accent);
+      color: #ffffff;
     }
 
-    /* Grid Menu */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr));
+      gap: 20px;
     }
     @media (max-width: 900px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
 
     .menu-card {
       position: relative;
-      background: var(--card-color);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: 16px;
-      min-height: 175px;
-      padding: 28px 20px;
+      min-height: 172px;
+      padding: 26px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       text-decoration: none;
-      color: #f8fafc;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card);
       transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
     .menu-card:hover {
       transform: translateY(-4px);
-      border-color: rgba(255, 255, 255, 0.18);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      border-color: var(--border-hover);
     }
 
     .star-btn {
@@ -126,9 +251,9 @@
       width: 32px;
       height: 32px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #94a3b8;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
       font-size: 0.95rem;
       display: flex;
       align-items: center;
@@ -137,15 +262,15 @@
       z-index: 2;
       transition: 0.2s;
     }
-    .star-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+    .star-btn:hover { border-color: var(--star-active); color: var(--star-active); }
     .star-btn.starred {
-      color: var(--accent-color);
-      border-color: rgba(234, 179, 8, 0.5);
-      background: rgba(234, 179, 8, 0.12);
+      color: var(--star-active);
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.14);
     }
 
     .card-icon {
-      font-size: 2.6rem;
+      font-size: 2.5rem;
       margin-bottom: 14px;
       line-height: 1;
       display: flex;
@@ -159,105 +284,162 @@
       object-fit: contain;
     }
     .card-title {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 800;
       letter-spacing: 0.6px;
       text-transform: uppercase;
-      color: #f1f5f9;
     }
-
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
       padding: 48px 20px;
-      color: #64748b;
-      font-size: 0.95rem;
+      color: var(--text-secondary);
     }
   </style>
 </head>
 <body>
   <div class="wrapper">
     <div class="search-box-wrapper">
-      <div class="header-label" id="headerLabel">CARI MENU ALAT</div>
+      <div class="top-header-row">
+        <div class="header-label" id="headerLabel">CARI MENU ALAT</div>
+
+        <div class="appearance-wrap" id="appearanceWrap">
+          <button type="button" class="theme-trigger-btn" onclick="toggleAppearanceMenu()">
+            <span id="currentThemeIcon">🌓</span> <span id="currentThemeLabel">System</span>
+          </button>
+
+          <div class="appearance-popover" id="appearancePopover">
+            <div class="popover-title">Appearance</div>
+            <div class="theme-options">
+              <button type="button" class="theme-choice" data-mode="system" onclick="setThemeMode('system')">
+                <div class="theme-preview preview-system"></div>
+                <span>System</span>
+              </button>
+              <button type="button" class="theme-choice" data-mode="dark" onclick="setThemeMode('dark')">
+                <div class="theme-preview preview-dark"></div>
+                <span>Dark</span>
+              </button>
+              <button type="button" class="theme-choice" data-mode="light" onclick="setThemeMode('light')">
+                <div class="theme-preview preview-light"></div>
+                <span>Light</span>
+              </button>
+            </div>
+            <div class="popover-note">Setting applies to this browser only</div>
+          </div>
+        </div>
+      </div>
+
       <div class="search-row">
         <div class="input-group">
           <span class="search-icon">🔍</span>
           <input type="text" id="searchInput" placeholder="Cari menu...">
         </div>
-        <button class="fav-filter-btn" id="favFilterBtn" onclick="toggleFavFilter()">
+        <button type="button" class="fav-filter-btn" id="favFilterBtn" onclick="toggleFavFilter()">
           ★ Favorit <span id="favCount">0</span>
         </button>
       </div>
     </div>
 
-    <div class="menu-grid" id="menuGrid"></div>
+    <div class="menu-grid" id="menuGrid">
+      <div class="empty-state">Memuat daftar menu...</div>
+    </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'portal_blog_config_v1';
-    const FAV_KEY = 'portal_blog_favorites_v1';
+  <!-- Firebase SDK (Modular v10 - Realtime Database) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const EMBEDDED_CONFIG = {
-      siteTitle: 'Portal Menu Alat & Konten',
-      headerLabel: 'CARI MENU ALAT',
-      searchPlaceholder: 'Cari menu...',
-      gridCols: 3,
-      bgColor: '#0b0e14',
-      cardColor: '#12161f',
-      accentColor: '#eab308',
-      menus: [
-        { id: 1, title: 'APLIKASI ANDROID', icon: '🤖', url: 'https://imamjanuar.my.id/p/aplikasi-android.html' },
-        { id: 2, title: 'KAMPUNG QURAN', icon: '📖', url: 'https://imamjanuar.my.id/p/kampung-quran.html' },
-        { id: 3, title: 'VIZUALIZER', icon: '📊', url: 'https://imamjanuar.my.id/p/vizualizer.html' },
-        { id: 4, title: 'PETA KONTEN MUSIC', icon: '🎛️', url: 'https://imamjanuar.my.id/p/peta-konten-music.html' },
-        { id: 5, title: 'PETA KONTEN MUROTTAL', icon: '📿', url: 'https://imamjanuar.my.id/p/peta-konten-murottal.html' },
-        { id: 6, title: 'PLAN MUSIC', icon: '🎵', url: 'https://imamjanuar.my.id/p/plan-music.html' },
-        { id: 7, title: 'KAMPUNG LIRIK', icon: '🎼', url: 'https://imamjanuar.my.id/p/kampung-lirik.html' },
-        { id: 8, title: 'KAMPUNG LAGU', icon: '🎶', url: 'https://imamjanuar.my.id/p/kampung-lagu.html' },
-        { id: 9, title: 'KAMPUNG MUSIC', icon: '🎧', url: 'https://imamjanuar.my.id/p/kampung-music.html' }
-      ]
+    // =========================================================================
+    // GANTI KONFIGURASI DI BAWAH INI DENGAN MILIK PROYEK FIREBASE ANDA
+    // PASTIKAN BARIS "databaseURL" SUDAH DIISI DENGAN BENAR
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "ISI_API_KEY_FIREBASE_ANDA",
+      authDomain: "ISI_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://ISI_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ISI_PROJECT_ID",
+      storageBucket: "ISI_PROJECT_ID.appspot.com",
+      messagingSenderId: "ISI_SENDER_ID",
+      appId: "ISI_APP_ID"
     };
 
-    function getActiveConfig() {
-      try {
-        const local = localStorage.getItem(STORAGE_KEY);
-        return local ? JSON.parse(local) : EMBEDDED_CONFIG;
-      } catch (e) {
-        return EMBEDDED_CONFIG;
-      }
-    }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const PORTAL_REF = ref(db, "portal/settings");
 
-    let config = getActiveConfig();
+    const FAV_KEY = "portal_favorites_v2";
+    const THEME_KEY = "portal_appearance_mode";
+
+    let config = {
+      siteTitle: "Portal Menu Alat & Konten",
+      headerLabel: "CARI MENU ALAT",
+      searchPlaceholder: "Cari menu...",
+      defaultTheme: "system",
+      gridCols: 3,
+      menus: []
+    };
+
     let favorites = JSON.parse(localStorage.getItem(FAV_KEY)) || [];
     let showOnlyFav = false;
+    let themeInitialized = false;
 
-    function applyTheme() {
-      document.title = config.siteTitle;
-      document.getElementById('headerLabel').textContent = config.headerLabel;
-      document.getElementById('searchInput').placeholder = config.searchPlaceholder;
-      document.documentElement.style.setProperty('--bg-color', config.bgColor);
-      document.documentElement.style.setProperty('--card-color', config.cardColor);
-      document.documentElement.style.setProperty('--accent-color', config.accentColor);
-      document.documentElement.style.setProperty('--grid-cols', config.gridCols);
+    const systemMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme(mode) {
+      let effectiveTheme = mode;
+      if (mode === "system") {
+        effectiveTheme = systemMedia.matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", effectiveTheme);
+
+      const labels = { system: ["🌓", "System"], dark: ["🌙", "Dark"], light: ["☀️", "Light"] };
+      document.getElementById("currentThemeIcon").textContent = labels[mode][0];
+      document.getElementById("currentThemeLabel").textContent = labels[mode][1];
+
+      document.querySelectorAll(".theme-choice").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
     }
 
+    window.setThemeMode = (mode) => {
+      localStorage.setItem(THEME_KEY, mode);
+      applyTheme(mode);
+    };
+
+    window.toggleAppearanceMenu = () => {
+      document.getElementById("appearancePopover").classList.toggle("open");
+    };
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("appearanceWrap");
+      if (!wrap.contains(e.target)) {
+        document.getElementById("appearancePopover").classList.remove("open");
+      }
+    });
+
+    systemMedia.addEventListener("change", () => {
+      const saved = localStorage.getItem(THEME_KEY) || config.defaultTheme || "system";
+      if (saved === "system") applyTheme("system");
+    });
+
     function isImageUrl(str) {
-      return /^https?:\/\//i.test(str) || str.startsWith('data:image');
+      return /^https?:\/\//i.test(str) || str.startsWith("data:image");
     }
 
     function renderMenus() {
-      const query = document.getElementById('searchInput').value.toLowerCase().trim();
-      const grid = document.getElementById('menuGrid');
-      document.getElementById('favCount').textContent = favorites.length;
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("menuGrid");
+      document.getElementById("favCount").textContent = favorites.length;
 
-      const filtered = config.menus.filter(item => {
+      const filtered = (config.menus || []).filter(item => {
         const matchText = item.title.toLowerCase().includes(query);
         const matchFav = !showOnlyFav || favorites.includes(item.id);
         return matchText && matchFav;
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = '<div class="empty-state">Menu tidak ditemukan.</div>';
+        grid.innerHTML = `<div class="empty-state">Menu tidak ditemukan.</div>`;
         return;
       }
 
@@ -269,18 +451,18 @@
 
         return `
           <a href="${item.url}" class="menu-card">
-            <button type="button" class="star-btn ${isStarred ? 'starred' : ''}"
+            <button type="button" class="star-btn ${isStarred ? "starred" : ""}"
                     onclick="toggleFavorite(event, ${item.id})" title="Simpan ke Favorit">
-              ${isStarred ? '★' : '☆'}
+              ${isStarred ? "★" : "☆"}
             </button>
             <div class="card-icon">${iconHtml}</div>
             <div class="card-title">${item.title}</div>
           </a>
         `;
-      }).join('');
+      }).join("");
     }
 
-    function toggleFavorite(event, id) {
+    window.toggleFavorite = (event, id) => {
       event.preventDefault();
       event.stopPropagation();
       if (favorites.includes(id)) {
@@ -290,27 +472,43 @@
       }
       localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
       renderMenus();
-    }
+    };
 
-    function toggleFavFilter() {
+    window.toggleFavFilter = () => {
       showOnlyFav = !showOnlyFav;
-      document.getElementById('favFilterBtn').classList.toggle('active', showOnlyFav);
+      document.getElementById("favFilterBtn").classList.toggle("active", showOnlyFav);
       renderMenus();
-    }
+    };
 
-    document.getElementById('searchInput').addEventListener('input', renderMenus);
+    document.getElementById("searchInput").addEventListener("input", renderMenus);
 
-    // Otomatis update tampilan secara real-time saat Anda mengedit di admin.html
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY) {
-        config = getActiveConfig();
-        applyTheme();
+    // Dengarkan perubahan secara REAL-TIME dari Realtime Database
+    onValue(PORTAL_REF, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+        config = {
+          ...config,
+          ...data,
+          menus: Array.isArray(data.menus) ? data.menus : Object.values(data.menus || [])
+        };
+        document.title = config.siteTitle;
+        document.getElementById("headerLabel").textContent = config.headerLabel;
+        document.getElementById("searchInput").placeholder = config.searchPlaceholder;
+        document.documentElement.style.setProperty("--grid-cols", config.gridCols || 3);
+
+        if (!themeInitialized) {
+          const savedTheme = localStorage.getItem(THEME_KEY) || config.defaultTheme || "system";
+          applyTheme(savedTheme);
+          themeInitialized = true;
+        }
         renderMenus();
+      } else {
+        document.getElementById("menuGrid").innerHTML =
+          `<div class="empty-state">Belum ada data menu. Silakan login di <b>admin.html</b> dan klik <b>Simpan ke Database</b>.</div>`;
       }
     });
 
-    applyTheme();
-    renderMenus();
+    applyTheme(localStorage.getItem(THEME_KEY) || "system");
   </script>
 </body>
 </html>
