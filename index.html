@@ -21,7 +21,6 @@
       --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.35);
       --popover-bg: #262934;
     }
-
     [data-theme="light"] {
       --bg-body: #f4f6fb;
       --bg-surface: #ffffff;
@@ -37,7 +36,6 @@
       --shadow-card: 0 8px 22px rgba(15, 23, 42, 0.06);
       --popover-bg: #ffffff;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body {
       background-color: var(--bg-body);
@@ -47,7 +45,6 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
     .wrapper { max-width: 1140px; margin: 0 auto; }
-
     .search-box-wrapper {
       position: relative;
       background: var(--bg-surface);
@@ -70,7 +67,6 @@
       color: var(--accent);
       text-transform: uppercase;
     }
-
     .appearance-wrap { position: relative; }
     .theme-trigger-btn {
       background: var(--bg-input);
@@ -87,7 +83,6 @@
       transition: 0.2s;
     }
     .theme-trigger-btn:hover { border-color: var(--accent); }
-
     .appearance-popover {
       position: absolute;
       top: calc(100% + 10px);
@@ -103,117 +98,42 @@
     }
     .appearance-popover.open { display: block; animation: popIn 0.16s ease-out; }
     @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .popover-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 14px;
-    }
-    .theme-options {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .popover-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; }
+    .theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .theme-choice {
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: none;
-      border: none;
-      text-align: left;
+      cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+      background: none; border: none; text-align: left;
     }
     .theme-preview {
-      height: 50px;
-      border-radius: 10px;
-      border: 2px solid transparent;
-      overflow: hidden;
-      position: relative;
-      transition: 0.2s;
+      height: 50px; border-radius: 10px; border: 2px solid transparent;
+      overflow: hidden; position: relative; transition: 0.2s;
     }
-    .theme-choice.active .theme-preview {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
-    }
-    .theme-choice span {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .theme-choice.active span {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .preview-system {
-      background: linear-gradient(90deg, #e2e8f0 50%, #1e212b 50%);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .preview-system::after {
-      content: ""; width: 72%; height: 64%; border-radius: 5px;
-      background: linear-gradient(90deg, #ffffff 50%, #2d313f 50%);
-    }
-    .preview-dark {
-      background: #181a22;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .preview-dark::after {
-      content: ""; width: 72%; height: 64%; border-radius: 5px; background: #2d313f;
-    }
-    .preview-light {
-      background: #e2e8f0;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .preview-light::after {
-      content: ""; width: 72%; height: 64%; border-radius: 5px; background: #ffffff;
-    }
-
-    .popover-note {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-    }
-
+    .theme-choice.active .theme-preview { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .theme-choice span { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+    .theme-choice.active span { color: var(--accent); font-weight: 700; }
+    .preview-system { background: linear-gradient(90deg, #e2e8f0 50%, #1e212b 50%); display: flex; align-items: center; justify-content: center; }
+    .preview-system::after { content: ""; width: 72%; height: 64%; border-radius: 5px; background: linear-gradient(90deg, #ffffff 50%, #2d313f 50%); }
+    .preview-dark { background: #181a22; display: flex; align-items: center; justify-content: center; }
+    .preview-dark::after { content: ""; width: 72%; height: 64%; border-radius: 5px; background: #2d313f; }
+    .preview-light { background: #e2e8f0; display: flex; align-items: center; justify-content: center; }
+    .preview-light::after { content: ""; width: 72%; height: 64%; border-radius: 5px; background: #ffffff; }
+    .popover-note { font-size: 0.76rem; color: var(--text-secondary); }
     .search-row { display: flex; gap: 12px; align-items: center; }
     .input-group { position: relative; flex: 1; }
-    .input-group span.search-icon {
-      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-      font-size: 1rem; opacity: 0.75;
-    }
+    .input-group span.search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 1rem; opacity: 0.75; }
     #searchInput {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      padding: 13px 16px 13px 44px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      outline: none;
-      transition: 0.2s;
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-color);
+      color: var(--text-primary); padding: 13px 16px 13px 44px; border-radius: 12px;
+      font-size: 0.92rem; outline: none; transition: 0.2s;
     }
     #searchInput:focus { border-color: var(--accent); }
-
     .fav-filter-btn {
-      background: var(--accent-soft);
-      border: 1px solid rgba(129, 140, 248, 0.35);
-      color: var(--accent);
-      padding: 13px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-      transition: 0.2s;
+      background: var(--accent-soft); border: 1px solid rgba(129, 140, 248, 0.35);
+      color: var(--accent); padding: 13px 18px; border-radius: 12px; font-weight: 700;
+      font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      white-space: nowrap; transition: 0.2s;
     }
-    .fav-filter-btn.active, .fav-filter-btn:hover {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
+    .fav-filter-btn.active, .fav-filter-btn:hover { background: var(--accent); color: #ffffff; }
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr));
@@ -221,80 +141,26 @@
     }
     @media (max-width: 900px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
-
     .menu-card {
-      position: relative;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      min-height: 172px;
-      padding: 26px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      text-decoration: none;
-      color: var(--text-primary);
-      box-shadow: var(--shadow-card);
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      position: relative; background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 16px; min-height: 172px; padding: 26px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; text-decoration: none; color: var(--text-primary);
+      box-shadow: var(--shadow-card); transition: transform 0.22s ease, border-color 0.22s ease;
     }
-    .menu-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--border-hover);
-    }
-
+    .menu-card:hover { transform: translateY(-4px); border-color: var(--border-hover); }
     .star-btn {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 2;
-      transition: 0.2s;
+      position: absolute; top: 14px; left: 14px; width: 32px; height: 32px;
+      border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border-color);
+      color: var(--text-secondary); font-size: 0.95rem; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; z-index: 2; transition: 0.2s;
     }
     .star-btn:hover { border-color: var(--star-active); color: var(--star-active); }
-    .star-btn.starred {
-      color: var(--star-active);
-      border-color: rgba(251, 191, 36, 0.5);
-      background: rgba(251, 191, 36, 0.14);
-    }
-
-    .card-icon {
-      font-size: 2.5rem;
-      margin-bottom: 14px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 52px;
-    }
-    .card-icon img {
-      max-height: 52px;
-      max-width: 140px;
-      object-fit: contain;
-    }
-    .card-title {
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-    }
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--text-secondary);
-    }
+    .star-btn.starred { color: var(--star-active); border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.14); }
+    .card-icon { font-size: 2.5rem; margin-bottom: 14px; line-height: 1; display: flex; align-items: center; justify-content: center; height: 52px; }
+    .card-icon img { max-height: 52px; max-width: 140px; object-fit: contain; }
+    .card-title { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--text-secondary); }
   </style>
 </head>
 <body>
@@ -302,12 +168,10 @@
     <div class="search-box-wrapper">
       <div class="top-header-row">
         <div class="header-label" id="headerLabel">CARI MENU ALAT</div>
-
         <div class="appearance-wrap" id="appearanceWrap">
           <button type="button" class="theme-trigger-btn" onclick="toggleAppearanceMenu()">
             <span id="currentThemeIcon">🌓</span> <span id="currentThemeLabel">System</span>
           </button>
-
           <div class="appearance-popover" id="appearancePopover">
             <div class="popover-title">Appearance</div>
             <div class="theme-options">
@@ -328,7 +192,6 @@
           </div>
         </div>
       </div>
-
       <div class="search-row">
         <div class="input-group">
           <span class="search-icon">🔍</span>
@@ -339,29 +202,23 @@
         </button>
       </div>
     </div>
-
     <div class="menu-grid" id="menuGrid">
       <div class="empty-state">Memuat daftar menu...</div>
     </div>
   </div>
 
-  <!-- Firebase SDK (Modular v10 - Realtime Database) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // =========================================================================
-    // GANTI KONFIGURASI DI BAWAH INI DENGAN MILIK PROYEK FIREBASE ANDA
-    // PASTIKAN BARIS "databaseURL" SUDAH DIISI DENGAN BENAR
-    // =========================================================================
     const firebaseConfig = {
-      apiKey: "ISI_API_KEY_FIREBASE_ANDA",
-      authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://ISI_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "ISI_PROJECT_ID",
-      storageBucket: "ISI_PROJECT_ID.appspot.com",
-      messagingSenderId: "ISI_SENDER_ID",
-      appId: "ISI_APP_ID"
+      apiKey: "AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ",
+      authDomain: "aplikasi-67284.firebaseapp.com",
+      databaseURL: "https://aplikasi-67284-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "aplikasi-67284",
+      storageBucket: "aplikasi-67284.firebasestorage.app",
+      messagingSenderId: "93937162466",
+      appId: "1:93937162466:web:9450bfe8ebf727044d26bb"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -387,16 +244,11 @@
     const systemMedia = window.matchMedia("(prefers-color-scheme: dark)");
 
     function applyTheme(mode) {
-      let effectiveTheme = mode;
-      if (mode === "system") {
-        effectiveTheme = systemMedia.matches ? "dark" : "light";
-      }
+      let effectiveTheme = mode === "system" ? (systemMedia.matches ? "dark" : "light") : mode;
       document.documentElement.setAttribute("data-theme", effectiveTheme);
-
       const labels = { system: ["🌓", "System"], dark: ["🌙", "Dark"], light: ["☀️", "Light"] };
       document.getElementById("currentThemeIcon").textContent = labels[mode][0];
       document.getElementById("currentThemeLabel").textContent = labels[mode][1];
-
       document.querySelectorAll(".theme-choice").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.mode === mode);
       });
@@ -465,11 +317,7 @@
     window.toggleFavorite = (event, id) => {
       event.preventDefault();
       event.stopPropagation();
-      if (favorites.includes(id)) {
-        favorites = favorites.filter(f => f !== id);
-      } else {
-        favorites.push(id);
-      }
+      favorites = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
       localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
       renderMenus();
     };
@@ -482,7 +330,6 @@
 
     document.getElementById("searchInput").addEventListener("input", renderMenus);
 
-    // Dengarkan perubahan secara REAL-TIME dari Realtime Database
     onValue(PORTAL_REF, (snapshot) => {
       if (snapshot.exists()) {
         const data = snapshot.val();
@@ -504,8 +351,11 @@
         renderMenus();
       } else {
         document.getElementById("menuGrid").innerHTML =
-          `<div class="empty-state">Belum ada data menu. Silakan login di <b>admin.html</b> dan klik <b>Simpan ke Database</b>.</div>`;
+          `<div class="empty-state">Data kosong di Firebase. Buka <b>admin.html</b> lalu klik <b>Simpan ke Database</b>.</div>`;
       }
+    }, (error) => {
+      document.getElementById("menuGrid").innerHTML =
+        `<div class="empty-state" style="color:#f87171;">Gagal memuat database: ${error.message}</div>`;
     });
 
     applyTheme(localStorage.getItem(THEME_KEY) || "system");
