@@ -36,7 +36,7 @@
       margin-bottom: 16px; display: none;
     }
 
-    .dashboard { display: none; max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .dashboard { display: none; max-width: 1220px; margin: 0 auto; padding: 24px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 16px; background: var(--panel); padding: 20px 24px; border-radius: 18px;
@@ -63,8 +63,8 @@
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 7px 10px; }
     .btn-danger:hover { background: var(--danger); color: #fff; }
 
-    .grid-layout { display: grid; grid-template-columns: 350px 1fr; gap: 24px; }
-    @media (max-width: 940px) { .grid-layout { grid-template-columns: 1fr; } }
+    .grid-layout { display: grid; grid-template-columns: 370px 1fr; gap: 24px; }
+    @media (max-width: 960px) { .grid-layout { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
@@ -75,13 +75,14 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .form-group { margin-bottom: 13px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     input[type="text"], input[type="url"], input[type="number"], input[type="email"], input[type="password"], select, textarea {
       width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; outline: none; transition: 0.2s;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; outline: none; transition: 0.2s;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
 
     .item-list { display: flex; flex-direction: column; gap: 12px; }
     .menu-row {
@@ -136,19 +137,55 @@
 
     <div class="grid-layout">
       <div>
+        <!-- Pengaturan Kolom Kanan (3 Baris) -->
+        <div class="card">
+          <h2>✨ Kolom Kanan Header (3 Baris)</h2>
+          <div class="form-group">
+            <label>Baris 1: Judul Utama</label>
+            <input type="text" id="rightRow1Title" placeholder="👑 Pusat *Alat* & Sumber Daya *Konten* Kreator ⭐">
+            <div class="hint">*Apit kata dengan tanda bintang (*kata*) untuk memberi warna kuning emas.</div>
+          </div>
+          <div class="form-group">
+            <label>Baris 2: Teks Efek Mengetik (1 Kalimat per Baris)</label>
+            <textarea id="rightTypingLines" rows="3" placeholder="Musik, Visual, SEO — satu tempat untuk semua 🎯
+Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
+            <div class="hint">*Teks akan diketik satu per satu lalu terhapus otomatis secara bergantian.</div>
+          </div>
+          <div class="form-group">
+            <label>Baris 3: URL Foto Profil Bulat</label>
+            <input type="url" id="rightAvatarUrl" placeholder="https://.../foto-profil.jpg">
+          </div>
+          <div class="form-group">
+            <label>Baris 3: Teks Website (Ikon 🌐)</label>
+            <input type="text" id="rightWebText" placeholder="www.buanamedia.my.id">
+          </div>
+          <div class="form-group">
+            <label>Baris 3: Link Tujuan Website</label>
+            <input type="url" id="rightWebUrl" placeholder="https://www.buanamedia.my.id">
+          </div>
+          <div class="form-group">
+            <label>Baris 3: Teks Admin / Kontak (Ikon 👤)</label>
+            <input type="text" id="rightAdminText" placeholder="Admin : 087884242420">
+          </div>
+          <div class="form-group">
+            <label>Baris 3: Link Tujuan Kontak / WhatsApp (Opsional)</label>
+            <input type="url" id="rightAdminUrl" placeholder="https://wa.me/6287884242420">
+          </div>
+        </div>
+
         <!-- Pengaturan Umum -->
         <div class="card">
-          <h2>🎨 Pengaturan Tampilan</h2>
+          <h2>🎨 Pengaturan Tampilan Umum</h2>
           <div class="form-group">
             <label>Judul Website / Tab</label>
             <input type="text" id="siteTitle">
           </div>
           <div class="form-group">
-            <label>Ikon Header (Emoji atau URL Logo)</label>
+            <label>Ikon Header Kiri (Emoji atau URL Logo)</label>
             <input type="text" id="headerIcon" placeholder="🚀 atau https://.../logo.png">
           </div>
           <div class="form-group">
-            <label>Label Header Atas</label>
+            <label>Label Header Kiri</label>
             <input type="text" id="headerLabel">
           </div>
           <div class="form-group">
@@ -170,35 +207,6 @@
           <div class="form-group">
             <label>Jumlah Kolom Grid (Desktop)</label>
             <input type="number" id="gridCols" min="1" max="5">
-          </div>
-        </div>
-
-        <!-- Pengaturan Kolom Kanan (Running Text / Gambar) -->
-        <div class="card">
-          <h2>📢 Kolom Kanan Header (Info / Banner)</h2>
-          <div class="form-group">
-            <label>Mode Tampilan Kolom Kanan</label>
-            <select id="rightBoxMode">
-              <option value="text">Running Text (Teks Berjalan)</option>
-              <option value="image">Banner Gambar (Menyesuaikan Kolom)</option>
-              <option value="hidden">Sembunyikan Kolom Kanan (1 Kolom Penuh)</option>
-            </select>
-          </div>
-          <div class="form-group" id="groupRightText">
-            <label>Isi Running Text</label>
-            <textarea id="rightRunningText" rows="3" placeholder="Selamat datang di Portal Aplikasi Buana Media! Gunakan fitur pencarian atau tandai aplikasi favorit Anda..."></textarea>
-          </div>
-          <div class="form-group" id="groupRightSpeed">
-            <label>Kecepatan Jalan Teks (Detik, makin kecil makin cepat)</label>
-            <input type="number" id="rightTextSpeed" min="5" max="60" value="18">
-          </div>
-          <div class="form-group" id="groupRightImage" style="display:none;">
-            <label>URL Gambar Banner</label>
-            <input type="url" id="rightImageUrl" placeholder="https://.../banner.jpg">
-          </div>
-          <div class="form-group">
-            <label>Link Tujuan Saat Diklik (Opsional)</label>
-            <input type="url" id="rightLinkUrl" placeholder="https://buanamedia.my.id">
           </div>
         </div>
       </div>
@@ -247,11 +255,13 @@
       footerText: 'Copyright @ 2026. Buana Media.',
       defaultTheme: 'system',
       gridCols: 4,
-      rightBoxMode: 'text',
-      rightRunningText: 'Selamat datang di Portal Aplikasi Buana Media • Temukan berbagai alat bantu kreatif & produktivitas Anda di sini!',
-      rightTextSpeed: 18,
-      rightImageUrl: '',
-      rightLinkUrl: '',
+      rightRow1Title: '👑 Pusat *Alat* & Sumber Daya *Konten* Kreator ⭐',
+      rightTypingLines: 'Musik, Visual, SEO — satu tempat untuk semua 🎯\nKumpulan aplikasi kreatif Buana Media 🚀',
+      rightAvatarUrl: '',
+      rightWebText: 'www.buanamedia.my.id',
+      rightWebUrl: 'https://www.buanamedia.my.id',
+      rightAdminText: 'Admin : 087884242420',
+      rightAdminUrl: 'https://wa.me/6287884242420',
       menus: [
         { id: 1, title: 'STREAMFLOW', icon: '🌊', url: 'https://', badge: 'free' },
         { id: 2, title: 'YT AUTO SCHEDULER', icon: '📅', url: 'https://', badge: 'paid' }
@@ -259,14 +269,6 @@
     };
 
     let currentConfig = JSON.parse(JSON.stringify(defaultConfig));
-
-    function toggleRightModeInputs() {
-      const mode = document.getElementById('rightBoxMode').value;
-      document.getElementById('groupRightText').style.display = mode === 'text' ? 'block' : 'none';
-      document.getElementById('groupRightSpeed').style.display = mode === 'text' ? 'block' : 'none';
-      document.getElementById('groupRightImage').style.display = mode === 'image' ? 'block' : 'none';
-    }
-    document.getElementById('rightBoxMode').addEventListener('change', toggleRightModeInputs);
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -331,12 +333,13 @@
       document.getElementById('defaultTheme').value = currentConfig.defaultTheme || 'system';
       document.getElementById('gridCols').value = currentConfig.gridCols || 4;
 
-      document.getElementById('rightBoxMode').value = currentConfig.rightBoxMode || 'text';
-      document.getElementById('rightRunningText').value = currentConfig.rightRunningText || '';
-      document.getElementById('rightTextSpeed').value = currentConfig.rightTextSpeed || 18;
-      document.getElementById('rightImageUrl').value = currentConfig.rightImageUrl || '';
-      document.getElementById('rightLinkUrl').value = currentConfig.rightLinkUrl || '';
-      toggleRightModeInputs();
+      document.getElementById('rightRow1Title').value = currentConfig.rightRow1Title ?? defaultConfig.rightRow1Title;
+      document.getElementById('rightTypingLines').value = currentConfig.rightTypingLines ?? defaultConfig.rightTypingLines;
+      document.getElementById('rightAvatarUrl').value = currentConfig.rightAvatarUrl || '';
+      document.getElementById('rightWebText').value = currentConfig.rightWebText ?? 'www.buanamedia.my.id';
+      document.getElementById('rightWebUrl').value = currentConfig.rightWebUrl ?? 'https://www.buanamedia.my.id';
+      document.getElementById('rightAdminText').value = currentConfig.rightAdminText ?? 'Admin : 087884242420';
+      document.getElementById('rightAdminUrl').value = currentConfig.rightAdminUrl || '';
 
       const list = document.getElementById('menuList');
       list.innerHTML = '';
@@ -441,11 +444,13 @@
       currentConfig.defaultTheme = document.getElementById('defaultTheme').value;
       currentConfig.gridCols = parseInt(document.getElementById('gridCols').value) || 4;
 
-      currentConfig.rightBoxMode = document.getElementById('rightBoxMode').value;
-      currentConfig.rightRunningText = document.getElementById('rightRunningText').value;
-      currentConfig.rightTextSpeed = parseInt(document.getElementById('rightTextSpeed').value) || 18;
-      currentConfig.rightImageUrl = document.getElementById('rightImageUrl').value;
-      currentConfig.rightLinkUrl = document.getElementById('rightLinkUrl').value;
+      currentConfig.rightRow1Title = document.getElementById('rightRow1Title').value;
+      currentConfig.rightTypingLines = document.getElementById('rightTypingLines').value;
+      currentConfig.rightAvatarUrl = document.getElementById('rightAvatarUrl').value;
+      currentConfig.rightWebText = document.getElementById('rightWebText').value;
+      currentConfig.rightWebUrl = document.getElementById('rightWebUrl').value;
+      currentConfig.rightAdminText = document.getElementById('rightAdminText').value;
+      currentConfig.rightAdminUrl = document.getElementById('rightAdminUrl').value;
 
       try {
         await set(PORTAL_REF, currentConfig);
