@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Engine - Professional Interactive Suite | Buana Media</title>
+  
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1117;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #444c56;
+    }
+    input[type="range"] {
+      accent-color: #1f6feb;
+    }
+
+    [id*="qris-float"],
+    [class*="qris-float"],
+    .qris-floating-btn,
+    #qris-floating {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body class="bg-[#0d1117] text-[#c9d1d9] overflow-hidden select-none min-h-screen flex flex-col justify-between" onclick="autoInitAudioContext()">
+
+ 
+  <!-- HEADER BAR -->
+  <header class="h-14 bg-[#161b22] border-b border-[#30363d] flex items-center justify-between px-6 z-10 relative">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-[#1f6feb] flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+        <i class="fa-solid fa-compact-disc animate-spin text-sm" style="animation-duration: 4s;"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm tracking-widest text-white flex items-center gap-2">
+          STUDIO ENGINE <span class="bg-blue-500/10 text-blue-400 text-[10px] px-1.5 py-0.5 rounded font-mono border border-blue-500/20">PRO</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+      
+      <button onclick="showInfoModal()" class="text-gray-400 hover:text-white transition cursor-pointer" title="Informasi Aplikasi">
+        <i class="fa-solid fa-circle-info text-lg"></i>
+      </button>
+
+      <!-- Resolution Dropdown -->
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-tv text-xs text-gray-400"></i>
+        <select id="resolutionSelect" class="bg-[#21262d] border border-[#30363d] text-xs rounded-lg px-2.5 py-1.5 text-gray-300 outline-none focus:border-blue-500 transition cursor-pointer">
+          <option value="1920x1080">1920x1080 (FHD)</option>
+          <option value="1280x720">1280x720 (HD)</option>
+          <option value="854x480">854x480 (SD)</option>
+        </select>
+      </div>
+
+      <!-- Audio Active Toggle Checkbox -->
+      <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-300 bg-[#21262d]/50 px-3 py-1.5 rounded-lg border border-[#30363d] hover:bg-[#21262d] transition">
+        <input type="checkbox" id="audioToggle" checked class="rounded border-gray-600 text-blue-500 focus:ring-0 focus:ring-offset-0 cursor-pointer">
+        <span>Audio</span>
+      </label>
+
+      <!-- Rec Button -->
+      <button id="recBtn" onclick="toggleRecording()" class="bg-[#ef4444] hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition duration-200 active:scale-95 shadow-lg shadow-red-500/10 cursor-pointer">
+        <span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse" id="recDot"></span> <span id="recText">REC</span>
+      </button>
+
+      <!-- Tombol Dukungan -->
+      <button type="button" id="btnDukungan" onclick="handleSupportClick()" class="bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-2 transition duration-200 active:scale-95 shadow-lg shadow-rose-600/20 cursor-pointer disabled:opacity-70">
+        <i class="fa-solid fa-mug-hot text-amber-200"></i>
+        <span>Dukungan</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT WRAPPER -->
+  <div class="flex h-[calc(100vh-3.5rem)] w-full p-4 gap-4 box-border">
+
+    <!-- SIDEBAR KIRI (CONTROLS & PARAMETERS) -->
+    <aside class="w-[380px] bg-[#161b22] border border-[#30363d] rounded-2xl flex flex-col overflow-hidden shadow-2xl shrink-0">
+      <div class="grid grid-cols-5 border-b border-[#30363d] bg-[#1a1f26]">
+        <button onclick="switchTab('media')" id="tab-media" class="py-3 flex flex-col items-center gap-1 text-[11px] font-medium border-b-2 transition duration-200 text-[#1f6feb] border-blue-500 bg-[#21262d]/40 cursor-pointer">
+          <i class="fa-solid fa-clapperboard text-sm"></i> Media
+        </button>
+        <button onclick="switchTab('text')" id="tab-text" class="py-3 flex flex-col items-center gap-1 text-[11px] font-medium border-b-2 transition duration-200 text-gray-400 border-transparent hover:text-gray-200 relative cursor-pointer">
+          <i class="fa-solid fa-font text-sm"></i> Text
+          </button>
+        <button onclick="switchTab('fx')" id="tab-fx" class="py-3 flex flex-col items-center gap-1 text-[11px] font-medium border-b-2 transition duration-200 text-gray-400 border-transparent hover:text-gray-200 cursor-pointer">
+          <i class="fa-solid fa-wand-magic-sparkles text-sm"></i> FX
+        </button>
+        <button onclick="switchTab('eq')" id="tab-eq" class="py-3 flex flex-col items-center gap-1 text-[11px] font-medium border-b-2 transition duration-200 text-gray-400 border-transparent hover:text-gray-200 cursor-pointer">
+          <i class="fa-solid fa-chart-simple text-sm"></i> EQ
+        </button>
+        <button onclick="switchTab('logo')" id="tab-logo" class="py-3 flex flex-col items-center gap-1 text-[11px] font-medium border-b-2 transition duration-200 text-gray-400 border-transparent hover:text-gray-200 cursor-pointer">
+          <i class="fa-solid fa-image text-sm"></i> Logo
+        </button>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- 1. MEDIA TAB PANEL -->
+        <div id="panel-media" class="space-y-4">
+          <h3 class="text-xs font-bold text-blue-400 tracking-wider">MAIN SOURCES</h3>
+
+          <div class="bg-[#21262d]/50 border border-[#30363d] rounded-xl p-3 space-y-2">
+            <span class="text-xs text-gray-300 block font-medium">1. Background (Video/Img)</span>
+            <input type="file" id="bgFileInput" accept="image/*,video/*" class="hidden" onchange="loadBackground(event)">
+            <button onclick="document.getElementById('bgFileInput').click()" class="w-full bg-[#30363d] hover:bg-[#3c444d] py-2 rounded-lg text-xs font-medium flex items-center justify-center gap-2 border border-[#444c56] transition text-white cursor-pointer">
+              <i class="fa-solid fa-upload"></i> Pilih File
+            </button>
+            <div id="bgInfo" class="text-[10px] text-gray-500 text-center truncate italic">Belum ada file terpilih (Default Animasi Grid)</div>
+            
+            <div class="flex items-center justify-between pt-1 border-t border-[#30363d] mt-2">
+              <label class="flex items-center gap-1.5 text-[10px] text-gray-400 cursor-pointer">
+                <input type="checkbox" id="containFitOpt" class="rounded border-gray-600 text-blue-500 bg-[#161b22] focus:ring-0">
+                <span>Contain Fit</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[10px] text-gray-400 cursor-pointer">
+                <input type="checkbox" id="seamlessFadeOpt" checked class="rounded border-gray-600 text-blue-500 bg-[#161b22] focus:ring-0">
+                <span class="text-purple-400">Seamless Fade</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-[#21262d]/50 border border-[#30363d] rounded-xl p-3 space-y-2">
+            <span class="text-xs text-gray-300 block font-medium">2. Main Audio (Visualizer)</span>
+            <input type="file" id="audioFileInput" accept="audio/*" class="hidden" onchange="loadMainAudio(event)">
+            <button onclick="document.getElementById('audioFileInput').click()" class="w-full bg-[#30363d] hover:bg-[#3c444d] py-2 rounded-lg text-xs font-medium flex items-center justify-center gap-2 border border-[#444c56] transition text-white cursor-pointer">
+              <i class="fa-solid fa-music"></i> Pilih Musik Utama
+            </button>
+            <div id="audioInfo" class="text-[10px] text-gray-500 text-center truncate italic">Default: Ambience Generator</div>
+          </div>
+
+          <div class="border border-[#e3b341] bg-[#21262d]/30 rounded-xl p-3 space-y-3 shadow-lg shadow-[#e3b341]/5">
+            <span class="text-xs text-[#e3b341] font-semibold flex items-center gap-1.5">
+              3. Audio FX (Layer 2)
+            </span>
+            <input type="file" id="sfxFileInput" accept="audio/*" class="hidden" onchange="loadSfxAudio(event)">
+            <button onclick="document.getElementById('sfxFileInput').click()" class="w-full bg-[#30363d]/80 hover:bg-[#3c444d] py-2 rounded-lg text-xs text-gray-300 flex items-center justify-center gap-2 border border-[#444c56]/60 transition cursor-pointer">
+              <i class="fa-solid fa-volume-low text-[10px]"></i> Tambah SFX/Ambiance
+            </button>
+            <div id="sfxInfo" class="text-[10px] text-gray-500 text-center truncate italic">SFX kosong</div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Volume</span>
+                <span id="sfxVolLabel">100%</span>
+              </div>
+              <input type="range" id="sfxVolumeInput" min="0" max="1" step="0.05" value="1.0" oninput="adjustSfxVolume(this.value)" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div class="flex items-center justify-between pt-1 border-t border-[#30363d]/60">
+              <label class="flex items-center gap-1.5 text-[10px] text-[#e3b341] cursor-pointer font-medium">
+                <input type="checkbox" id="seamlessLoopOpt" checked class="rounded border-gray-600 text-yellow-500 focus:ring-0">
+                <span>Seamless Loop</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. TEXT TAB PANEL -->
+        <div id="panel-text" class="hidden space-y-4 relative">
+          
+          <h3 class="text-xs font-bold text-blue-400 tracking-wider">TYPOGRAPHY V2</h3>
+          
+          <div class="bg-[#21262d]/50 border border-[#30363d] rounded-xl p-3 space-y-3">
+            <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer font-medium">
+              <input type="checkbox" id="textActiveInput" checked onchange="updateTextOverlay()" class="rounded border-gray-600 text-blue-500 bg-[#161b22] focus:ring-0">
+              <span>Aktifkan Teks</span>
+            </label>
+
+            <div>
+              <textarea id="textOverlayInput" rows="2" oninput="updateTextOverlay()" class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">STUDIO ENGINE</textarea>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="flex-1">
+                <select id="textFontInput" onchange="updateTextOverlay()" class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-2 py-1.5 text-xs text-gray-300 outline-none cursor-pointer">
+                  <option value="Impact" selected>Impact</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Inter">Inter</option>
+                  <option value="Courier New">Courier New</option>
+                  <option value="Georgia">Georgia</option>
+                </select>
+              </div>
+              <div class="relative w-8 h-8 rounded-lg border border-[#30363d] overflow-hidden bg-[#161b22] flex items-center justify-center cursor-pointer">
+                <input type="color" id="textColorInput" value="#ffffff" oninput="updateTextOverlay()" class="absolute inset-0 opacity-0 cursor-pointer">
+                <div id="textColorDisplay" class="w-5 h-5 rounded" style="background-color: #ffffff;"></div>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Effect Mode</label>
+              <select id="textEffectInput" onchange="updateTextOverlay()" class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-2 py-1.5 text-xs text-gray-300 outline-none cursor-pointer">
+                <option value="none" selected>None</option>
+                <option value="glow">Neon Glow</option>
+                <option value="pulse">Pulse</option>
+                <option value="glitch">Glitch</option>
+                <option value="rainbow">Rainbow</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>FX Speed</span>
+                <span id="textSpeedLabel">1.0</span>
+              </div>
+              <input type="range" id="textSpeedInput" min="0.1" max="3" step="0.1" value="1.0" oninput="updateTextOverlay()" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Size</span>
+                <span id="textSizeLabel">60</span>
+              </div>
+              <input type="range" id="textSizeInput" min="10" max="150" step="1" value="60" oninput="updateTextOverlay()" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Opacity</span>
+                <span id="textOpacityLabel">1.0</span>
+              </div>
+              <input type="range" id="textOpacityInput" min="0" max="1" step="0.05" value="1" oninput="updateTextOverlay()" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                  <span>Pos X</span>
+                  <span id="textPosXLabel">50%</span>
+                </div>
+                <input type="range" id="textPosXInput" min="0" max="100" step="1" value="50" oninput="updateTextOverlay()" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                  <span>Pos Y</span>
+                  <span id="textPosYLabel">80%</span>
+                </div>
+                <input type="range" id="textPosYInput" min="0" max="100" step="1" value="80" oninput="updateTextOverlay()" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. FX TAB PANEL -->
+        <div id="panel-fx" class="hidden space-y-4">
+          <h3 class="text-xs font-bold text-blue-400 tracking-wider">PILIH EFEK</h3>
+          
+          <div class="grid grid-cols-2 gap-2" id="fxPresetGrid">
+            <button onclick="selectFX('Rain')" id="btn-fx-Rain" class="py-2.5 px-3 bg-[#1f6feb] border border-blue-500 rounded-lg text-xs text-white font-medium flex items-center gap-2 transition hover:bg-blue-600 cursor-pointer">
+              <i class="fa-solid fa-cloud-showers-heavy text-blue-300"></i> Rain
+            </button>
+            <button onclick="selectFX('Snow')" id="btn-fx-Snow" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-snowflake text-blue-200"></i> Snow
+            </button>
+            <button onclick="selectFX('Sakura')" id="btn-fx-Sakura" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-spa text-pink-300"></i> Sakura
+            </button>
+            <button onclick="selectFX('Autumn')" id="btn-fx-Autumn" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-leaf text-orange-400"></i> Autumn
+            </button>
+            <button onclick="selectFX('Orbs')" id="btn-fx-Orbs" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-circle-dot text-indigo-400"></i> Orbs
+            </button>
+            <button onclick="selectFX('Hex')" id="btn-fx-Hex" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-shapes text-green-400"></i> Hex
+            </button>
+            <button onclick="selectFX('Firefly')" id="btn-fx-Firefly" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-wand-magic-sparkles text-yellow-300"></i> Firefly
+            </button>
+            <button onclick="selectFX('Star')" id="btn-fx-Star" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-star text-yellow-200"></i> Star
+            </button>
+            <button onclick="selectFX('Bubble')" id="btn-fx-Bubble" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-circle-nodes text-cyan-300"></i> Bubble
+            </button>
+            <button onclick="selectFX('Party')" id="btn-fx-Party" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-glass-cheers text-red-400"></i> Party
+            </button>
+            <button onclick="selectFX('Notes')" id="btn-fx-Notes" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-music text-purple-400"></i> Notes
+            </button>
+            <button onclick="selectFX('Mist')" id="btn-fx-Mist" class="py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer">
+              <i class="fa-solid fa-smog text-gray-400"></i> Mist
+            </button>
+          </div>
+
+          <div class="bg-[#21262d]/50 border border-[#30363d] rounded-xl p-3 space-y-3">
+            <div class="flex items-center justify-between border-b border-[#30363d] pb-2">
+              <label class="flex items-center gap-1.5 text-xs text-[#e3b341] cursor-pointer font-semibold">
+                <input type="checkbox" id="fxAudioReactInput" checked class="rounded border-gray-600 text-yellow-500 bg-[#161b22] focus:ring-0">
+                <i class="fa-solid fa-bolt text-[10px]"></i> Audio React
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-gray-400">Warna Partikel</span>
+              <div class="relative w-8 h-6 rounded border border-[#30363d] overflow-hidden bg-[#161b22] flex items-center justify-center cursor-pointer">
+                <input type="color" id="fxColorInput" value="#ffffff" class="absolute inset-0 opacity-0 cursor-pointer">
+                <div id="fxColorDisplay" class="w-5 h-3 rounded" style="background-color: #ffffff;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Opacity</span>
+                <span id="fxOpacityLabel">100%</span>
+              </div>
+              <input type="range" id="fxOpacityInput" min="0" max="1" step="0.05" value="1" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Density</span>
+                <span id="fxDensityLabel">300</span>
+              </div>
+              <input type="range" id="fxDensityInput" min="20" max="800" step="10" value="300" oninput="initParticleSystem()" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Speed</span>
+                <span id="fxSpeedLabel">1.0</span>
+              </div>
+              <input type="range" id="fxSpeedInput" min="0.1" max="5" step="0.1" value="1.0" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Size</span>
+                <span id="fxSizeLabel">1.0</span>
+              </div>
+              <input type="range" id="fxSizeInput" min="0.2" max="5" step="0.1" value="1.0" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Wind</span>
+                <span id="fxWindLabel">0</span>
+              </div>
+              <input type="range" id="fxWindInput" min="-10" max="10" step="0.5" value="0" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. EQ TAB PANEL -->
+        <div id="panel-eq" class="hidden space-y-4">
+          <h3 class="text-xs font-bold text-blue-400 tracking-wider">AUDIO VISUALIZER</h3>
+          
+          <div class="bg-[#21262d]/50 border border-[#30363d] rounded-xl p-3 space-y-3">
+            <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer font-medium">
+              <input type="checkbox" id="eqActiveInput" checked class="rounded border-gray-600 text-blue-500 bg-[#161b22] focus:ring-0">
+              <span>Aktifkan EQ</span>
+            </label>
+
+            <div>
+              <select id="eqTypeInput" class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-2 py-1.5 text-xs text-gray-300 outline-none cursor-pointer">
+                <option value="Bars" selected>Bars</option>
+                <option value="Waveform">Waveform</option>
+                <option value="Circle">Circle Ring</option>
+                <option value="RetroBlocks">Retro Blocks</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <label class="flex items-center gap-1.5 text-xs text-gray-400 cursor-pointer">
+                <input type="checkbox" id="eqRainbowInput" checked class="rounded border-gray-600 text-blue-500 bg-[#161b22] focus:ring-0">
+                <span class="text-purple-400">Rainbow</span>
+              </label>
+              <div class="relative w-8 h-6 rounded border border-[#30363d] overflow-hidden bg-[#161b22] flex items-center justify-center cursor-pointer">
+                <input type="color" id="eqColorInput" value="#00ffcc" class="absolute inset-0 opacity-0 cursor-pointer">
+                <div id="eqColorDisplay" class="w-5 h-3 rounded" style="background-color: #00ffcc;"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                  <span>Pos X</span>
+                  <span id="eqPosXLabel">50%</span>
+                </div>
+                <input type="range" id="eqPosXInput" min="0" max="100" step="1" value="50" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                  <span>Pos Y</span>
+                  <span id="eqPosYLabel">90%</span>
+                </div>
+                <input type="range" id="eqPosYInput" min="0" max="100" step="1" value="90" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                  <span>Scale</span>
+                  <span id="eqScaleLabel">1.0</span>
+                </div>
+                <input type="range" id="eqScaleInput" min="0.1" max="3" step="0.1" value="1.0" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                  <span>Gain</span>
+                  <span id="eqGainLabel">1.2</span>
+                </div>
+                <input type="range" id="eqGainInput" min="0.5" max="3" step="0.1" value="1.2" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Opacity</span>
+                <span id="eqOpacityLabel">1.0</span>
+              </div>
+              <input type="range" id="eqOpacityInput" min="0" max="1" step="0.05" value="1" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. LOGO TAB PANEL -->
+        <div id="panel-logo" class="hidden space-y-4">
+          <h3 class="text-xs font-bold text-blue-400 tracking-wider">WATERMARK</h3>
+          
+          <div class="bg-[#21262d]/50 border border-[#30363d] rounded-xl p-3 space-y-3">
+            <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="loadLogo(event)">
+            <button onclick="document.getElementById('logoFileInput').click()" class="w-full bg-[#30363d] hover:bg-[#3c444d] py-2.5 rounded-lg text-xs font-medium flex items-center justify-center gap-2 border border-[#444c56] transition text-white cursor-pointer">
+              <i class="fa-solid fa-file-image"></i> Upload Logo (PNG)
+            </button>
+            <div id="logoInfo" class="text-[10px] text-gray-500 text-center truncate italic">Tidak ada logo (Default: Hidden)</div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Posisi X</span>
+                <span id="logoPosXLabel">90%</span>
+              </div>
+              <input type="range" id="logoPosXInput" min="0" max="100" step="1" value="90" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Posisi Y</span>
+                <span id="logoPosYLabel">10%</span>
+              </div>
+              <input type="range" id="logoPosYInput" min="0" max="100" step="1" value="10" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Ukuran</span>
+                <span id="logoScaleLabel">0.5</span>
+              </div>
+              <input type="range" id="logoScaleInput" min="0.1" max="2" step="0.05" value="0.5" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                <span>Opacity</span>
+                <span id="logoOpacityLabel">0.8</span>
+              </div>
+              <input type="range" id="logoOpacityInput" min="0" max="1" step="0.05" value="0.8" class="w-full h-1 bg-[#30363d] rounded-lg appearance-none cursor-pointer">
+            </div>
+          </div>
+        </div>
+
+      </div>
+      
+      <!-- Premium Badge Footer -->
+      <div class="p-3 border-t border-[#30363d] bg-[#0d1117] text-center text-[10px] text-gray-500 tracking-wider">
+        STUDIO ENGINE V1.4.2 • ULTRA EDITION
+      </div>
+    </aside>
+
+    <!-- AREA PREVIEW & PLAYER (KANAN) -->
+    <main class="flex-1 bg-[#161b22] border border-[#30363d] rounded-2xl p-4 flex flex-col gap-4 shadow-2xl relative overflow-hidden">
+      
+      <!-- Video Screen Viewport Box -->
+      <div class="flex-1 bg-black rounded-xl relative overflow-hidden border border-[#30363d] flex items-center justify-center">
+        <canvas id="studioCanvas" class="max-w-full max-h-full object-contain bg-black shadow-inner"></canvas>
+        
+        <div id="recordingIndicator" class="hidden absolute top-4 left-4 bg-red-600/90 text-white px-3.5 py-1.5 rounded-full text-xs font-bold items-center gap-2 animate-pulse shadow-lg z-20 border border-red-500/30">
+          <span class="w-2 h-2 bg-white rounded-full"></span>
+          <span>SEDANG MEREKAM (<span id="recTimer">00:00</span>)</span>
+        </div>
+      </div>
+
+      <!-- PLAYER CONTROLS & TIMELINE -->
+      <div class="bg-[#21262d]/60 border border-[#30363d] p-4 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
+        
+        <div class="flex items-center gap-3 text-xs font-mono text-gray-400 w-full md:max-w-[60%]">
+          <span id="currentTimeLabel">0:00</span>
+          <div class="flex-1 h-1.5 bg-[#30363d] rounded-full relative cursor-pointer group" id="timelineBar" onclick="seekAudio(event)">
+            <div id="progressFill" class="h-full bg-blue-500 rounded-full w-0 transition-all duration-100"></div>
+            <div id="progressHandle" class="w-3 h-3 bg-white border border-blue-500 rounded-full absolute -top-[3px] -ml-1.5 left-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow"></div>
+          </div>
+          <span id="totalTimeLabel">0:00</span>
+        </div>
+
+        <div class="flex items-center gap-4 w-full md:w-auto justify-end">
+          <div class="flex items-center gap-2">
+            <button onclick="restartAudio()" class="w-9 h-9 rounded-lg bg-[#30363d] hover:bg-[#3c444d] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Ulangi Audio">
+              <i class="fa-solid fa-backward-step text-sm"></i>
+            </button>
+            
+            <button onclick="togglePlayPause()" id="playBtn" class="w-11 h-11 rounded-lg bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center transition active:scale-95 shadow-md shadow-blue-500/15 cursor-pointer" title="Play/Pause">
+              <i class="fa-solid fa-play text-base" id="playIcon"></i>
+            </button>
+            
+            <button onclick="toggleMute()" id="muteBtn" class="w-9 h-9 rounded-lg bg-[#30363d] hover:bg-[#3c444d] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Mute/Unmute">
+              <i class="fa-solid fa-volume-high text-sm" id="muteIcon"></i>
+            </button>
+          </div>
+
+          <div class="h-6 w-[1px] bg-[#30363d] hidden md:block"></div>
+
+          <button id="downloadBtn" onclick="toggleRecording()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl flex items-center gap-2 transition duration-200 active:scale-95 shadow-lg shadow-emerald-500/10 cursor-pointer">
+            <i class="fa-solid fa-download"></i> Download Hasil
+          </button>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- INFOMODAL BOX -->
+  <div id="infoModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#161b22] border border-[#30363d] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#30363d] pb-3">
+        <h3 class="text-white font-bold flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-blue-500"></i> Panduan Studio Engine
+        </h3>
+        <button onclick="closeInfoModal()" class="text-gray-400 hover:text-white transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs leading-relaxed text-gray-300">
+        <p>Studio Engine Pro memungkinkan Anda membuat video animasi visualizer musik berkualitas tinggi langsung dari browser secara offline (Local DSP Processing).</p>
+        <div class="space-y-1.5 pl-3 border-l-2 border-blue-500">
+          <div><strong>1. Media Tab:</strong> Pilih background video/img serta background soundtrack audio utama.</div>
+          <div><strong>2. Typography V2:</strong> Mengaktifkan/menonaktifkan teks bertransisi dengan efek Glow, Rainbow, atau Glitch dinamis.</div>
+          <div><strong>3. Pilih Efek:</strong> Memilih 1 dari 12 preset partikel kustom dengan kontrol penuh kecepatan, kepadatan, ukuran, dan arah angin.</div>
+          <div><strong>4. Audio Visualizer:</strong> Mengaktifkan render grafis spektrum audio adaptif.</div>
+          <div><strong>5. Download Hasil:</strong> Merekam kombinasi kanvas dan audio secara instan menjadi format video WebM yang siap ekspor.</div>
+        </div>
+      </div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeInfoModal()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs px-4 py-2 rounded-xl transition cursor-pointer">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden audio nodes -->
+  <audio id="mainAudioNode" crossorigin="anonymous"></audio>
+  <audio id="sfxAudioNode" crossorigin="anonymous"></audio>
+
+  <script>
+    // Config State
+    let currentTab = 'media';
+    const resolutionSelect = document.getElementById('resolutionSelect');
+    const canvas = document.getElementById('studioCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    let licenseMode = null;
+    let canvasWidth = 1920;
+    let canvasHeight = 1080;
+    
+    let bgType = 'generative';
+    let bgImage = null;
+    let bgVideo = null;
+    let logoImage = null;
+    
+    let activeFX = 'Rain';
+    
+    let textActive = true;
+    let textString = 'STUDIO ENGINE';
+    let textFont = 'Impact';
+    let textColor = '#ffffff';
+    let textEffect = 'none';
+    let textSpeed = 1.0;
+    let textSize = 60;
+    let textOpacity = 1.0;
+    let textPosX = 50;
+    let textPosY = 80;
+
+    let eqActive = true;
+    let eqType = 'Bars';
+    let eqRainbow = true;
+    let eqColor = '#00ffcc';
+    let eqPosX = 50;
+    let eqPosY = 90;
+    let eqScale = 1.0;
+    let eqGain = 1.2;
+    let eqOpacity = 1.0;
+
+    let logoPosX = 90;
+    let logoPosY = 10;
+    let logoScale = 0.5;
+    let logoOpacity = 0.8;
+
+    let particleArray = [];
+    let sfxVolumeVal = 1.0;
+
+    let audioCtx = null;
+    let analyserNode = null;
+    let isPlaying = false;
+    let isMuted = false;
+    let dataArray = [];
+
+    let mainAudioSource = null;
+    let sfxAudioSource = null;
+    let recordingDestination = null;
+
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recStartTime = 0;
+    let recTimerInterval = null;
+
+    window.onload = function() {
+      updateTextOverlay();
+      setupCanvasDimensions();
+      syncDisplayValue('textSpeed', 'textSpeedInput', '');
+      syncDisplayValue('textSize', 'textSizeInput', '');
+      syncDisplayValue('textOpacity', 'textOpacityInput', '');
+      syncDisplayValue('textPosX', 'textPosXInput', '%');
+      syncDisplayValue('textPosY', 'textPosYInput', '%');
+      
+      syncDisplayValue('fxOpacity', 'fxOpacityInput', '%', true);
+      syncDisplayValue('fxDensity', 'fxDensityInput', '');
+      syncDisplayValue('fxSpeed', 'fxSpeedInput', '');
+      syncDisplayValue('fxSize', 'fxSizeInput', '');
+      syncDisplayValue('fxWind', 'fxWindInput', '');
+
+      syncDisplayValue('eqPosX', 'eqPosXInput', '%');
+      syncDisplayValue('eqPosY', 'eqPosYInput', '%');
+      syncDisplayValue('eqScale', 'eqScaleInput', '');
+      syncDisplayValue('eqGain', 'eqGainInput', '');
+      syncDisplayValue('eqOpacity', 'eqOpacityInput', '');
+
+      syncDisplayValue('logoPosX', 'logoPosXInput', '%');
+      syncDisplayValue('logoPosY', 'logoPosYInput', '%');
+      syncDisplayValue('logoScale', 'logoScaleInput', '');
+      syncDisplayValue('logoOpacity', 'logoOpacityInput', '');
+
+      initParticleSystem();
+      renderLoop();
+    };
+
+    
+
+   
+    
+
+    resolutionSelect.addEventListener('change', () => {
+      setupCanvasDimensions();
+    });
+
+    function setupCanvasDimensions() {
+      const [width, height] = resolutionSelect.value.split('x').map(Number);
+      canvasWidth = width;
+      canvasHeight = height;
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+    }
+
+    function syncDisplayValue(variablePrefix, inputId, suffix, isPercentFactor = false) {
+      const inputEl = document.getElementById(inputId);
+      const labelEl = document.getElementById(`${variablePrefix}Label`);
+      if (!inputEl || !labelEl) return;
+
+      inputEl.addEventListener('input', () => {
+        let val = inputEl.value;
+        if (isPercentFactor) {
+          labelEl.innerText = Math.round(val * 100) + suffix;
+        } else {
+          labelEl.innerText = val + suffix;
+        }
+      });
+    }
+
+    function switchTab(tabId) {
+      document.getElementById(`tab-${currentTab}`).className = "py-3 flex flex-col items-center gap-1 text-[11px] font-medium border-b-2 transition duration-200 text-gray-400 border-transparent hover:text-gray-200 cursor-pointer";
+      document.getElementById(`panel-${currentTab}`).classList.add('hidden');
+      
+      currentTab = tabId;
+      
+      document.getElementById(`tab-${tabId}`).className = "py-3 flex flex-col items-center gap-1 text-[11px] font-medium border-b-2 transition duration-200 text-[#1f6feb] border-blue-500 bg-[#21262d]/40 cursor-pointer";
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+    }
+
+    function autoInitAudioContext() {
+      if (!audioCtx) {
+        setupAudioEngine();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function setupAudioEngine() {
+      if (audioCtx) return;
+
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 256;
+      const bufferLength = analyserNode.frequencyBinCount;
+      dataArray = new Uint8Array(bufferLength);
+
+      const mainAudio = document.getElementById('mainAudioNode');
+      const sfxAudio = document.getElementById('sfxAudioNode');
+
+      mainAudioSource = audioCtx.createMediaElementSource(mainAudio);
+      sfxAudioSource = audioCtx.createMediaElementSource(sfxAudio);
+      recordingDestination = audioCtx.createMediaStreamDestination();
+
+      mainAudioSource.connect(analyserNode);
+      analyserNode.connect(audioCtx.destination);
+      analyserNode.connect(recordingDestination);
+
+      sfxAudioSource.connect(audioCtx.destination);
+      sfxAudioSource.connect(recordingDestination);
+
+      mainAudio.addEventListener('timeupdate', updateAudioProgress);
+      mainAudio.addEventListener('ended', () => {
+        isPlaying = false;
+        document.getElementById('playIcon').className = 'fa-solid fa-play';
+      });
+    }
+
+    function loadBackground(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      document.getElementById('bgInfo').innerText = file.name;
+      const fileURL = URL.createObjectURL(file);
+
+      if (file.type.startsWith('image/')) {
+        bgType = 'image';
+        bgImage = new Image();
+        bgImage.src = fileURL;
+        bgVideo = null;
+      } else if (file.type.startsWith('video/')) {
+        bgType = 'video';
+        bgVideo = document.createElement('video');
+        bgVideo.src = fileURL;
+        bgVideo.muted = true;
+        bgVideo.loop = true;
+        bgVideo.autoplay = true;
+        bgVideo.playsInline = true;
+        bgVideo.play();
+        bgImage = null;
+      }
+    }
+
+    function loadLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      document.getElementById('logoInfo').innerText = file.name;
+      const fileURL = URL.createObjectURL(file);
+      logoImage = new Image();
+      logoImage.src = fileURL;
+    }
+
+    function loadMainAudio(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      setupAudioEngine();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      document.getElementById('audioInfo').innerText = file.name;
+      const fileURL = URL.createObjectURL(file);
+      
+      const audioPlayer = document.getElementById('mainAudioNode');
+      audioPlayer.src = fileURL;
+      audioPlayer.play();
+      isPlaying = true;
+      document.getElementById('playIcon').className = 'fa-solid fa-pause';
+    }
+
+    function loadSfxAudio(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      setupAudioEngine();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      document.getElementById('sfxInfo').innerText = file.name;
+      const fileURL = URL.createObjectURL(file);
+
+      const sfxPlayer = document.getElementById('sfxAudioNode');
+      sfxPlayer.src = fileURL;
+      sfxPlayer.loop = document.getElementById('seamlessLoopOpt').checked;
+      sfxPlayer.volume = sfxVolumeVal;
+      sfxPlayer.play();
+    }
+
+    function adjustSfxVolume(val) {
+      sfxVolumeVal = parseFloat(val);
+      document.getElementById('sfxVolLabel').innerText = Math.round(sfxVolumeVal * 100) + "%";
+      const sfxPlayer = document.getElementById('sfxAudioNode');
+      sfxPlayer.volume = sfxVolumeVal;
+    }
+
+    function seekAudio(event) {
+      const audioPlayer = document.getElementById('mainAudioNode');
+      if (!audioPlayer.src) return;
+
+      const timeline = document.getElementById('timelineBar');
+      const rect = timeline.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const percentage = clickX / rect.width;
+      
+      audioPlayer.currentTime = percentage * audioPlayer.duration;
+    }
+
+    function updateAudioProgress() {
+      const audioPlayer = document.getElementById('mainAudioNode');
+      if (!audioPlayer.duration) return;
+
+      const progressPercent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+      document.getElementById('progressFill').style.width = progressPercent + "%";
+      document.getElementById('progressHandle').style.left = progressPercent + "%";
+
+      document.getElementById('currentTimeLabel').innerText = formatTime(audioPlayer.currentTime);
+      document.getElementById('totalTimeLabel').innerText = formatTime(audioPlayer.duration);
+    }
+
+    function formatTime(secs) {
+      const mins = Math.floor(secs / 60);
+      const remainingSecs = Math.floor(secs % 60);
+      return mins + ":" + (remainingSecs < 10 ? "0" : "") + remainingSecs;
+    }
+
+    function togglePlayPause() {
+      setupAudioEngine();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const audioPlayer = document.getElementById('mainAudioNode');
+      if (!audioPlayer.src) {
+        createDummyAudioSequence();
+        return;
+      }
+
+      if (isPlaying) {
+        audioPlayer.pause();
+        isPlaying = false;
+        document.getElementById('playIcon').className = 'fa-solid fa-play';
+      } else {
+        audioPlayer.play();
+        isPlaying = true;
+        document.getElementById('playIcon').className = 'fa-solid fa-pause';
+      }
+    }
+
+    function restartAudio() {
+      const audioPlayer = document.getElementById('mainAudioNode');
+      if (!audioPlayer.src) return;
+      audioPlayer.currentTime = 0;
+      audioPlayer.play();
+      isPlaying = true;
+      document.getElementById('playIcon').className = 'fa-solid fa-pause';
+    }
+
+    function toggleMute() {
+      const audioPlayer = document.getElementById('mainAudioNode');
+      isMuted = !isMuted;
+      audioPlayer.muted = isMuted;
+
+      const icon = document.getElementById('muteIcon');
+      if (isMuted) {
+        icon.className = 'fa-solid fa-volume-xmark text-red-500';
+      } else {
+        icon.className = 'fa-solid fa-volume-high text-sm';
+      }
+    }
+
+    function createDummyAudioSequence() {
+      if (!audioCtx) setupAudioEngine();
+      isPlaying = true;
+      document.getElementById('playIcon').className = 'fa-solid fa-pause';
+      setTimeout(() => {
+        isPlaying = false;
+        document.getElementById('playIcon').className = 'fa-solid fa-play';
+      }, 5000);
+    }
+
+    function selectFX(presetName) {
+      const list = ['Rain', 'Snow', 'Sakura', 'Autumn', 'Orbs', 'Hex', 'Firefly', 'Star', 'Bubble', 'Party', 'Notes', 'Mist'];
+      list.forEach(item => {
+        const btn = document.getElementById(`btn-fx-${item}`);
+        if (btn) {
+          btn.className = "py-2.5 px-3 bg-[#21262d] border border-[#30363d] rounded-lg text-xs text-gray-300 font-medium flex items-center gap-2 transition hover:bg-[#30363d] cursor-pointer";
+        }
+      });
+
+      const selectedBtn = document.getElementById(`btn-fx-${presetName}`);
+      if (selectedBtn) {
+        selectedBtn.className = "py-2.5 px-3 bg-[#1f6feb] border border-blue-500 rounded-lg text-xs text-white font-medium flex items-center gap-2 transition hover:bg-blue-600 cursor-pointer";
+      }
+
+      activeFX = presetName;
+      initParticleSystem();
+    }
+
+    document.getElementById('textColorInput').addEventListener('input', (e) => {
+      document.getElementById('textColorDisplay').style.backgroundColor = e.target.value;
+      updateTextOverlay();
+    });
+
+    document.getElementById('fxColorInput').addEventListener('input', (e) => {
+      document.getElementById('fxColorDisplay').style.backgroundColor = e.target.value;
+    });
+
+    document.getElementById('eqColorInput').addEventListener('input', (e) => {
+      document.getElementById('eqColorDisplay').style.backgroundColor = e.target.value;
+    });
+
+    function initParticleSystem() {
+      particleArray = [];
+      const density = parseInt(document.getElementById('fxDensityInput').value) || 200;
+
+      for (let i = 0; i < density; i++) {
+        particleArray.push(createSingleParticle());
+      }
+    }
+
+    function createSingleParticle() {
+      const type = activeFX;
+      const x = Math.random() * canvasWidth;
+      const y = Math.random() * canvasHeight;
+      const speedScale = parseFloat(document.getElementById('fxSpeedInput').value) || 1.0;
+      const sizeScale = parseFloat(document.getElementById('fxSizeInput').value) || 1.0;
+
+      let p = {
+        x: x,
+        y: y,
+        vx: (Math.random() - 0.5) * 1,
+        vy: Math.random() * 2 + 1,
+        size: Math.random() * 2 + 1,
+        color: '#ffffff',
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02,
+        opacity: Math.random() * 0.7 + 0.3,
+        symbol: '♩'
+      };
+
+      if (type === 'Rain') {
+        p.vy = Math.random() * 8 + 6;
+        p.vx = 0;
+        p.size = Math.random() * 2 + 1;
+      } else if (type === 'Snow') {
+        p.vy = Math.random() * 1.5 + 0.5;
+        p.vx = (Math.random() - 0.5) * 0.5;
+        p.size = Math.random() * 4 + 1;
+      } else if (type === 'Sakura') {
+        p.vy = Math.random() * 1 + 1;
+        p.vx = Math.random() * 0.5 + 0.2;
+        p.color = 'rgb(255, 183, 197)';
+        p.size = Math.random() * 6 + 4;
+      } else if (type === 'Autumn') {
+        p.vy = Math.random() * 1.2 + 0.8;
+        p.vx = (Math.random() - 0.5) * 0.8;
+        const colors = ['#d35400', '#e67e22', '#f39c12', '#c0392b'];
+        p.color = colors[Math.floor(Math.random() * colors.length)];
+        p.size = Math.random() * 10 + 6;
+      } else if (type === 'Orbs') {
+        p.vy = (Math.random() - 0.5) * 2;
+        p.vx = (Math.random() - 0.5) * 2;
+        p.size = Math.random() * 30 + 10;
+        p.opacity = Math.random() * 0.3 + 0.1;
+      } else if (type === 'Hex') {
+        p.vy = -(Math.random() * 1.5 + 0.5);
+        p.vx = (Math.random() - 0.5) * 0.3;
+        p.size = Math.random() * 15 + 5;
+      } else if (type === 'Firefly') {
+        p.vy = (Math.random() - 0.5) * 0.8;
+        p.vx = (Math.random() - 0.5) * 0.8;
+        p.size = Math.random() * 3 + 1.5;
+        p.pulseSpeed = Math.random() * 0.05 + 0.02;
+        p.pulsePhase = Math.random() * Math.PI;
+        p.color = '#c0ff3e';
+      } else if (type === 'Star') {
+        p.x = (Math.random() - 0.5) * canvasWidth;
+        p.y = (Math.random() - 0.5) * canvasHeight;
+        p.z = Math.random() * canvasWidth;
+        p.size = Math.random() * 2 + 1;
+      } else if (type === 'Bubble') {
+        p.vy = -(Math.random() * 2 + 1);
+        p.vx = (Math.random() - 0.5) * 0.5;
+        p.size = Math.random() * 8 + 3;
+        p.color = 'rgba(173, 216, 230, 0.4)';
+      } else if (type === 'Party') {
+        p.vy = Math.random() * 4 + 2;
+        p.vx = (Math.random() - 0.5) * 2;
+        p.size = Math.random() * 6 + 3;
+        const colors = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#e67e22'];
+        p.color = colors[Math.floor(Math.random() * colors.length)];
+      } else if (type === 'Notes') {
+        p.vy = -(Math.random() * 1.8 + 0.8);
+        p.vx = (Math.random() - 0.5) * 1;
+        p.size = Math.random() * 14 + 10;
+        const symbols = ['♩', '♪', '♫', '♬', '♭', '♮', '♯'];
+        p.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+        const colors = ['#ff85a2', '#a29bfe', '#55efc4', '#ffeaa7', '#81ecec'];
+        p.color = colors[Math.floor(Math.random() * colors.length)];
+      } else if (type === 'Mist') {
+        p.vy = (Math.random() - 0.5) * 0.2;
+        p.vx = Math.random() * 0.8 + 0.4;
+        p.size = Math.random() * 120 + 80;
+        p.opacity = Math.random() * 0.15 + 0.05;
+      }
+
+      return p;
+    }
+
+    function updateTextOverlay() {
+      textActive = document.getElementById('textActiveInput').checked;
+      textString = document.getElementById('textOverlayInput').value;
+      textFont = document.getElementById('textFontInput').value;
+      textColor = document.getElementById('textColorInput').value;
+      textEffect = document.getElementById('textEffectInput').value;
+      textSpeed = parseFloat(document.getElementById('textSpeedInput').value) || 1.0;
+      textSize = parseInt(document.getElementById('textSizeInput').value) || 60;
+      textOpacity = parseFloat(document.getElementById('textOpacityInput').value) || 1.0;
+      textPosX = parseInt(document.getElementById('textPosXInput').value) || 50;
+      textPosY = parseInt(document.getElementById('textPosYInput').value) || 80;
+    }
+
+    function renderLoop() {
+      requestAnimationFrame(renderLoop);
+
+      let audioAmp = 1.0;
+      let frequencyDataSum = 0;
+      let visualizerData = [];
+
+      if (isPlaying && analyserNode) {
+        analyserNode.getByteFrequencyData(dataArray);
+        visualizerData = Array.from(dataArray);
+        
+        let total = 0;
+        for (let i = 0; i < 15; i++) {
+          total += dataArray[i];
+        }
+        const bassLevel = total / 15;
+        const speedMultiplier = document.getElementById('fxAudioReactInput').checked ? 1.5 : 0;
+        audioAmp = 1 + (bassLevel / 255) * speedMultiplier;
+        frequencyDataSum = bassLevel;
+      } else if (isPlaying) {
+        audioAmp = 1 + Math.abs(Math.sin(Date.now() / 300)) * 0.4;
+        frequencyDataSum = Math.abs(Math.sin(Date.now() / 300)) * 120;
+        for (let i = 0; i < 64; i++) {
+          visualizerData.push(Math.abs(Math.sin(Date.now() / 400 + i * 0.15)) * 140 + Math.random() * 20);
+        }
+      }
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      if (bgType === 'image' && bgImage) {
+        drawBackgroundFit(bgImage);
+      } else if (bgType === 'video' && bgVideo) {
+        drawBackgroundFit(bgVideo);
+      } else {
+        ctx.strokeStyle = 'rgba(31, 111, 235, 0.15)';
+        ctx.lineWidth = 1;
+        const gridSize = 80;
+        for (let x = 0; x < canvasWidth; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvasHeight);
+          ctx.stroke();
+        }
+        for (let y = 0; y < canvasHeight; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvasWidth, y);
+          ctx.stroke();
+        }
+      }
+
+      if (document.getElementById('seamlessFadeOpt').checked) {
+        const grad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+        grad.addColorStop(0, 'rgba(0,0,0,0.2)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.85)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      }
+
+      ctx.save();
+      const fxOpacity = parseFloat(document.getElementById('fxOpacityInput').value) || 1.0;
+      const fxSpeedScale = parseFloat(document.getElementById('fxSpeedInput').value) || 1.0;
+      const fxSizeScale = parseFloat(document.getElementById('fxSizeInput').value) || 1.0;
+      const fxWind = parseFloat(document.getElementById('fxWindInput').value) || 0;
+      const customFXColor = document.getElementById('fxColorInput').value;
+      const audioReactActive = document.getElementById('fxAudioReactInput').checked;
+
+      ctx.globalAlpha = fxOpacity;
+
+      particleArray.forEach(p => {
+        let drawColor = customFXColor;
+        if (activeFX !== 'Rain' && activeFX !== 'Snow' && activeFX !== 'Hex' && activeFX !== 'Bubble' && activeFX !== 'Firefly') {
+          drawColor = p.color; 
+        }
+        if (customFXColor !== '#ffffff') {
+          drawColor = customFXColor;
+        }
+
+        ctx.fillStyle = drawColor;
+        ctx.strokeStyle = drawColor;
+
+        let activeSize = p.size * fxSizeScale;
+        if (audioReactActive) {
+          activeSize *= (audioAmp * 0.9);
+        }
+
+        ctx.save();
+        
+        if (activeFX === 'Rain') {
+          ctx.lineWidth = activeSize;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + fxWind * 2, p.y + activeSize * 6);
+          ctx.stroke();
+
+          p.y += p.vy * fxSpeedScale * audioAmp;
+          p.x += fxWind * fxSpeedScale;
+        } 
+        else if (activeFX === 'Snow') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, activeSize, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.y += p.vy * fxSpeedScale * (audioReactActive ? audioAmp * 0.8 : 1);
+          p.x += (p.vx + fxWind * 0.2) * fxSpeedScale;
+        } 
+        else if (activeFX === 'Sakura') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, activeSize * 1.5, activeSize, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.y += p.vy * fxSpeedScale;
+          p.x += (p.vx + fxWind * 0.4) * fxSpeedScale;
+          p.angle += p.spin * fxSpeedScale;
+        } 
+        else if (activeFX === 'Autumn') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.beginPath();
+          ctx.moveTo(0, -activeSize);
+          ctx.quadraticCurveTo(activeSize * 0.8, 0, 0, activeSize);
+          ctx.quadraticCurveTo(-activeSize * 0.8, 0, 0, -activeSize);
+          ctx.closePath();
+          ctx.fill();
+
+          p.y += p.vy * fxSpeedScale;
+          p.x += (p.vx + fxWind * 0.5) * fxSpeedScale;
+          p.angle += p.spin * fxSpeedScale;
+        } 
+        else if (activeFX === 'Orbs') {
+          ctx.globalAlpha = p.opacity * fxOpacity;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, activeSize);
+          grad.addColorStop(0, drawColor);
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, activeSize, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.y += p.vy * fxSpeedScale;
+          p.x += (p.vx + fxWind * 0.1) * fxSpeedScale;
+        } 
+        else if (activeFX === 'Hex') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let s = 0; s < 6; s++) {
+            const angle = (s * Math.PI) / 3;
+            const hx = Math.cos(angle) * activeSize;
+            const hy = Math.sin(angle) * activeSize;
+            if (s === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          p.y += p.vy * fxSpeedScale;
+          p.x += (p.vx + fxWind * 0.2) * fxSpeedScale;
+          p.angle += 0.01 * fxSpeedScale;
+        } 
+        else if (activeFX === 'Firefly') {
+          p.pulsePhase += p.pulseSpeed * fxSpeedScale;
+          const intensity = Math.abs(Math.sin(p.pulsePhase));
+          ctx.globalAlpha = intensity * fxOpacity;
+          ctx.shadowBlur = 10 * intensity;
+          ctx.shadowColor = drawColor;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, activeSize, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.y += p.vy * fxSpeedScale;
+          p.x += (p.vx + fxWind * 0.3) * fxSpeedScale;
+        } 
+        else if (activeFX === 'Star') {
+          p.z -= 4 * fxSpeedScale * audioAmp;
+          if (p.z <= 0) {
+            p.z = canvasWidth;
+            p.x = (Math.random() - 0.5) * canvasWidth;
+            p.y = (Math.random() - 0.5) * canvasHeight;
+          }
+          const k = 128.0 / p.z;
+          const px = p.x * k + canvasWidth / 2;
+          const py = p.y * k + canvasHeight / 2;
+
+          if (px >= 0 && px <= canvasWidth && py >= 0 && py <= canvasHeight) {
+            const sizeStar = activeSize * k * 0.5;
+            ctx.beginPath();
+            ctx.arc(px, py, Math.max(0.1, sizeStar), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } 
+        else if (activeFX === 'Bubble') {
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, activeSize, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.15)';
+          ctx.beginPath();
+          ctx.arc(p.x - activeSize * 0.3, p.y - activeSize * 0.3, activeSize * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.y += p.vy * fxSpeedScale;
+          p.x += (p.vx + fxWind * 0.1) * fxSpeedScale;
+        } 
+        else if (activeFX === 'Party') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillRect(-activeSize * 0.5, -activeSize * 0.25, activeSize, activeSize * 0.5);
+
+          p.y += p.vy * fxSpeedScale;
+          p.x += (p.vx + fxWind * 0.3) * fxSpeedScale;
+          p.angle += p.spin * 3 * fxSpeedScale;
+        } 
+        else if (activeFX === 'Notes') {
+          ctx.font = `${activeSize}px Arial`;
+          ctx.fillText(p.symbol, p.x, p.y);
+
+          p.y += p.vy * fxSpeedScale;
+          p.x += (p.vx + fxWind * 0.2) * fxSpeedScale;
+        } 
+        else if (activeFX === 'Mist') {
+          ctx.globalAlpha = p.opacity * fxOpacity;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, activeSize);
+          grad.addColorStop(0, 'rgba(100,110,120, 0.4)');
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, activeSize, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.x += p.vx * fxSpeedScale + fxWind * 0.5;
+          p.y += p.vy * fxSpeedScale;
+        }
+
+        ctx.restore();
+
+        if (activeFX !== 'Star') {
+          if (p.y > canvasHeight + 100 || p.y < -100 || p.x > canvasWidth + 100 || p.x < -100) {
+            Object.assign(p, createSingleParticle());
+            p.y = (p.vy > 0) ? -50 : canvasHeight + 50;
+            p.x = Math.random() * canvasWidth;
+          }
+        }
+      });
+      ctx.restore();
+
+      eqActive = document.getElementById('eqActiveInput').checked;
+      eqType = document.getElementById('eqTypeInput').value;
+      eqRainbow = document.getElementById('eqRainbowInput').checked;
+      eqColor = document.getElementById('eqColorInput').value;
+      eqPosX = parseInt(document.getElementById('eqPosXInput').value) || 50;
+      eqPosY = parseInt(document.getElementById('eqPosYInput').value) || 90;
+      eqScale = parseFloat(document.getElementById('eqScaleInput').value) || 1.0;
+      eqGain = parseFloat(document.getElementById('eqGainInput').value) || 1.2;
+      eqOpacity = parseFloat(document.getElementById('eqOpacityInput').value) || 1.0;
+
+      if (eqActive && visualizerData.length > 0) {
+        ctx.save();
+        ctx.globalAlpha = eqOpacity;
+        
+        const centerX = (eqPosX / 100) * canvasWidth;
+        const centerY = (eqPosY / 100) * canvasHeight;
+
+        if (eqType === 'Bars') {
+          const barCount = Math.min(64, visualizerData.length);
+          const barWidth = 14 * eqScale;
+          const totalWidth = barCount * (barWidth + 4);
+          let startX = centerX - totalWidth / 2;
+
+          for (let i = 0; i < barCount; i++) {
+            const rawVal = visualizerData[i] || 0;
+            const h = rawVal * eqScale * eqGain;
+            
+            if (eqRainbow) {
+              ctx.fillStyle = `hsl(${(i / barCount) * 360}, 90%, 60%)`;
+            } else {
+              ctx.fillStyle = eqColor;
+            }
+
+            ctx.fillRect(startX + i * (barWidth + 4), centerY - h, barWidth, h);
+          }
+        } 
+        else if (eqType === 'Waveform') {
+          ctx.strokeStyle = eqColor;
+          ctx.lineWidth = 4 * eqScale;
+          ctx.beginPath();
+          
+          const barCount = Math.min(128, visualizerData.length);
+          const totalWidth = canvasWidth * 0.8 * eqScale;
+          const step = totalWidth / barCount;
+          let startX = centerX - totalWidth / 2;
+
+          for (let i = 0; i < barCount; i++) {
+            const rawVal = visualizerData[i] || 0;
+            const offset = (rawVal - 128) * 2 * eqScale * eqGain;
+            const wx = startX + i * step;
+            const wy = centerY + offset;
+
+            if (i === 0) ctx.moveTo(wx, wy);
+            else ctx.lineTo(wx, wy);
+          }
+          ctx.stroke();
+        } 
+        else if (eqType === 'Circle') {
+          const radius = 120 * eqScale;
+          const barCount = Math.min(80, visualizerData.length);
+          
+          for (let i = 0; i < barCount; i++) {
+            const rawVal = visualizerData[i] || 0;
+            const h = rawVal * 0.8 * eqScale * eqGain;
+            const angle = (i / barCount) * Math.PI * 2;
+            
+            const x1 = centerX + Math.cos(angle) * radius;
+            const y1 = centerY + Math.sin(angle) * radius;
+            const x2 = centerX + Math.cos(angle) * (radius + h);
+            const y2 = centerY + Math.sin(angle) * (radius + h);
+
+            if (eqRainbow) {
+              ctx.strokeStyle = `hsl(${(i / barCount) * 360}, 95%, 65%)`;
+            } else {
+              ctx.strokeStyle = eqColor;
+            }
+
+            ctx.lineWidth = 3 * eqScale;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+        }
+        else if (eqType === 'RetroBlocks') {
+          const barCount = 40;
+          const barWidth = 18 * eqScale;
+          const totalWidth = barCount * (barWidth + 6);
+          let startX = centerX - totalWidth / 2;
+          const maxBlocks = 12;
+
+          for (let i = 0; i < barCount; i++) {
+            const rawVal = visualizerData[i] || 0;
+            const blocksToDraw = Math.min(maxBlocks, Math.floor((rawVal / 255) * maxBlocks * eqGain));
+
+            for (let b = 0; b < blocksToDraw; b++) {
+              const hOffset = b * (10 * eqScale);
+              
+              if (eqRainbow) {
+                ctx.fillStyle = `hsl(${(b / maxBlocks) * 120}, 90%, 55%)`; 
+              } else {
+                ctx.fillStyle = eqColor;
+              }
+
+              ctx.fillRect(startX + i * (barWidth + 6), centerY - hOffset - (8 * eqScale), barWidth, 6 * eqScale);
+            }
+          }
+        }
+
+        ctx.restore();
+      }
+
+      if (textActive && textString.trim() !== '') {
+        ctx.save();
+        ctx.globalAlpha = textOpacity;
+        ctx.font = `bold ${textSize}px '${textFont}', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const tx = (textPosX / 100) * canvasWidth;
+        const ty = (textPosY / 100) * canvasHeight;
+
+        let dynamicSize = textSize;
+        let drawColor = textColor;
+
+        if (textEffect === 'pulse') {
+          const scale = 1 + Math.sin((Date.now() / 300) * textSpeed) * 0.15;
+          dynamicSize = textSize * scale;
+          ctx.font = `bold ${dynamicSize}px '${textFont}', sans-serif`;
+        } 
+        else if (textEffect === 'glow') {
+          ctx.shadowBlur = 25;
+          ctx.shadowColor = textColor;
+        } 
+        else if (textEffect === 'rainbow') {
+          const hue = (Date.now() / 40) % 360;
+          drawColor = `hsl(${hue}, 95%, 65%)`;
+          ctx.fillStyle = `hsl(${hue}, 95%, 65%)`;
+        }
+
+        ctx.fillStyle = drawColor;
+
+        if (textEffect === 'glitch') {
+          const sliceX = (Math.random() - 0.5) * 15 * textSpeed;
+          const sliceY = (Math.random() - 0.5) * 4 * textSpeed;
+
+          ctx.fillStyle = '#ff003c';
+          ctx.fillText(textString, tx - sliceX, ty - sliceY);
+
+          ctx.fillStyle = '#00f6ff';
+          ctx.fillText(textString, tx + sliceX, ty + sliceY);
+
+          ctx.fillStyle = textColor;
+          ctx.fillText(textString, tx, ty);
+        } else {
+          ctx.fillText(textString, tx, ty);
+        }
+
+        ctx.restore();
+      }
+
+      if (logoImage) {
+        ctx.save();
+        ctx.globalAlpha = logoOpacity;
+
+        const imgW = logoImage.width;
+        const imgH = logoImage.height;
+        const targetW = canvasWidth * 0.25 * logoScale;
+        const targetH = targetW * (imgH / imgW);
+
+        const lx = (logoPosX / 100) * canvasWidth - targetW / 2;
+        const ly = (logoPosY / 100) * canvasHeight - targetH / 2;
+
+        ctx.drawImage(logoImage, lx, ly, targetW, targetH);
+        ctx.restore();
+      }
+    }
+
+    function drawBackgroundFit(media) {
+      const isVideo = media instanceof HTMLVideoElement;
+      const mediaW = isVideo ? media.videoWidth : media.width;
+      const mediaH = isVideo ? media.videoHeight : media.height;
+
+      if (!mediaW || !mediaH) return;
+
+      const containFit = document.getElementById('containFitOpt').checked;
+
+      const canvasRatio = canvasWidth / canvasHeight;
+      const mediaRatio = mediaW / mediaH;
+
+      let drawW, drawH, x, y;
+
+      if (containFit) {
+        if (mediaRatio > canvasRatio) {
+          drawW = canvasWidth;
+          drawH = canvasWidth / mediaRatio;
+        } else {
+          drawH = canvasHeight;
+          drawW = canvasHeight * mediaRatio;
+        }
+      } else {
+        if (mediaRatio > canvasRatio) {
+          drawH = canvasHeight;
+          drawW = canvasHeight * mediaRatio;
+        } else {
+          drawW = canvasWidth;
+          drawH = canvasWidth / mediaRatio;
+        }
+      }
+
+      x = (canvasWidth - drawW) / 2;
+      y = (canvasHeight - drawH) / 2;
+
+      ctx.drawImage(media, x, y, drawW, drawH);
+    }
+
+    function toggleRecording() {
+      setupAudioEngine();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (isRecording) {
+        mediaRecorder.stop();
+        isRecording = false;
+        
+        document.getElementById('recBtn').className = "bg-[#ef4444] hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition duration-200 active:scale-95 shadow-lg shadow-red-500/10 cursor-pointer";
+        document.getElementById('recText').innerText = "REC";
+        document.getElementById('recDot').classList.add('animate-pulse');
+        
+        document.getElementById('downloadBtn').innerHTML = `<i class="fa-solid fa-download"></i> Download Hasil`;
+        document.getElementById('downloadBtn').className = "bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl flex items-center gap-2 transition duration-200 active:scale-95 shadow-lg shadow-emerald-500/10 cursor-pointer";
+        
+        document.getElementById('recordingIndicator').classList.add('hidden');
+        clearInterval(recTimerInterval);
+      } else {
+        recordedChunks = [];
+        
+        const canvasStream = canvas.captureStream(60);
+        
+        let combinedStream = canvasStream;
+        if (recordingDestination && recordingDestination.stream.getAudioTracks().length > 0) {
+          combinedStream = new MediaStream([
+            ...canvasStream.getVideoTracks(),
+            ...recordingDestination.stream.getAudioTracks()
+          ]);
+        }
+
+        let options = { mimeType: 'video/webm; codecs=vp9' };
+        if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+          options = { mimeType: 'video/webm' };
+        }
+
+        try {
+          mediaRecorder = new MediaRecorder(combinedStream, options);
+        } catch (e) {
+          mediaRecorder = new MediaRecorder(canvasStream);
+        }
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) {
+            recordedChunks.push(e.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'bm_studio_engine_output_' + Date.now() + '.webm';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recStartTime = Date.now();
+        
+        document.getElementById('recBtn').className = "bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition duration-200 active:scale-95 shadow-lg shadow-amber-500/10 cursor-pointer";
+        document.getElementById('recText').innerText = "STOP RECORD";
+        document.getElementById('recDot').classList.remove('animate-pulse');
+
+        document.getElementById('downloadBtn').innerHTML = `<i class="fa-solid fa-stop"></i> Stop & Download`;
+        document.getElementById('downloadBtn').className = "bg-red-600 hover:bg-red-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl flex items-center gap-2 transition duration-200 active:scale-95 animate-pulse shadow-lg shadow-red-500/10 cursor-pointer";
+
+        document.getElementById('recordingIndicator').classList.remove('hidden');
+        document.getElementById('recordingIndicator').classList.add('flex');
+        
+        recTimerInterval = setInterval(() => {
+          const diff = Date.now() - recStartTime;
+          document.getElementById('recTimer').innerText = formatTime(diff / 1000);
+        }, 1000);
+      }
+    }
+
+    function showInfoModal() {
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+    function closeInfoModal() {
+      document.getElementById('infoModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // TOMBOL DUKUNGAN (QRIS POPUP + FIREBASE BANNER ON-DEMAND)
+    // =========================================================================
+    let isLoadingQrisScript = false;
+
+    function handleSupportClick() {
+      if (typeof window.openQrisModal === 'function') {
+        window.openQrisModal();
+        return;
+      }
+
+      if (isLoadingQrisScript) return;
+      isLoadingQrisScript = true;
+
+      const btn = document.getElementById('btnDukungan');
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> <span>Memuat...</span>';
+        btn.disabled = true;
+      }
+
+      const popupScript = document.createElement('script');
+      popupScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-popup.js?v=300';
+      popupScript.onload = function() {
+        const bannerScript = document.createElement('script');
+        bannerScript.type = 'module';
+        bannerScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-banner.js?v=' + Date.now();
+        document.body.appendChild(bannerScript);
+
+        isLoadingQrisScript = false;
+        if (btn) {
+          btn.innerHTML = originalHtml;
+          btn.disabled = false;
+        }
+
+        setTimeout(() => {
+          if (typeof window.openQrisModal === 'function') {
+            window.openQrisModal();
+          }
+        }, 200);
+      };
+      popupScript.onerror = function() {
+        isLoadingQrisScript = false;
+        if (btn) {
+          btn.innerHTML = originalHtml;
+          btn.disabled = false;
+        }
+        alert('Gagal memuat jendela dukungan. Periksa koneksi internet Anda.');
+      };
+      document.body.appendChild(popupScript);
+    }
+  </script>
+</body>
+</html>
