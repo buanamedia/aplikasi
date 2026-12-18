@@ -1,0 +1,3102 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Prompt Generator — By Buana Media</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: UI + Pilihan Font Thumbnail -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@800;900&family=Oswald:wght@700&family=Poppins:wght@800;900&family=Rubik:wght@800;900&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#0B0F19',
+              card: '#131A29',
+              surface: '#1A2236',
+              border: '#26314A',
+              accent: '#4F46E5',
+              accentHover: '#4338CA',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              purple: '#8B5CF6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- MediaPipe Selfie Segmentation (Resmi Google) -->
+  <script type="module">
+    import { ImageSegmenter, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm';
+
+    let segmenter = null;
+    window.segmentPersonImage = async function(imgElement) {
+      if (!segmenter) {
+        const vision = await FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
+        segmenter = await ImageSegmenter.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+            delegate: 'GPU'
+          },
+          runningMode: 'IMAGE',
+          outputCategoryMask: false,
+          outputConfidenceMasks: true
+        });
+      }
+
+      const result = segmenter.segment(imgElement);
+      const mask = result.confidenceMasks[0].getAsFloat32Array();
+      const w = imgElement.naturalWidth || imgElement.width;
+      const h = imgElement.naturalHeight || imgElement.height;
+
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(imgElement, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const pixels = imgData.data;
+
+      for (let i = 0; i < mask.length; i++) {
+        const conf = mask[i];
+        let alpha = 0;
+        if (conf > 0.65) alpha = 255;
+        else if (conf > 0.25) alpha = Math.round(((conf - 0.25) / 0.4) * 255);
+        pixels[i * 4 + 3] = Math.min(pixels[i * 4 + 3], alpha);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      result.close();
+      return c.toDataURL('image/png');
+    };
+  </script>
+
+  <style>
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      background-color: #0B0F19;
+      border: 1px solid #26314A;
+      border-radius: 0.75rem;
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: 0.75rem;
+      background: #0B0F19;
+    }
+
+[id*="qris-float"],
+    [class*="qris-float"],
+    .qris-floating-btn,
+    #qris-floating {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+  </style>
+</head>
+<body class="bg-studio-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-studio-border bg-studio-bg/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Video Prompt Generator</h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">By Buana Media</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Prompt Generator • Short Video Hook Generator • Thumbnail AI Studio</p>
+        </div>
+      </div>
+
+      <!-- Global Actions (Pengaturan API & Tombol Dukungan) -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="openApiModal('text')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs sm:text-sm font-semibold text-slate-200 transition cursor-pointer">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+          <span>Pengaturan API</span>
+        </button>
+
+        <button type="button" id="btnDukungan" onclick="handleSupportClick()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-md shadow-rose-600/20">
+          <i data-lucide="coffee" class="w-4 h-4 text-amber-200"></i>
+          <span>Dukungan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 MAIN NAVIGATION TABS -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3">
+      <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-studio-card border border-studio-border" role="tablist">
+        <button type="button" id="tab-btn-prompt" onclick="switchMainTab('prompt')" role="tab" aria-selected="true"
+          class="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-lg shadow-indigo-600/25">
+          <span class="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center text-[11px] font-bold">1</span>
+          <i data-lucide="file-video" class="w-4 h-4"></i>
+          <span>Prompt Generator</span>
+        </button>
+
+        <button type="button" id="tab-btn-hook" onclick="switchMainTab('hook')" role="tab" aria-selected="false"
+          class="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-studio-surface">
+          <span class="w-5 h-5 rounded-md bg-studio-bg border border-studio-border flex items-center justify-center text-[11px] font-bold">2</span>
+          <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+          <span>Short Video Hook Generator</span>
+        </button>
+
+        <button type="button" id="tab-btn-thumbnail" onclick="switchMainTab('thumbnail')" role="tab" aria-selected="false"
+          class="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-studio-surface">
+          <span class="w-5 h-5 rounded-md bg-studio-bg border border-studio-border flex items-center justify-center text-[11px] font-bold">3</span>
+          <i data-lucide="image" class="w-4 h-4 text-purple-400"></i>
+          <span>Thumbnail Generator</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- PROMPT GENERATOR                                                      -->
+    <!-- ===================================================================== -->
+    <div id="tab-panel-prompt" class="space-y-6">
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Gemini Text API • Video & SEO Prompt</span>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-1">Generator Prompt Visual, Narasi & Judul YouTube</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Susun prompt gaya visual, instruksi narasi kustom & rekomendasi judul SEO YouTube secara otomatis</p>
+          </div>
+          <button type="button" id="generateBtn" onclick="generatePromptTab()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-indigo-600/25 cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>⚡ Generate Prompt & Saran Judul</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label for="ytUrl" class="block text-xs font-semibold text-slate-300 mb-1.5">Link Video YouTube Referensi</label>
+            <input type="text" id="ytUrl" autocomplete="off"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 px-3.5 py-2.5 outline-none transition" />
+          </div>
+          <div>
+            <label for="seriesName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Segmen / Playlist (Opsional)</label>
+            <input type="text" id="seriesName" autocomplete="off" oninput="syncThumbnailBadge()"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 px-3.5 py-2.5 outline-none transition" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div>
+            <label for="voiceGender" class="block text-xs font-semibold text-slate-300 mb-1.5">Jenis Suara (Gender)</label>
+            <select id="voiceGender" class="w-full rounded-xl bg-studio-bg border border-studio-border text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="male">Laki-laki (Male)</option>
+              <option value="female">Perempuan (Female)</option>
+            </select>
+          </div>
+          <div>
+            <label for="voiceAge" class="block text-xs font-semibold text-slate-300 mb-1.5">Usia Karakter Suara</label>
+            <select id="voiceAge" class="w-full rounded-xl bg-studio-bg border border-studio-border text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="adult">Dewasa (Adult)</option>
+              <option value="young adult">Anak Muda / Remaja (Young Adult)</option>
+              <option value="child">Anak-anak (Child / Kid)</option>
+            </select>
+          </div>
+          <div>
+            <label for="videoDuration" class="block text-xs font-semibold text-slate-300 mb-1.5">Target Durasi Video</label>
+            <select id="videoDuration" class="w-full rounded-xl bg-studio-bg border border-studio-border text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="auto">Otomatis (Sesuai Materi)</option>
+              <option value="60s">± 1 Menit (YouTube Shorts)</option>
+              <option value="90s">± 1,5 Menit (Shorts Panjang)</option>
+              <option value="3m">± 3 Menit (Singkat & Padat)</option>
+              <option value="5m">± 5 Menit (Standar Menengah)</option>
+              <option value="8m">± 8 Menit (Mendalam / Mid-Roll)</option>
+              <option value="10m">± 10 Menit (Kupas Tuntas)</option>
+            </select>
+          </div>
+          <div>
+            <label for="episodeNum" class="block text-xs font-semibold text-slate-300 mb-1.5">Nomor Episode (Opsional)</label>
+            <input type="text" id="episodeNum" autocomplete="off"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 px-3.5 py-2.5 outline-none transition" />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="extraNotes" class="block text-xs font-semibold text-slate-300 mb-1.5">Topik / Poin Pembahasan Spesifik (Opsional)</label>
+          <input type="text" id="extraNotes" autocomplete="off"
+            class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 px-3.5 py-2.5 outline-none transition" />
+          <div class="mt-1.5 text-xs text-slate-400" id="engineStatusHint">Status Koneksi: Siap.</div>
+        </div>
+
+        <button type="button" id="generateBtnBottom" onclick="generatePromptTab()"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-semibold transition shadow-lg shadow-indigo-600/25 cursor-pointer">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>⚡ Generate Prompt & Saran Judul</span>
+        </button>
+
+        <div id="videoMetaBox" class="hidden mt-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 px-4 py-2.5 text-xs sm:text-sm text-indigo-200"></div>
+      </div>
+
+      <!-- Output 2 Kolom -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">Kolom 1</span>
+              <label class="block text-sm font-semibold text-white mt-1.5">Describe a visual style</label>
+            </div>
+            <button type="button" onclick="copyText('col1Output', this)" class="px-3 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">Salin</button>
+          </div>
+
+          <div class="mb-3">
+            <select id="visualStyleSelect" onchange="applyVisualStyle()" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="pixar">1. 3D Disney Pixar Animation (Default)</option>
+              <option value="comic_dark">2. 2D Dark Semi-Realistic Comic / Graphic Novel</option>
+              <option value="webtoon_thriller">3. 2D Korean Webtoon / Manhwa Illustration</option>
+              <option value="ghibli">4. 2D Hand-Drawn Anime (Studio Ghibli Style)</option>
+              <option value="storybook">5. Children's Watercolor Storybook Illustration</option>
+              <option value="claymation">6. 3D Stop-Motion Claymation (Aardman / Laika Style)</option>
+              <option value="papercut">7. Layered 3D Paper Cutout & Diorama Art</option>
+              <option value="spiderverse">8. Stylized 3D Halftone Comic (Spider-Verse Style)</option>
+              <option value="flat_vector">9. Modern Flat Vector Motion Graphics (Kurzgesagt Style)</option>
+              <option value="vintage_cartoon">10. Classic 1930s Retro Rubber-Hose 2D Cartoon</option>
+              <option value="lowpoly">11. Stylized 3D Low-Poly Isometric Diorama</option>
+              <option value="oil_painting">12. Expressive Impasto Oil Painting Animation</option>
+            </select>
+          </div>
+
+          <textarea id="col1Output" rows="6" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-xs sm:text-sm text-slate-200 p-3.5 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Kolom 2</span>
+              <label class="block text-sm font-semibold text-white mt-1.5">How would you like the video to be customized?</label>
+            </div>
+            <button type="button" onclick="copyText('col2Output', this)" class="px-3 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">Salin</button>
+          </div>
+          <textarea id="col2Output" rows="8" class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-xs sm:text-sm text-slate-200 p-3.5 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Saran Judul Video -->
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">YouTube SEO</span>
+            <h3 class="text-sm sm:text-base font-bold text-white mt-1">Saran Judul Video Siap Pakai</h3>
+          </div>
+        </div>
+        <ul id="titleList" class="space-y-2.5">
+          <li class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-400 text-center">
+            Masukkan link YouTube atau topik di atas lalu klik Generate untuk memunculkan prompt & saran judul.
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SHORT VIDEO HOOK GENERATOR                                            -->
+    <!-- ===================================================================== -->
+    <div id="tab-panel-hook" class="hidden space-y-6">
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Gemini Text API • Short-Form Retention</span>
+          <h2 class="text-base sm:text-lg font-bold text-white mt-1">Short Video Hook & AI Prompt Generator</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Gunakan Gemini API untuk meracik hook 3–5 detik pertama, prompt penyempurnaan catatan AI & saran judul</p>
+        </div>
+        <button type="button" id="btnGenHookApi" onclick="generateHooksWithGemini()"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-md shadow-indigo-600/25 cursor-pointer">
+          <i data-lucide="wand-2" class="w-4 h-4"></i>
+          <span>🪄 Generate Hook & Prompt</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT COLUMN: Input Outline & Style Configuration (5 cols on lg) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+          <!-- Card 1: Panel Input Ringkasan Video -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xs font-bold">1</span>
+                <h3 class="text-sm font-semibold text-white">Ringkasan / Outline Materi</h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="pasteFromClipboard()" title="Tempel dari clipboard" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs text-slate-200 transition cursor-pointer">
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-indigo-400"></i>
+                  <span>Tempel / Paste</span>
+                </button>
+                <button type="button" onclick="clearOutline()" title="Kosongkan teks" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-studio-surface hover:bg-red-950/40 border border-studio-border hover:border-red-500/30 text-xs text-slate-300 hover:text-red-300 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Bersihkan</span>
+                </button>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+              Tempel poin-poin ringkasan video atau catatan podcast Anda di bawah ini, lalu klik tombol <strong>🪄 Generate Hook & Prompt</strong> untuk memproses dengan Gemini API.
+            </p>
+
+            <div class="relative">
+              <textarea
+                id="outline-input"
+                rows="10"
+                oninput="handleOutlineChange()"
+                placeholder="Tempel poin-poin ringkasan video Anda di sini...&#10;&#10;Contoh format:&#10;1. Pertanyaan Awal: Ajukan pertanyaan mendasar mengenai topik video...&#10;2. Konteks Modern: Jelaskan kesalahpahaman yang sering terjadi...&#10;3. Fakta Utama: Ungkap data atau bukti penting..."
+                class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-slate-200 placeholder-slate-500 p-3.5 leading-relaxed outline-none transition resize-y"
+              ></textarea>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                <span id="point-counter" class="inline-flex items-center gap-1.5">
+                  <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-indigo-400"></i>
+                  <span>0 poin terdeteksi</span>
+                </span>
+                <span id="char-counter">0 karakter</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Pemilih Gaya Hook & CTA -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center text-xs font-bold">2</span>
+              <h3 class="text-sm font-semibold text-white">Gaya Hook & Sudut Pandang</h3>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">
+              Pilih sudut pandang psikologis untuk 3–5 detik pertama agar penonton berhenti melakukan <em>scroll</em>.
+            </p>
+
+            <div id="style-selector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5"></div>
+
+            <div class="mt-4 pt-4 border-t border-studio-border">
+              <label for="cta-style" class="block text-xs font-medium text-slate-300 mb-2">Penutup / Call-to-Action (CTA)</label>
+              <select id="cta-style" onchange="buildRefinePromptFromSelectedHook()" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+                <option value="comment" selected>Pancing Diskusi Komentar</option>
+                <option value="subscribe">Ajakan Follow / Subscribe</option>
+                <option value="reflective">Pertanyaan Reflektif</option>
+                <option value="none">Tanpa CTA (Langsung Kesimpulan)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Hook Variations, Refine AI Prompt & 3 Saran Judul (7 cols on lg) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+          <!-- Step 3: Pilihan Hook 3-5 Detik Pertama (Hanya muncul setelah Generate) -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs font-bold">3</span>
+                <h3 class="text-sm font-semibold text-white">Pilihan Hook 3–5 Detik Pertama</h3>
+              </div>
+              <span class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full font-medium">
+                Hasil Gemini API
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">
+              3 variasi <em>hook</em> berdaya klik tinggi hasil analisis Gemini API. Klik kartu untuk memilih hook yang ingin dipakai di prompt.
+            </p>
+
+            <div id="hooks-container" class="flex flex-col gap-3">
+              <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-6 text-xs sm:text-sm text-slate-400 text-center">
+                Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk membuat 3 pilihan hook dengan Gemini API.
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Prompt Penyempurnaan Catatan AI (Hanya muncul setelah Generate) -->
+          <div class="bg-studio-card border border-emerald-500/30 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-bold">4</span>
+                <div>
+                  <h3 class="text-base font-bold text-white">Prompt Penyempurnaan Catatan AI</h3>
+                  <p class="text-xs text-slate-400">Salin & tempel ke kotak <em class="text-slate-300">"Tambahkan masukan untuk menyempurnakan catatan"</em></p>
+                </div>
+              </div>
+              <button type="button" id="btnCopyRefinePrompt" onclick="copyRefinePrompt()" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-600/25 cursor-pointer">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>Salin Prompt</span>
+              </button>
+            </div>
+
+            <div id="refine-prompt-placeholder" class="rounded-xl bg-studio-bg border border-studio-border px-4 py-6 text-xs sm:text-sm text-slate-400 text-center">
+              Prompt penyempurnaan catatan AI akan tampil setelah Anda menekan tombol <strong>🪄 Generate Hook & Prompt</strong>.
+            </div>
+
+            <div id="refine-prompt-box" class="hidden relative rounded-xl bg-studio-bg border border-studio-border focus-within:border-emerald-500/60 p-4 transition">
+              <textarea
+                id="refine-prompt-output"
+                rows="7"
+                class="w-full bg-transparent text-xs sm:text-sm font-mono text-emerald-300 leading-relaxed outline-none resize-y"
+              ></textarea>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Ritme & durasi video pendek (Shorts/Reels/TikTok) dioptimalkan oleh Gemini API</span>
+              </span>
+              <span id="prompt-status-badge" class="text-slate-400">Menunggu Generate</span>
+            </div>
+          </div>
+
+          <!-- Step 5: 3 Saran Judul Video Pendek (Muncul setelah Generate) -->
+          <div class="bg-studio-card border border-indigo-500/30 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xs font-bold">5</span>
+                <div>
+                  <h3 class="text-base font-bold text-white">3 Saran Judul Video Pendek</h3>
+                  <p class="text-xs text-slate-400">Judul click-worthy untuk YouTube Shorts, Reels & TikTok berdasarkan ringkasan materi Anda</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="hook-titles-container" class="flex flex-col gap-2.5">
+              <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-4 text-xs sm:text-sm text-slate-400 text-center">
+                Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk memunculkan 3 saran judul.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- THUMBNAIL GENERATOR                                                   -->
+    <!-- ===================================================================== -->
+    <div id="tab-panel-thumbnail" class="hidden space-y-6">
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-studio-border">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cloudflare Workers AI & Pollinations.ai (Gratis)</span>
+            <h2 class="text-base sm:text-lg font-bold text-white mt-1">Pembuat Thumbnail YouTube</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Otomatis meracik latar visual sesuai tema pembahasan Tab 1 & 2, lalu memadukannya dengan karakter wajah Anda</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openApiModal('image')"
+              class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">
+              <i data-lucide="settings-2" class="w-4 h-4 text-emerald-400"></i>
+              <span>API Gambar</span>
+            </button>
+            <button type="button" id="btnGenThumbAi" onclick="generateFreeAiThumbnailBg()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-purple-600/25 cursor-pointer">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>✨ Generate Gambar AI</span>
+            </button>
+            <button type="button" onclick="downloadThumbnail()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-600/25 cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>⬇ Download PNG HD</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Preview Canvas (7 cols) -->
+          <div class="lg:col-span-7 bg-studio-bg border border-studio-border rounded-2xl p-4 flex flex-col items-center lg:sticky lg:top-28">
+            <canvas id="thumbCanvas" width="1280" height="720"></canvas>
+            <div id="thumbStatus" class="mt-3 text-xs sm:text-sm text-indigo-300 text-center">
+              Klik "Pakai di Thumbnail" pada saran judul di Tab 1 atau Tab 2 untuk mengisi prompt latar sesuai tema pembahasan, lalu klik "✨ Generate Gambar AI".
+            </div>
+          </div>
+
+          <!-- Controls (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Panel 1: Prompt Visual Latar -->
+            <div class="bg-studio-bg border border-indigo-500/40 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">1. Prompt Visual Latar</div>
+                <button type="button" id="btnRefreshVisualPrompt" onclick="autoBuildVisualPromptFromContext()"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition cursor-pointer">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                  <span>Racik Ulang Prompt</span>
+                </button>
+              </div>
+
+              <div id="thumbContextBadge" class="hidden rounded-lg bg-studio-card border border-studio-border px-3 py-2 text-[11px] text-slate-300"></div>
+
+              <div>
+                <label for="aiImagePrompt" class="block text-xs font-semibold text-slate-300 mb-1.5">Deskripsikan Gambar Latar Thumbnail yang Diinginkan</label>
+                <textarea id="aiImagePrompt" rows="4" autocomplete="off"
+                  class="w-full rounded-xl bg-studio-card border border-studio-border focus:border-indigo-500 text-xs sm:text-sm text-slate-200 p-3 leading-relaxed outline-none resize-y"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="imageProviderSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">Mesin Gambar AI</label>
+                  <select id="imageProviderSelect" onchange="saveImageConfigFromQuickSelect()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="auto">Otomatis (Cloudflare → Pollinations)</option>
+                    <option value="cloudflare">Cloudflare Workers AI (FLUX)</option>
+                    <option value="pollinations">Pollinations.ai (Tanpa API Key)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="thumbAspect" class="block text-xs font-semibold text-slate-300 mb-1.5">Rasio Gambar</label>
+                  <select id="thumbAspect" onchange="changeCanvasAspect()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="16:9">16:9 (1280×720 HD)</option>
+                    <option value="9:16">9:16 (1080×1920 Shorts)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Karakter / Orang Utama (Upload Foto Wajah) -->
+            <div class="bg-studio-bg border border-emerald-500/30 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider">2. Karakter / Orang Utama (Foto Upload Anda)</div>
+                <button type="button" id="btnClearChar" onclick="clearSavedCharacter()" class="hidden text-[11px] text-red-400 hover:text-red-300 underline cursor-pointer">Hapus Foto</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="thumbCharUpload" class="block text-xs font-semibold text-slate-300 mb-1.5">Upload Foto Karakter / Host</label>
+                  <input type="file" id="thumbCharUpload" accept="image/*" onchange="handleCharacterUpload(event)"
+                    class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-300 p-1.5" />
+                </div>
+                <div>
+                  <label for="cutoutMode" class="block text-xs font-semibold text-slate-300 mb-1.5">Mode Pemisahan Latar</label>
+                  <select id="cutoutMode" onchange="reprocessCharacterMode()" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="ai_person" selected>Hapus Latar Otomatis (MediaPipe AI)</option>
+                    <option value="raw">Foto Asli / PNG Transparan</option>
+                  </select>
+                </div>
+              </div>
+              <div id="bgRemoveHint" class="text-[11px] text-slate-400">Foto karakter yang Anda upload tersimpan otomatis di browser dan langsung dipasangkan di atas latar hasil AI.</div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="rimLightColor" class="block text-xs font-semibold text-slate-300 mb-1">Warna Cahaya Tepi</label>
+                  <input type="color" id="rimLightColor" value="#38bdf8" oninput="renderThumbnail()" />
+                </div>
+                <div>
+                  <label for="rimLightSize" class="block text-xs font-semibold text-slate-300 mb-1">Ketebalan Glow</label>
+                  <input type="range" id="rimLightSize" min="0" max="45" value="18" oninput="renderThumbnail()" class="w-full mt-2" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <span class="block text-[11px] text-slate-400">Skala</span>
+                  <input type="range" id="charScale" min="45" max="135" value="92" oninput="renderThumbnail()" class="w-full" />
+                </div>
+                <div>
+                  <span class="block text-[11px] text-slate-400">Geser X</span>
+                  <input type="range" id="charOffsetX" min="-450" max="450" value="-340" oninput="renderThumbnail()" class="w-full" />
+                </div>
+                <div>
+                  <span class="block text-[11px] text-slate-400">Geser Y</span>
+                  <input type="range" id="charOffsetY" min="-150" max="200" value="15" oninput="renderThumbnail()" class="w-full" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Pengaturan Teks & Tata Letak Manual (Opsional - Collapsible) -->
+            <details class="bg-studio-bg border border-studio-border rounded-xl p-4 group">
+              <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-slate-300 uppercase tracking-wider select-none">
+                <span>3. Pengaturan Teks & Tata Letak Manual (Opsional)</span>
+                <span class="text-[11px] font-normal normal-case text-indigo-400 group-open:hidden">Klik untuk buka</span>
+                <span class="text-[11px] font-normal normal-case text-slate-400 hidden group-open:inline">Klik untuk tutup</span>
+              </summary>
+
+              <div class="mt-4 pt-3 border-t border-studio-border space-y-4">
+                <!-- Preset Tata Letak -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Preset Tata Letak</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button type="button" id="preset_tutorial" onclick="applyThumbPreset('tutorial')" class="preset-btn px-2 py-2 rounded-lg border border-indigo-500 bg-indigo-500/20 text-[11px] font-semibold text-white cursor-pointer">1. Kiri Host</button>
+                    <button type="button" id="preset_bold" onclick="applyThumbPreset('bold')" class="preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer">2. Kanan Stabilo</button>
+                    <button type="button" id="preset_mystery" onclick="applyThumbPreset('mystery')" class="preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer">3. Tengah Misteri</button>
+                  </div>
+                </div>
+
+                <!-- Sub-bagian A: Label Kecil Atas -->
+                <div class="rounded-xl bg-studio-card border border-studio-border p-3 space-y-2.5">
+                  <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">A. Label Kecil Atas (Badge Segmen)</div>
+                  <div>
+                    <label for="thumbTopTag" class="block text-[11px] font-semibold text-slate-300 mb-1">Isi Teks Label Kecil Atas</label>
+                    <input type="text" id="thumbTopTag" autocomplete="off" oninput="renderThumbnail()"
+                      class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label for="topTagFontFamily" class="block text-[11px] font-semibold text-slate-300 mb-1">Jenis Font Label</label>
+                      <select id="topTagFontFamily" onchange="renderThumbnail()" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 px-2.5 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                        <option value='"Montserrat", sans-serif' selected>Montserrat ExtraBold</option>
+                        <option value='"Poppins", sans-serif'>Poppins Black</option>
+                        <option value='"Inter", sans-serif'>Inter ExtraBold</option>
+                        <option value='Impact, "Arial Black", sans-serif'>Impact</option>
+                        <option value='"Anton", Impact, sans-serif'>Anton</option>
+                        <option value='"Bebas Neue", Impact, sans-serif'>Bebas Neue</option>
+                        <option value='"Oswald", sans-serif'>Oswald Bold</option>
+                        <option value='"Rubik", sans-serif'>Rubik Black</option>
+                        <option value='"Arial Black", Gadget, sans-serif'>Arial Black</option>
+                      </select>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                        <span>Ukuran Label</span>
+                        <span id="valTopTagScale">100%</span>
+                      </div>
+                      <input type="range" id="topTagScale" min="60" max="150" value="100" oninput="document.getElementById('valTopTagScale').textContent=this.value+'%'; renderThumbnail()" class="w-full mt-1" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label for="topTagTextColor" class="block text-[11px] font-semibold text-slate-300 mb-1">Warna Teks Label</label>
+                      <input type="color" id="topTagTextColor" value="#ffffff" oninput="renderThumbnail()" />
+                    </div>
+                    <div>
+                      <label for="topTagBgColor" class="block text-[11px] font-semibold text-slate-300 mb-1">Warna Latar Label</label>
+                      <input type="color" id="topTagBgColor" value="#ef4444" oninput="renderThumbnail()" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sub-bagian B: Sub-Judul Atas -->
+                <div class="rounded-xl bg-studio-card border border-studio-border p-3 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="text-[11px] font-bold text-indigo-300 uppercase tracking-wider">B. Sub-Judul Atas</div>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-300">
+                      <input type="checkbox" id="subHeaderBgToggle" onchange="renderThumbnail()" class="rounded text-indigo-500 focus:ring-indigo-500" />
+                      <span>Pakai Latar Kotak</span>
+                    </label>
+                  </div>
+                  <div>
+                    <label for="thumbHeaderSub" class="block text-[11px] font-semibold text-slate-300 mb-1">Isi Teks Sub-Judul Atas</label>
+                    <input type="text" id="thumbHeaderSub" autocomplete="off" oninput="renderThumbnail()"
+                      class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label for="subHeaderFontFamily" class="block text-[11px] font-semibold text-slate-300 mb-1">Jenis Font Sub-Judul</label>
+                      <select id="subHeaderFontFamily" onchange="renderThumbnail()" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 px-2.5 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                        <option value='Impact, "Arial Black", sans-serif' selected>Impact</option>
+                        <option value='"Anton", Impact, sans-serif'>Anton</option>
+                        <option value='"Bebas Neue", Impact, sans-serif'>Bebas Neue</option>
+                        <option value='"Montserrat", sans-serif'>Montserrat ExtraBold</option>
+                        <option value='"Poppins", sans-serif'>Poppins Black</option>
+                        <option value='"Oswald", sans-serif'>Oswald Bold</option>
+                        <option value='"Rubik", sans-serif'>Rubik Black</option>
+                        <option value='"Inter", sans-serif'>Inter ExtraBold</option>
+                        <option value='"Arial Black", Gadget, sans-serif'>Arial Black</option>
+                      </select>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                        <span>Ukuran Sub-Judul</span>
+                        <span id="valSubHeaderScale">100%</span>
+                      </div>
+                      <input type="range" id="subHeaderScale" min="60" max="150" value="100" oninput="document.getElementById('valSubHeaderScale').textContent=this.value+'%'; renderThumbnail()" class="w-full mt-1" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label for="subHeaderTextColor" class="block text-[11px] font-semibold text-slate-300 mb-1">Warna Teks</label>
+                      <input type="color" id="subHeaderTextColor" value="#ffffff" oninput="renderThumbnail()" />
+                    </div>
+                    <div>
+                      <label for="subHeaderBgColor" class="block text-[11px] font-semibold text-slate-300 mb-1">Warna Latar</label>
+                      <input type="color" id="subHeaderBgColor" value="#1e293b" oninput="renderThumbnail()" />
+                    </div>
+                    <div>
+                      <label for="subHeaderStrokeColor" class="block text-[11px] font-semibold text-slate-300 mb-1">Warna Border</label>
+                      <input type="color" id="subHeaderStrokeColor" value="#020617" oninput="renderThumbnail()" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sub-bagian C: Teks Utama Thumbnail -->
+                <div class="rounded-xl bg-studio-card border border-studio-border p-3 space-y-3">
+                  <div class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">C. Teks Utama Thumbnail</div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label for="thumbLine1" class="block text-[11px] font-semibold text-slate-300 mb-1">Teks Utama Baris 1</label>
+                      <input type="text" id="thumbLine1" autocomplete="off" oninput="renderThumbnail()"
+                        class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                    </div>
+                    <div>
+                      <label for="thumbLine2" class="block text-[11px] font-semibold text-slate-300 mb-1">Teks Utama Baris 2</label>
+                      <input type="text" id="thumbLine2" autocomplete="off" oninput="renderThumbnail()"
+                        class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500" />
+                    </div>
+                  </div>
+
+                  <!-- Pengaturan Jenis Font & Opsi Kapital -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="thumbFontFamily" class="block text-[11px] font-semibold text-slate-300 mb-1">Jenis Font Teks Utama</label>
+                      <select id="thumbFontFamily" onchange="renderThumbnail()" class="w-full rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-200 px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                        <option value='Impact, "Arial Black", sans-serif' selected>Impact (Klasik YouTube)</option>
+                        <option value='"Anton", Impact, sans-serif'>Anton (Tebal & Rapat)</option>
+                        <option value='"Bebas Neue", Impact, sans-serif'>Bebas Neue (Tinggi Sinematik)</option>
+                        <option value='"Montserrat", sans-serif'>Montserrat ExtraBold (Modern)</option>
+                        <option value='"Poppins", sans-serif'>Poppins Black (Tegas & Bersih)</option>
+                        <option value='"Oswald", sans-serif'>Oswald Bold (Berita / Dokumenter)</option>
+                        <option value='"Rubik", sans-serif'>Rubik Black (Rounded Bold)</option>
+                        <option value='"Arial Black", Gadget, sans-serif'>Arial Black (Standar Tebal)</option>
+                      </select>
+                    </div>
+                    <div class="flex flex-col justify-end">
+                      <label class="inline-flex items-center gap-2 cursor-pointer bg-studio-bg border border-studio-border rounded-xl px-3 py-2">
+                        <input type="checkbox" id="thumbUppercaseToggle" checked onchange="renderThumbnail()" class="rounded text-indigo-500 focus:ring-indigo-500" />
+                        <span class="text-xs font-semibold text-slate-200">Otomatis Huruf Kapital</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Warna Teks & Warna Border Font -->
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label for="thumbColor1" class="block text-[11px] font-semibold text-slate-300 mb-1">Warna Baris 1</label>
+                      <input type="color" id="thumbColor1" value="#facc15" oninput="renderThumbnail()" />
+                    </div>
+                    <div>
+                      <label for="thumbColor2" class="block text-[11px] font-semibold text-slate-300 mb-1">Warna Baris 2</label>
+                      <input type="color" id="thumbColor2" value="#ffffff" oninput="renderThumbnail()" />
+                    </div>
+                    <div>
+                      <label for="thumbStrokeColor" class="block text-[11px] font-semibold text-slate-300 mb-1">Warna Border Font</label>
+                      <input type="color" id="thumbStrokeColor" value="#020617" oninput="renderThumbnail()" />
+                    </div>
+                  </div>
+
+                  <!-- Ketebalan Border Font, Ukuran Font & Shadow -->
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>Border Font</span>
+                        <span id="valStrokeWidth">16px</span>
+                      </div>
+                      <input type="range" id="thumbStrokeWidth" min="0" max="28" value="16" oninput="document.getElementById('valStrokeWidth').textContent=this.value+'px'; renderThumbnail()" class="w-full" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>Ukuran Font</span>
+                        <span id="valFontScale">100%</span>
+                      </div>
+                      <input type="range" id="thumbFontScale" min="60" max="140" value="100" oninput="document.getElementById('valFontScale').textContent=this.value+'%'; renderThumbnail()" class="w-full" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>Shadow Teks</span>
+                        <span id="valShadowBlur">18</span>
+                      </div>
+                      <input type="range" id="thumbShadowBlur" min="0" max="40" value="18" oninput="document.getElementById('valShadowBlur').textContent=this.value; renderThumbnail()" class="w-full" />
+                    </div>
+                  </div>
+
+                  <!-- Posisi Y Teks, Jarak Baris & Tema Latar Cadangan -->
+                  <div class="grid grid-cols-3 gap-2.5 items-end">
+                    <div>
+                      <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>Geser Teks Y</span>
+                        <span id="valTextOffsetY">0</span>
+                      </div>
+                      <input type="range" id="thumbTextOffsetY" min="-350" max="180" value="0" oninput="document.getElementById('valTextOffsetY').textContent=this.value; renderThumbnail()" class="w-full" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>Jarak Baris</span>
+                        <span id="valLineGap">10</span>
+                      </div>
+                      <input type="range" id="thumbLineGap" min="-15" max="45" value="10" oninput="document.getElementById('valLineGap').textContent=this.value; renderThumbnail()" class="w-full" />
+                    </div>
+                    <div>
+                      <label for="thumbBgTheme" class="block text-[11px] font-semibold text-slate-300 mb-1">Latar Cadangan</label>
+                      <select id="thumbBgTheme" onchange="renderThumbnail()" class="w-full rounded-xl bg-studio-bg border border-studio-border text-[11px] text-slate-200 px-2 py-2 outline-none focus:border-indigo-500 cursor-pointer">
+                        <option value="blue_tech">Biru Elektrik</option>
+                        <option value="dark_mystery">Gelap Misteri</option>
+                        <option value="teal_studio">Teal Sinematik</option>
+                        <option value="red_dramatic">Merah Dramatis</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- POP-UP MODAL PENGATURAN API -->
+  <div id="apiModalOverlay" onclick="handleModalBackdropClick(event)" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="apiModalTitle" class="bg-studio-card border border-studio-border rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-studio-border bg-studio-surface">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Penyimpanan Permanen Browser</span>
+          <h2 id="apiModalTitle" class="text-base font-bold text-white mt-1">Pengaturan API</h2>
+        </div>
+        <button type="button" onclick="closeApiModal()" title="Tutup" class="w-8 h-8 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- SUB-TABS DI DALAM MODAL API -->
+      <div class="px-5 pt-3 bg-studio-card border-b border-studio-border flex gap-2">
+        <button type="button" id="apiSubTabTextBtn" onclick="switchApiModalTab('text')"
+          class="px-4 py-2.5 rounded-t-xl text-xs font-bold border-b-2 border-indigo-500 bg-studio-surface text-white cursor-pointer">
+          1. API Teks — Gemini (<span id="modalTextKeyCount">0</span>)
+        </button>
+        <button type="button" id="apiSubTabImageBtn" onclick="switchApiModalTab('image')"
+          class="px-4 py-2.5 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white cursor-pointer">
+          2. API Gambar — Cloudflare Workers & Pollinations.ai
+        </button>
+      </div>
+
+      <!-- PANEL 1: API TEKS (GEMINI) -->
+      <div id="apiModalPanelText" class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-500/10 border border-indigo-500/30 rounded-xl px-4 py-3">
+          <div class="text-xs text-indigo-200">
+            <strong>Khusus Generate Teks & Racik Prompt Latar:</strong> Prompt Generator, Saran Judul SEO, Short Video Hook Generator, dan peracik prompt latar gambar memakai <code>gemini-3.5-flash-lite</code> (Gratis).
+          </div>
+          <button type="button" id="btnTestAllApis" onclick="testAllApiKeys()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer shrink-0">
+            🩺 Cek Semua API Teks
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+          <div>
+            <label for="newApiKeyInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Input Gemini API Key (Bisa 1 atau banyak baris)</label>
+            <textarea id="newApiKeyInput" rows="3" autocomplete="off"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-xs font-mono text-slate-200 p-3 outline-none resize-y"></textarea>
+          </div>
+          <div>
+            <label for="newApiLabelInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Label / Nama Akun API (Opsional)</label>
+            <input type="text" id="newApiLabelInput" autocomplete="off"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-xs text-slate-200 px-3.5 py-2.5 outline-none mb-2" />
+            <div class="flex gap-2">
+              <button type="button" onclick="addApiKeys()" class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">
+                ➕ Simpan & Cek API
+              </button>
+              <button type="button" onclick="clearAllApiKeys()" class="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-semibold transition cursor-pointer">
+                Hapus Semua
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <ul id="apiKeyList" class="space-y-2.5"></ul>
+      </div>
+
+      <!-- PANEL 2: API GAMBAR (CLOUDFLARE WORKERS & POLLINATIONS.AI) -->
+      <div id="apiModalPanelImage" class="hidden p-5 overflow-y-auto flex-1 space-y-5">
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3 text-xs text-emerald-200">
+          <strong>Khusus Generate Gambar Thumbnail (100% Gratis):</strong> Menggunakan <strong>Cloudflare Workers AI</strong> (±170 gambar FLUX gratis/hari) atau <strong>Pollinations.ai</strong> (tanpa API key).
+        </div>
+
+        <!-- Prioritas Mesin Gambar -->
+        <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
+          <label for="modalImageProvider" class="block text-xs font-bold text-white">Prioritas Mesin Gambar Utama</label>
+          <select id="modalImageProvider" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs sm:text-sm text-slate-200 px-3.5 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+            <option value="auto">Otomatis (Pakai Cloudflare Workers jika diisi, lalu fallback ke Pollinations.ai)</option>
+            <option value="cloudflare">Cloudflare Workers AI Saja (@cf/black-forest-labs/flux-1-schnell)</option>
+            <option value="pollinations">Pollinations.ai Saja (Langsung Jalan Tanpa API Key)</option>
+          </select>
+        </div>
+
+        <!-- Konfigurasi Cloudflare Workers AI -->
+        <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-amber-300">A. Cloudflare Workers AI (Gratis 10.000 Neurons / ±170 Gambar per Hari)</h3>
+              <p class="text-[11px] text-slate-400">Masukkan URL Cloudflare Worker proxy Anda yang terhubung ke binding <code>AI</code>.</p>
+            </div>
+            <button type="button" onclick="testCloudflareWorkerConnection()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer shrink-0">
+              🩺 Cek Worker
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label for="cfWorkerUrlInput" class="block text-xs font-semibold text-slate-300 mb-1">URL Endpoint Cloudflare Worker</label>
+              <input type="text" id="cfWorkerUrlInput" autocomplete="off"
+                class="w-full rounded-xl bg-studio-card border border-studio-border focus:border-indigo-500 text-xs font-mono text-slate-200 px-3 py-2.5 outline-none" />
+            </div>
+            <div>
+              <label for="cfWorkerTokenInput" class="block text-xs font-semibold text-slate-300 mb-1">Token Keamanan Worker (Opsional)</label>
+              <input type="password" id="cfWorkerTokenInput" autocomplete="off"
+                class="w-full rounded-xl bg-studio-card border border-studio-border focus:border-indigo-500 text-xs font-mono text-slate-200 px-3 py-2.5 outline-none" />
+            </div>
+          </div>
+
+          <details class="rounded-lg bg-studio-card border border-studio-border p-3 text-xs text-slate-300">
+            <summary class="cursor-pointer font-semibold text-indigo-300">Lihat Kode Cloudflare Worker (Siap Pakai)</summary>
+            <pre class="mt-2 p-2.5 rounded bg-studio-bg text-[11px] font-mono text-emerald-300 overflow-x-auto select-all">export default {
+  async fetch(request, env) {
+    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (request.method === "GET") return new Response(JSON.stringify({ status: "OK", model: "flux-1-schnell" }), { headers: { ...cors, "Content-Type": "application/json" } });
+    const { prompt } = await request.json();
+    const res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt });
+    return new Response(JSON.stringify({ image: res.image }), { headers: { ...cors, "Content-Type": "application/json" } });
+  }
+};</pre>
+          </details>
+        </div>
+
+        <!-- Konfigurasi Pollinations.ai -->
+        <div class="bg-studio-bg border border-studio-border rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-purple-300">B. Pollinations.ai (Gratis Langsung Tanpa Akun / Tanpa Kartu Kredit)</h3>
+              <p class="text-[11px] text-slate-400">Aktif otomatis tanpa API Key. Isi kolom di bawah hanya jika Anda memiliki API Key/Referrer khusus Pollinations.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold">✅ Siap Pakai</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label for="pollinationsModelSelect" class="block text-xs font-semibold text-slate-300 mb-1">Model Pollinations.ai</label>
+              <select id="pollinationsModelSelect" class="w-full rounded-xl bg-studio-card border border-studio-border text-xs text-slate-200 px-3 py-2.5 outline-none focus:border-indigo-500 cursor-pointer">
+                <option value="flux">FLUX (Default — Tajam & Cepat)</option>
+                <option value="turbo">Turbo (Sangat Cepat)</option>
+              </select>
+            </div>
+            <div>
+              <label for="pollinationsApiKeyInput" class="block text-xs font-semibold text-slate-300 mb-1">API Key / Token Pollinations (Opsional)</label>
+              <input type="password" id="pollinationsApiKeyInput" autocomplete="off"
+                class="w-full rounded-xl bg-studio-card border border-studio-border focus:border-indigo-500 text-xs font-mono text-slate-200 px-3 py-2.5 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="saveImageApiSettings()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+            💾 Simpan Pengaturan API Gambar
+          </button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-studio-border bg-studio-surface flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-400">API Teks (Gemini) dan API Gambar (Cloudflare & Pollinations) tersimpan terpisah & permanen.</span>
+        <button type="button" onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">Selesai & Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-studio-border mt-10 py-5 text-center text-xs text-slate-500">
+    <p>Video Prompt Generator • Prompt Generator • Short Video Hook Generator • Thumbnail Generator — By Buana Media</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // GLOBAL CONFIG & PERSISTENT BROWSER STORAGE (LocalStorage + IndexedDB)
+    // =========================================================================
+    const STORAGE_KEYS_LIST = "bm_gemini_multi_api_keys_v1";
+    const STORAGE_IMAGE_CONFIG = "bm_free_image_api_config_v1";
+    const IDB_NAME = "bm_video_studio_vault_db";
+    const IDB_STORE = "api_keys_store";
+    const IDB_RECORD_KEY = "gemini_keys";
+    const IDB_IMAGE_CONFIG_KEY = "free_image_config";
+    const IDB_SAVED_CHARACTER_KEY = "saved_character_dataurl";
+    const GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite";
+
+    let apiKeysStore = [];
+    let imageApiConfig = {
+      provider: 'auto',
+      cfWorkerUrl: '',
+      cfWorkerToken: '',
+      pollinationsModel: 'flux',
+      pollinationsApiKey: ''
+    };
+
+    let activeThumbnailContext = {
+      sourceTab: '',
+      title: '',
+      themeOrSeries: '',
+      referenceTitle: '',
+      summaryOrPrompt: ''
+    };
+
+    let lastDetectedVideoTitle = '';
+
+    function openVaultDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB tidak didukung'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeToIndexedDB(keyName, data) {
+      try {
+        const db = await openVaultDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(data, keyName);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function readFromIndexedDB(keyName) {
+      try {
+        const db = await openVaultDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(keyName);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function removeFromIndexedDB(keyName) {
+      try {
+        const db = await openVaultDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(keyName);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // TOMBOL DUKUNGAN (QRIS POPUP ON-DEMAND)
+    // =========================================================================
+    let isLoadingQrisScript = false;
+
+    function handleSupportClick() {
+      if (typeof window.openQrisModal === 'function') {
+        window.openQrisModal();
+        return;
+      }
+
+      if (isLoadingQrisScript) {
+        showToast('Sedang memuat jendela dukungan...', 'info');
+        return;
+      }
+
+      isLoadingQrisScript = true;
+      showToast('Membuka jendela dukungan...', 'info');
+
+      const popupScript = document.createElement('script');
+      popupScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-popup.js?v=300';
+      popupScript.onload = function() {
+        // Muat Firebase banner SETELAH modal QRIS selesai dibuat
+        const bannerScript = document.createElement('script');
+        bannerScript.type = 'module';
+        bannerScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-banner.js?v=' + Date.now();
+        document.body.appendChild(bannerScript);
+
+        isLoadingQrisScript = false;
+        setTimeout(() => {
+          if (typeof window.openQrisModal === 'function') {
+            window.openQrisModal();
+          }
+        }, 200);
+      };
+      popupScript.onerror = function() {
+        isLoadingQrisScript = false;
+        showToast('Gagal memuat jendela dukungan. Periksa koneksi internet.', 'info');
+      };
+      document.body.appendChild(popupScript);
+    }
+
+    // =========================================================================
+    // 3 TABS NAVIGATION
+    // =========================================================================
+    function switchMainTab(tabName) {
+      const tabs = ['prompt', 'hook', 'thumbnail'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const isActive = (t === tabName);
+
+        if (isActive) {
+          panel.classList.remove('hidden');
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-lg shadow-indigo-600/25';
+        } else {
+          panel.classList.add('hidden');
+          btn.setAttribute('aria-selected', 'false');
+          btn.className = 'flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-300 hover:text-white hover:bg-studio-surface';
+        }
+      });
+
+      if (tabName === 'thumbnail') {
+        renderThumbnail();
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION SYSTEM
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const isSuccess = type === 'success';
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${
+        isSuccess
+          ? 'bg-slate-900/95 border-emerald-500/40 text-emerald-300'
+          : 'bg-slate-900/95 border-indigo-500/40 text-indigo-300'
+      }`;
+
+      toast.innerHTML = `
+        <i data-lucide="${isSuccess ? 'check-circle-2' : 'info'}" class="w-4 h-4 shrink-0 ${isSuccess ? 'text-emerald-400' : 'text-indigo-400'}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // MODAL POP-UP PENGATURAN API
+    // =========================================================================
+    function openApiModal(defaultTab = 'text') {
+      const overlay = document.getElementById('apiModalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      switchApiModalTab(defaultTab);
+    }
+
+    function closeApiModal() {
+      const overlay = document.getElementById('apiModalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function switchApiModalTab(tab) {
+      const btnText = document.getElementById('apiSubTabTextBtn');
+      const btnImage = document.getElementById('apiSubTabImageBtn');
+      const panelText = document.getElementById('apiModalPanelText');
+      const panelImage = document.getElementById('apiModalPanelImage');
+
+      if (tab === 'image') {
+        panelText.classList.add('hidden');
+        panelImage.classList.remove('hidden');
+        btnImage.className = 'px-4 py-2.5 rounded-t-xl text-xs font-bold border-b-2 border-emerald-500 bg-studio-surface text-white cursor-pointer';
+        btnText.className = 'px-4 py-2.5 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white cursor-pointer';
+      } else {
+        panelImage.classList.add('hidden');
+        panelText.classList.remove('hidden');
+        btnText.className = 'px-4 py-2.5 rounded-t-xl text-xs font-bold border-b-2 border-indigo-500 bg-studio-surface text-white cursor-pointer';
+        btnImage.className = 'px-4 py-2.5 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white cursor-pointer';
+      }
+    }
+
+    function handleModalBackdropClick(event) {
+      if (event.target.id === 'apiModalOverlay') {
+        closeApiModal();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeApiModal();
+    });
+
+    async function loadAllConfigsFromLocal() {
+      await requestPersistentStorage();
+
+      let loadedKeys = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS_LIST);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) loadedKeys = parsed;
+        }
+      } catch (e) {}
+
+      if (!loadedKeys) {
+        const idbBackup = await readFromIndexedDB(IDB_RECORD_KEY);
+        if (Array.isArray(idbBackup) && idbBackup.length > 0) {
+          loadedKeys = idbBackup;
+          try { localStorage.setItem(STORAGE_KEYS_LIST, JSON.stringify(loadedKeys)); } catch (e) {}
+        }
+      }
+
+      apiKeysStore = Array.isArray(loadedKeys) ? loadedKeys : [];
+      if (apiKeysStore.length > 0) {
+        await saveApiKeysToLocal();
+      }
+
+      let loadedImgCfg = null;
+      try {
+        const rawImg = localStorage.getItem(STORAGE_IMAGE_CONFIG);
+        if (rawImg) loadedImgCfg = JSON.parse(rawImg);
+      } catch (e) {}
+
+      if (!loadedImgCfg) {
+        loadedImgCfg = await readFromIndexedDB(IDB_IMAGE_CONFIG_KEY);
+      }
+
+      if (loadedImgCfg && typeof loadedImgCfg === 'object') {
+        imageApiConfig = { ...imageApiConfig, ...loadedImgCfg };
+      }
+
+      const savedCharDataUrl = await readFromIndexedDB(IDB_SAVED_CHARACTER_KEY);
+      if (savedCharDataUrl) {
+        try {
+          rawCharImageObj = await loadImageAsync(savedCharDataUrl);
+          document.getElementById('btnClearChar').classList.remove('hidden');
+          await reprocessCharacterMode();
+        } catch (e) {}
+      }
+
+      syncImageConfigInputs();
+      renderApiKeyList();
+      updateEngineStatusHint();
+    }
+
+    function syncImageConfigInputs() {
+      document.getElementById('modalImageProvider').value = imageApiConfig.provider || 'auto';
+      document.getElementById('imageProviderSelect').value = imageApiConfig.provider || 'auto';
+      document.getElementById('cfWorkerUrlInput').value = imageApiConfig.cfWorkerUrl || '';
+      document.getElementById('cfWorkerTokenInput').value = imageApiConfig.cfWorkerToken || '';
+      document.getElementById('pollinationsModelSelect').value = imageApiConfig.pollinationsModel || 'flux';
+      document.getElementById('pollinationsApiKeyInput').value = imageApiConfig.pollinationsApiKey || '';
+    }
+
+    async function saveImageApiSettings() {
+      imageApiConfig = {
+        provider: document.getElementById('modalImageProvider').value,
+        cfWorkerUrl: document.getElementById('cfWorkerUrlInput').value.trim(),
+        cfWorkerToken: document.getElementById('cfWorkerTokenInput').value.trim(),
+        pollinationsModel: document.getElementById('pollinationsModelSelect').value,
+        pollinationsApiKey: document.getElementById('pollinationsApiKeyInput').value.trim()
+      };
+      try {
+        localStorage.setItem(STORAGE_IMAGE_CONFIG, JSON.stringify(imageApiConfig));
+      } catch (e) {}
+      await writeToIndexedDB(IDB_IMAGE_CONFIG_KEY, imageApiConfig);
+      syncImageConfigInputs();
+      showToast('Pengaturan API Gambar (Cloudflare & Pollinations) disimpan permanen!', 'success');
+    }
+
+    async function saveImageConfigFromQuickSelect() {
+      imageApiConfig.provider = document.getElementById('imageProviderSelect').value;
+      document.getElementById('modalImageProvider').value = imageApiConfig.provider;
+      try {
+        localStorage.setItem(STORAGE_IMAGE_CONFIG, JSON.stringify(imageApiConfig));
+      } catch (e) {}
+      await writeToIndexedDB(IDB_IMAGE_CONFIG_KEY, imageApiConfig);
+      syncImageConfigInputs();
+    }
+
+    async function testCloudflareWorkerConnection() {
+      const url = document.getElementById('cfWorkerUrlInput').value.trim();
+      const token = document.getElementById('cfWorkerTokenInput').value.trim();
+      if (!url) {
+        showToast('Masukkan URL Cloudflare Worker terlebih dahulu.', 'info');
+        return;
+      }
+
+      showToast('Mengecek koneksi Cloudflare Worker...', 'info');
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ prompt: 'minimalist dark blue studio background, no people' })
+        });
+        const data = await res.json();
+        if (res.ok && data.image) {
+          showToast('✅ Cloudflare Workers AI aktif & berhasil merespons gambar!', 'success');
+        } else {
+          showToast(`❌ Worker merespons tetapi tidak ada gambar: ${data.error || res.status}`, 'info');
+        }
+      } catch (e) {
+        showToast(`❌ Gagal menghubungi Worker: ${e.message}`, 'info');
+      }
+    }
+
+    async function saveApiKeysToLocal() {
+      const cleanData = apiKeysStore.map(item => ({ ...item, revealed: false }));
+      try {
+        localStorage.setItem(STORAGE_KEYS_LIST, JSON.stringify(cleanData));
+      } catch (e) {}
+      await writeToIndexedDB(IDB_RECORD_KEY, cleanData);
+      document.getElementById('modalTextKeyCount').textContent = apiKeysStore.length;
+      updateEngineStatusHint();
+    }
+
+    async function addApiKeys() {
+      const rawInput = document.getElementById('newApiKeyInput').value.trim();
+      const customLabel = document.getElementById('newApiLabelInput').value.trim();
+      if (!rawInput) {
+        showToast('Masukkan minimal satu Gemini API Key terlebih dahulu.', 'info');
+        return;
+      }
+
+      const parsedKeys = rawInput
+        .split(/[\n,\s]+/)
+        .map(k => k.trim())
+        .filter(k => k.length > 15);
+
+      if (parsedKeys.length === 0) {
+        showToast('Format API Key tidak valid.', 'info');
+        return;
+      }
+
+      let addedCount = 0;
+      parsedKeys.forEach((keyStr, idx) => {
+        const exists = apiKeysStore.some(item => item.key === keyStr);
+        if (!exists) {
+          const autoNum = apiKeysStore.length + 1;
+          const label = customLabel
+            ? (parsedKeys.length > 1 ? `${customLabel} #${idx + 1}` : customLabel)
+            : `API Teks #${autoNum}`;
+
+          apiKeysStore.push({
+            id: 'key_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            key: keyStr,
+            label,
+            status: 'untested',
+            statusText: 'Belum dicek',
+            revealed: false
+          });
+          addedCount++;
+        }
+      });
+
+      document.getElementById('newApiKeyInput').value = '';
+      document.getElementById('newApiLabelInput').value = '';
+      await saveApiKeysToLocal();
+      renderApiKeyList();
+
+      if (addedCount > 0) {
+        showToast(`${addedCount} API Key Teks disimpan permanen & sedang dicek...`, 'success');
+        const newlyAdded = apiKeysStore.slice(-addedCount);
+        newlyAdded.forEach(item => testSingleApiKey(item.id));
+      } else {
+        showToast('API Key tersebut sudah tersimpan di daftar.', 'info');
+      }
+    }
+
+    async function removeApiKey(id) {
+      apiKeysStore = apiKeysStore.filter(item => item.id !== id);
+      await saveApiKeysToLocal();
+      renderApiKeyList();
+      showToast('API Key dihapus dari pengaturan.', 'info');
+    }
+
+    async function clearAllApiKeys() {
+      if (apiKeysStore.length === 0) return;
+      apiKeysStore = [];
+      await saveApiKeysToLocal();
+      renderApiKeyList();
+      showToast('Semua API Key Teks dihapus dari browser.', 'info');
+    }
+
+    async function promoteApiKey(id) {
+      const idx = apiKeysStore.findIndex(item => item.id === id);
+      if (idx > 0) {
+        const [picked] = apiKeysStore.splice(idx, 1);
+        apiKeysStore.unshift(picked);
+        await saveApiKeysToLocal();
+        renderApiKeyList();
+        showToast('API Key dipindahkan ke Prioritas #1.', 'success');
+      }
+    }
+
+    function toggleRevealKey(id) {
+      const item = apiKeysStore.find(k => k.id === id);
+      if (item) {
+        item.revealed = !item.revealed;
+        renderApiKeyList();
+      }
+    }
+
+    function maskKeyString(key) {
+      if (!key || key.length < 12) return '••••••••';
+      return `${key.slice(0, 8)}••••••••••••••••${key.slice(-4)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderApiKeyList() {
+      const list = document.getElementById('apiKeyList');
+      document.getElementById('modalTextKeyCount').textContent = apiKeysStore.length;
+
+      if (apiKeysStore.length === 0) {
+        list.innerHTML = `<li class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-center text-xs text-slate-400">Belum ada Gemini API Key untuk Teks tersimpan. Tambahkan satu atau beberapa key di atas.</li>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      apiKeysStore.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = `flex flex-wrap items-center justify-between gap-3 rounded-xl p-3 border ${
+          index === 0 ? 'bg-indigo-500/10 border-indigo-500/50' : 'bg-studio-bg border-studio-border'
+        }`;
+
+        let badgeClass = 'bg-slate-500/20 text-slate-300';
+        if (item.status === 'testing') badgeClass = 'bg-indigo-500/20 text-indigo-300';
+        else if (item.status === 'ok') badgeClass = 'bg-emerald-500/20 text-emerald-300';
+        else if (item.status === 'error') badgeClass = 'bg-red-500/20 text-red-300';
+
+        const primaryBadge = index === 0
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 text-[10px] font-bold">PRIORITAS #1</span>`
+          : '';
+
+        li.innerHTML = `
+          <div class="flex flex-col gap-1 min-w-[210px] flex-1">
+            <div class="text-xs font-bold text-white">${escapeHtml(item.label)} ${primaryBadge}</div>
+            <div class="text-xs font-mono text-slate-300">${item.revealed ? escapeHtml(item.key) : maskKeyString(item.key)}</div>
+            <span class="inline-block w-fit px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">${escapeHtml(item.statusText)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="toggleRevealKey('${item.id}')" class="px-2.5 py-1 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-[11px] font-semibold text-slate-200 cursor-pointer">${item.revealed ? 'Sembunyikan' : 'Lihat'}</button>
+            <button type="button" onclick="testSingleApiKey('${item.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold cursor-pointer">Cek Koneksi</button>
+            ${index > 0 ? `<button type="button" onclick="promoteApiKey('${item.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold cursor-pointer">Jadikan Utama</button>` : ''}
+            <button type="button" onclick="removeApiKey('${item.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-[11px] font-semibold cursor-pointer">Hapus</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    async function testSingleApiKey(id) {
+      const item = apiKeysStore.find(k => k.id === id);
+      if (!item) return;
+
+      item.status = 'testing';
+      item.statusText = `⏳ Mengecek koneksi ${GEMINI_TEXT_MODEL}...`;
+      renderApiKeyList();
+
+      try {
+        const resText = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(item.key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: 'Reply OK' }] }],
+            generationConfig: { maxOutputTokens: 5 }
+          })
+        });
+        const dataText = await resText.json();
+
+        if (!resText.ok || dataText.error) {
+          const msg = dataText.error?.message || `HTTP ${resText.status}`;
+          item.status = 'error';
+          item.statusText = `❌ Gagal / Tidak Aktif: ${msg}`;
+        } else {
+          item.status = 'ok';
+          item.statusText = `✅ Aktif (${GEMINI_TEXT_MODEL} Siap)`;
+        }
+      } catch (e) {
+        item.status = 'error';
+        item.statusText = `❌ Error Jaringan: ${e.message}`;
+      }
+
+      await saveApiKeysToLocal();
+      renderApiKeyList();
+    }
+
+    async function testAllApiKeys() {
+      if (apiKeysStore.length === 0) {
+        showToast('Belum ada API Key Teks yang tersimpan untuk dicek.', 'info');
+        return;
+      }
+      const btn = document.getElementById('btnTestAllApis');
+      btn.disabled = true;
+      btn.textContent = '⏳ Mengecek semua...';
+
+      for (const item of apiKeysStore) {
+        await testSingleApiKey(item.id);
+      }
+
+      btn.disabled = false;
+      btn.textContent = '🩺 Cek Semua API Teks';
+      showToast('Pengecekan seluruh API Key Teks selesai.', 'success');
+    }
+
+    function getOrderedCandidateTextKeys() {
+      if (apiKeysStore.length === 0) return [];
+      return [...apiKeysStore].sort((a, b) => {
+        const score = (k) => (k.status === 'ok' ? 0 : (k.status === 'untested' ? 1 : 2));
+        return score(a) - score(b);
+      });
+    }
+
+    function updateEngineStatusHint() {
+      const hint = document.getElementById('engineStatusHint');
+      const activeCount = apiKeysStore.filter(k => k.status === 'ok').length;
+      const totalCount = apiKeysStore.length;
+
+      if (totalCount > 0) {
+        hint.innerHTML = `<span class="text-emerald-400">✓ API Teks: ${totalCount} Gemini API Key tersimpan (${activeCount} terverifikasi aktif • ${GEMINI_TEXT_MODEL}).</span>`;
+      } else {
+        hint.textContent = 'Status API Teks: Belum ada Gemini API Key tersimpan. Klik "Pengaturan API" di atas.';
+      }
+    }
+
+    // =========================================================================
+    // PROMPT GENERATOR LOGIC (TAB 1)
+    // =========================================================================
+    const VISUAL_STYLES = {
+      pixar: "3D animated film style inspired by Disney and Pixar, featuring expressive stylized characters with large emotive eyes, soft cinematic lighting, warm vibrant colors, rich textures, and smooth depth of field. Strictly non-photorealistic.",
+      comic_dark: "2D dark semi-realistic comic book and graphic novel illustration style, dramatic ink linework, moody chiaroscuro shadows, rich atmospheric shading, expressive non-photorealistic character art.",
+      webtoon_thriller: "2D Korean webtoon and manhwa digital illustration style, crisp cel-shaded line art, dramatic lighting, expressive stylized faces, atmospheric background painting, non-realistic 2D art.",
+      ghibli: "2D hand-drawn Japanese anime style inspired by Studio Ghibli, lush painted watercolor backgrounds, soft nostalgic lighting, charming stylized animated characters, completely non-photorealistic.",
+      storybook: "Whimsical children's storybook illustration style, soft watercolor and gouache brush textures, warm pastel palette, gentle hand-drawn ink outlines, charming non-realistic characters.",
+      claymation: "3D stop-motion claymation animation style, handcrafted sculpted clay textures with subtle fingerprint details, miniature diorama sets, warm studio lighting, stylized non-realistic figures.",
+      papercut: "Layered 3D paper cutout and shadow-box diorama illustration style, textured cardstock layers, soft drop shadows creating depth, warm ambient glow, stylized paper-craft characters.",
+      spiderverse: "Stylized 3D comic animation inspired by Into the Spider-Verse, visible halftone dot patterns, vibrant neon color accents, expressive hand-drawn ink lines over 3D geometry, non-photorealistic.",
+      flat_vector: "Modern flat vector 2D motion graphics style inspired by Kurzgesagt, clean geometric shapes, vibrant contrasting colors, smooth gradients, minimalist stylized icons and characters.",
+      vintage_cartoon: "Classic 1930s retro rubber-hose 2D cartoon animation style, vintage ink-and-paint aesthetic, warm sepia and muted Technicolor tones, bouncy expressive non-realistic characters.",
+      lowpoly: "Stylized 3D low-poly isometric diorama animation style, clean faceted geometric surfaces, soft ambient occlusion lighting, vibrant color palette, charming toy-like non-realistic figures.",
+      oil_painting: "Expressive animated impasto oil painting style, visible textured brushstrokes, rich museum-grade color harmony, painterly light and shadow, strictly artistic non-photorealistic look."
+    };
+
+    let currentTopicEnglish = "ancient history and mysterious questions";
+
+    function applyVisualStyle() {
+      const selected = document.getElementById('visualStyleSelect').value;
+      document.getElementById('col1Output').value = VISUAL_STYLES[selected] || VISUAL_STYLES.pixar;
+    }
+
+    function syncThumbnailBadge() {
+      const series = document.getElementById('seriesName').value.trim();
+      document.getElementById('thumbTopTag').value = series;
+      renderThumbnail();
+    }
+
+    function copyText(elementId, btnElement) {
+      const el = document.getElementById(elementId);
+      if (!el.value.trim()) return;
+      navigator.clipboard.writeText(el.value).then(() => {
+        const original = btnElement.textContent;
+        btnElement.textContent = 'Tersalin!';
+        showToast('Teks berhasil disalin ke clipboard!', 'success');
+        setTimeout(() => { btnElement.textContent = original; }, 1600);
+      });
+    }
+
+    function copyRawString(text, btnElement) {
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btnElement.textContent;
+        btnElement.textContent = 'Tersalin!';
+        showToast('Judul berhasil disalin!', 'success');
+        setTimeout(() => { btnElement.textContent = original; }, 1600);
+      });
+    }
+
+    async function fetchYouTubeMetadata(url) {
+      try {
+        const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
+        const res = await fetch(oembedUrl);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildVoiceDescription() {
+      const gender = document.getElementById('voiceGender').value;
+      const age = document.getElementById('voiceAge').value;
+      const genderText = gender === 'female' ? 'female' : 'male';
+      if (age === 'child') return `an expressive Indonesian ${genderText} child voice (young kid narrator, cheerful and curious tone)`;
+      if (age === 'young adult') return `an energetic Indonesian young adult ${genderText} voice (friendly, relatable, and conversational tone)`;
+      return `a warm, clear Indonesian adult ${genderText} voice (articulate, engaging, and conversational storytelling tone)`;
+    }
+
+    function buildDurationInstruction() {
+      const dur = document.getElementById('videoDuration').value;
+      const map = {
+        auto: "",
+        "60s": "Target a tight, fast-paced 60-second (1-minute) YouTube Shorts format—keep explanations punchy, concise, and straight to the core highlights.",
+        "90s": "Target a dynamic 90-second (1.5-minute) short-form video format—deliver crisp points with smooth, engaging pacing.",
+        "3m": "Target a concise 3-minute video length—cover the main points clearly without unnecessary filler.",
+        "5m": "Target a well-paced 5-minute video length—balance storytelling depth with clear, structured explanations.",
+        "8m": "Target an in-depth 8-minute video length—explore each angle, historical context, and nuance thoroughly.",
+        "10m": "Target a comprehensive 10-minute deep-dive video length—unpack every detail, example, and perspective completely."
+      };
+      return map[dur] || "";
+    }
+
+    function cleanYouTubeTitle(rawTitle) {
+      if (!rawTitle) return '';
+      return rawTitle.replace(/\s*[-|]\s*(TAYO|EPS|EPISODE|PART|#)\s*\d+.*$/i, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function toTitleCase(str) {
+      return str.toLowerCase().replace(/(?:^|\s)\S/g, a => a.toUpperCase());
+    }
+
+    function generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts) {
+      const baseTopic = extraNotes ? extraNotes : (cleanTitle ? toTitleCase(cleanTitle) : 'Misteri & Fakta Tersembunyi');
+      const parts = baseTopic.split(/,| hingga | dan | & /i).map(s => s.trim()).filter(Boolean);
+      const mainHighlight = parts[0] || baseTopic;
+      const secondHighlight = parts[1] || '';
+      const playlistTag = seriesName ? ` | ${seriesName}${epSuffix}` : `${epSuffix}`;
+      const suffix = `${playlistTag}${isShorts ? ' #Shorts' : ''}`;
+
+      return [
+        `${baseTopic}${suffix}`,
+        secondHighlight
+          ? `Fakta Tersembunyi: ${mainHighlight} Hingga ${secondHighlight}${suffix}`
+          : `Fakta di Balik ${mainHighlight} yang Jarang Dibahas${suffix}`,
+        `Ternyata Begini Penjelasan Sebenarnya Soal ${mainHighlight}!${suffix}`,
+        `Pertanyaan Kritis: Mengupas Tuntas ${mainHighlight}${suffix}`,
+        `Bukan Sekadar Cerita Biasa — Bedah Sudut Pandang ${mainHighlight}${suffix}`
+      ];
+    }
+
+    async function tryGeminiTextAnalysis(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes) {
+      const candidateKeys = getOrderedCandidateTextKeys();
+      if (candidateKeys.length === 0) return null;
+
+      const playlistRule = seriesName
+        ? `Do NOT use the playlist/segment name "${seriesName}" as the video title or opening title card; use the specific topic-based title instead. Mention "${seriesName}" only briefly as the segment/playlist name.`
+        : `Do NOT invent or use any generic segment or playlist name as the video title; title the video strictly after the specific topic discussed.`;
+
+      const welcomeInstruction = seriesName
+        ? `Start with an engaging hook about the topic, then welcome viewers briefly to the "${seriesName}" segment.`
+        : `Start directly with an engaging hook about the topic.`;
+
+      const closingInstruction = seriesName
+        ? `Conclude the video by inviting viewers to share their own perspective in the comments for the next episode of "${seriesName}".`
+        : `Conclude the video by inviting viewers to share their own perspective in the comments.`;
+
+      const titleSuffixHint = seriesName ? ` diakhiri | ${seriesName}${epSuffix}` : `${epSuffix ? ` diakhiri${epSuffix}` : ''}`;
+
+      const prompt = `Anda adalah asisten kreatif kanal YouTube "Agus Siahaan"${seriesName ? ` untuk segmen/playlist "${seriesName}"` : ''}.
+Berdasarkan link YouTube (${ytUrl}), judul video ("${rawTitle}"), dan catatan ("${extraNotes}"), kembalikan JSON murni:
+{
+  "video_topic_title": "Judul utama video yang spesifik menggambarkan topik yang dibahas (dalam bahasa Indonesia, tanpa nama playlist)",
+  "custom_prompt": "Set the video title and opening title card strictly to: \\"[judul topik utama sesuai pembahasan video]\\". ${playlistRule} ${welcomeInstruction} Strictly avoid using generic default phrases like \\"eksplorasi visual\\". Focus the discussion on: [rangkum poin-poin utama yang dibahas dalam video secara detail dalam bahasa Inggris]. ${durationInstruction} Narrate the entire video in Indonesian using ${voiceInstruction}. Present multiple perspectives fairly and clearly, and ${closingInstruction}",
+  "titles": ["5 judul click-worthy bahasa Indonesia sesuai topik pembahasan${titleSuffixHint}"],
+  "thumb_sub": "2-3 kata singkat di atas sesuai topik",
+  "thumb_line1": "3-4 KATA HURUF KAPITAL SOROTAN UTAMA",
+  "thumb_line2": "3-4 KATA HURUF KAPITAL PENJELAS",
+  "ai_image_prompt": "Cinematic dramatic YouTube thumbnail background scene depicting the environment, landmarks, or symbolic objects of [topik pembahasan dalam bahasa Inggris], atmospheric volumetric lighting, rich depth, empty space on the side for host portrait, strictly no people, no characters, no human figures, no text, no watermark"
+}`;
+
+      for (const keyItem of candidateKeys) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(keyItem.key)}`;
+        try {
+          let res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }, ...(ytUrl ? [{ file_data: { file_uri: ytUrl } }] : [])] }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+            })
+          });
+          let data = await res.json();
+
+          if (data.error && ytUrl) {
+            res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+              })
+            });
+            data = await res.json();
+          }
+
+          if (data.candidates) {
+            if (keyItem.status === 'untested') {
+              keyItem.status = 'ok';
+              keyItem.statusText = `✅ Aktif (${GEMINI_TEXT_MODEL} Siap)`;
+              await saveApiKeysToLocal();
+              renderApiKeyList();
+            }
+            return JSON.parse(data.candidates[0].content.parts[0].text);
+          } else if (data.error) {
+            keyItem.status = 'error';
+            keyItem.statusText = `❌ ${data.error.message}`;
+            await saveApiKeysToLocal();
+            renderApiKeyList();
+          }
+        } catch (e) {}
+      }
+
+      return null;
+    }
+
+    // =========================================================================
+    // BRIDGING TAB 1 & TAB 2 -> TAB 3 (OTOMATIS RACIK LATAR TEMA TANPA KARAKTER)
+    // =========================================================================
+    async function sendTitleToThumbnailTab(fullTitle, sourceTab = 'tab1') {
+      const cleanPart = fullTitle.split('|')[0].replace(/#Shorts/gi, '').trim();
+      const words = cleanPart.split(' ');
+
+      if (words.length <= 3) {
+        document.getElementById('thumbLine1').value = cleanPart;
+        document.getElementById('thumbLine2').value = '';
+      } else {
+        const mid = Math.ceil(words.length / 2);
+        document.getElementById('thumbLine1').value = words.slice(0, mid).join(' ');
+        document.getElementById('thumbLine2').value = words.slice(mid).join(' ');
+      }
+
+      const seriesName = document.getElementById('seriesName').value.trim();
+
+      if (sourceTab === 'tab2') {
+        const outlineRaw = document.getElementById('outline-input').value.trim();
+        const activeHook = hookState.generatedHooks?.[hookState.selectedHookIndex]?.hookText || '';
+        const selectedStyleObj = HOOK_STYLES.find(s => s.id === hookState.selectedStyle);
+
+        activeThumbnailContext = {
+          sourceTab: 'Tab 2 (Short Video Hook Generator)',
+          title: cleanPart,
+          themeOrSeries: [seriesName, selectedStyleObj ? selectedStyleObj.name : 'Short Video'].filter(Boolean).join(' — '),
+          referenceTitle: '',
+          summaryOrPrompt: [activeHook, outlineRaw].filter(Boolean).join('\n')
+        };
+        document.getElementById('thumbAspect').value = '9:16';
+        changeCanvasAspect(false);
+      } else {
+        const customPromptCol2 = document.getElementById('col2Output').value.trim();
+        const extraNotes = document.getElementById('extraNotes').value.trim();
+
+        const cleanedTopicSummary = customPromptCol2
+          .replace(/Set the video title[\s\S]*?Focus the discussion on:\s*/i, '')
+          .replace(/Narrate the entire video[\s\S]*$/i, '')
+          .trim();
+
+        activeThumbnailContext = {
+          sourceTab: 'Tab 1 (Prompt Generator)',
+          title: cleanPart,
+          themeOrSeries: seriesName || cleanPart,
+          referenceTitle: lastDetectedVideoTitle,
+          summaryOrPrompt: [extraNotes, lastDetectedVideoTitle, cleanedTopicSummary].filter(Boolean).join('\n')
+        };
+      }
+
+      document.getElementById('thumbTopTag').value = seriesName;
+      switchMainTab('thumbnail');
+
+      const ctxBadge = document.getElementById('thumbContextBadge');
+      ctxBadge.classList.remove('hidden');
+      ctxBadge.innerHTML = `<strong>Sumber Konteks:</strong> ${escapeHtml(activeThumbnailContext.sourceTab)} • <strong>Judul:</strong> "${escapeHtml(cleanPart)}"`;
+
+      await autoBuildVisualPromptFromContext();
+    }
+
+    async function autoBuildVisualPromptFromContext() {
+      const promptTextarea = document.getElementById('aiImagePrompt');
+      const status = document.getElementById('thumbStatus');
+      const refreshBtn = document.getElementById('btnRefreshVisualPrompt');
+
+      const title = activeThumbnailContext.title || document.getElementById('thumbLine1').value.trim() || currentTopicEnglish;
+      const theme = activeThumbnailContext.themeOrSeries || document.getElementById('seriesName').value.trim() || title;
+      const contextBody = activeThumbnailContext.summaryOrPrompt || document.getElementById('extraNotes').value.trim() || document.getElementById('outline-input').value.trim();
+
+      const candidateKeys = getOrderedCandidateTextKeys();
+      if (candidateKeys.length === 0) {
+        promptTextarea.value = `Dramatic cinematic environment and symbolic scenery representing "${title}" (${theme}), rich atmospheric lighting, deep shadows and glowing highlights, clean background framing with open space for host photo overlay, strictly no people, no human characters, no faces, no text, no watermark`;
+        status.textContent = '✓ Prompt latar disusun. Klik "✨ Generate Gambar AI" untuk membuat gambar.';
+        return;
+      }
+
+      if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<span>⏳ Meracik...</span>';
+      }
+      status.textContent = '⏳ Gemini sedang meracik prompt visual latar sesuai topik & tema pembahasan...';
+      promptTextarea.value = '⏳ Sedang meracik deskripsi visual latar berdasarkan topik dan tema pembahasan...';
+
+      const metaPrompt = `Anda adalah art director latar thumbnail YouTube.
+Tugas Anda adalah membuat 1 prompt gambar AI berbahasa Inggris untuk **LATAR BELAKANG / SCENERY / OBJEK VISUAL** yang menggambarkan tema dan topik yang sedang dibahas pada video berikut:
+
+- Judul Video: "${title}"
+- Tema / Segmen: "${theme}"
+- Pokok Pembahasan / Materi: "${contextBody.slice(0, 1000)}"
+
+ATURAN SANGAT PENTING (WAJIB DIPATUHI):
+1. FOKUS PADA LINGKUNGAN, TEMPAT, ARTEFAK, SIMBOL, ATAU SUASANA TEMA YANG DIBAHAS.
+2. DILARANG KERAS MEMASUKKAN MANUSIA, KARAKTER, ORANG, ILMUWAN, TOKOH KARTUN, ATAU WAJAH APAPUN ke dalam prompt gambar! Karena foto orang/host sudah akan ditempel terpisah dari foto yang di-upload user.
+3. Sisakan ruang latar yang tidak terlalu ramai di sisi kiri/kanan agar foto karakter host terlihat kontras dan menonjol.
+4. DILARANG menyertakan tulisan, huruf, angka, atau watermark ("strictly no people, no characters, no faces, no text, no watermark").
+5. Kembalikan HANYA teks prompt berbahasa Inggris saja (1 paragraf padat maksimal 65 kata), tanpa tanda kutip dan tanpa penjelasan tambahan.`;
+
+      let generatedVisualPrompt = '';
+      for (const keyItem of candidateKeys) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(keyItem.key)}`;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: metaPrompt }] }],
+              generationConfig: { temperature: 0.7, maxOutputTokens: 180 }
+            })
+          });
+          const data = await res.json();
+          const textOut = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (textOut) {
+            generatedVisualPrompt = textOut.replace(/^["']|["']$/g, '');
+            break;
+          }
+        } catch (e) {}
+      }
+
+      if (refreshBtn) {
+        refreshBtn.disabled = false;
+        refreshBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-3 h-3"></i><span>Racik Ulang Prompt</span>';
+        lucide.createIcons();
+      }
+
+      if (generatedVisualPrompt) {
+        promptTextarea.value = generatedVisualPrompt;
+        const charInfo = rawCharImageObj ? 'Karakter foto Anda siap digabungkan.' : 'Upload foto karakter Anda di panel 2 jika ingin menampilkan wajah.';
+        status.textContent = `✅ Prompt visual latar siap! ${charInfo} Klik "✨ Generate Gambar AI".`;
+        showToast('Prompt visual latar sesuai tema pembahasan berhasil diracik!', 'success');
+      } else {
+        promptTextarea.value = `Dramatic cinematic environment and symbolic scenery representing "${title}" (${theme}), rich volumetric lighting, atmospheric depth, open space on the side for host photo overlay, strictly no people, no characters, no faces, no text, no watermark`;
+        status.textContent = '✓ Prompt latar disusun. Klik "✨ Generate Gambar AI" untuk membuat gambar.';
+      }
+    }
+
+    async function generatePromptTab() {
+      const ytUrl = document.getElementById('ytUrl').value.trim();
+      const seriesName = document.getElementById('seriesName').value.trim();
+      const episodeNum = document.getElementById('episodeNum').value.trim();
+      const extraNotes = document.getElementById('extraNotes').value.trim();
+      const durValue = document.getElementById('videoDuration').value;
+      const voiceInstruction = buildVoiceDescription();
+      const durationInstruction = buildDurationInstruction();
+      const metaBox = document.getElementById('videoMetaBox');
+
+      if (!ytUrl && !extraNotes) {
+        showToast('Harap masukkan Link Video YouTube atau Topik Pembahasan terlebih dahulu.', 'info');
+        return;
+      }
+
+      const btnTop = document.getElementById('generateBtn');
+      const btnBot = document.getElementById('generateBtnBottom');
+      btnTop.disabled = true;
+      btnBot.disabled = true;
+      btnTop.innerHTML = '<span>⏳ Memproses...</span>';
+      btnBot.innerHTML = '<span>⏳ Memproses video & menyusun prompt...</span>';
+
+      let rawTitle = '';
+      let authorName = '';
+
+      if (ytUrl) {
+        const meta = await fetchYouTubeMetadata(ytUrl);
+        if (meta && meta.title) {
+          rawTitle = meta.title;
+          lastDetectedVideoTitle = rawTitle;
+          authorName = meta.author_name || '';
+          metaBox.classList.remove('hidden');
+          metaBox.innerHTML = `<strong>Video Terdeteksi:</strong> ${escapeHtml(rawTitle)} ${authorName ? `<em>(${escapeHtml(authorName)})</em>` : ''}`;
+        } else {
+          lastDetectedVideoTitle = '';
+          metaBox.classList.remove('hidden');
+          metaBox.innerHTML = `<strong>Info:</strong> Metadata judul tidak dapat ditarik otomatis. Prompt tetap disusun dari sumber utama.`;
+        }
+      } else {
+        lastDetectedVideoTitle = '';
+        metaBox.classList.add('hidden');
+      }
+
+      const cleanTitle = cleanYouTubeTitle(rawTitle);
+      const epSuffix = episodeNum ? ` #${episodeNum.padStart(2, '0')}` : '';
+      const isShorts = (durValue === '60s' || durValue === '90s');
+      currentTopicEnglish = extraNotes || cleanTitle || "ancient history and mysterious questions";
+
+      const aiResult = await tryGeminiTextAnalysis(ytUrl, rawTitle, seriesName, epSuffix, voiceInstruction, durationInstruction, extraNotes);
+
+      let titles = [];
+      if (aiResult && aiResult.custom_prompt) {
+        document.getElementById('col2Output').value = aiResult.custom_prompt;
+        titles = aiResult.titles || [];
+        if (aiResult.thumb_sub) document.getElementById('thumbHeaderSub').value = aiResult.thumb_sub;
+        if (aiResult.thumb_line1) document.getElementById('thumbLine1').value = aiResult.thumb_line1;
+        if (aiResult.thumb_line2) document.getElementById('thumbLine2').value = aiResult.thumb_line2;
+        if (aiResult.ai_image_prompt) document.getElementById('aiImagePrompt').value = aiResult.ai_image_prompt;
+      } else {
+        const explicitVideoTitle = extraNotes ? extraNotes : (cleanTitle ? toTitleCase(cleanTitle) : 'Pembahasan Utama');
+        const topicFocus = extraNotes
+          ? `${extraNotes}${cleanTitle ? ` (referenced from "${cleanTitle}")` : ''}`
+          : (cleanTitle ? `all the key questions, historical facts, and perspectives discussed in "${cleanTitle}"` : 'all the main questions and perspectives from the provided source');
+
+        const titleDirective = seriesName
+          ? `Set the video title and opening title card strictly to "${explicitVideoTitle}" based on the video's main topic—do NOT use the playlist/segment name "${seriesName}" as the video title.`
+          : `Set the video title and opening title card strictly to "${explicitVideoTitle}" based on the video's main topic.`;
+
+        const hookAndWelcome = seriesName
+          ? `Start with an engaging hook about the topic, then welcome viewers briefly to the "${seriesName}" segment.`
+          : `Start directly with an engaging hook about the topic.`;
+
+        const closingCall = seriesName
+          ? `Present multiple perspectives fairly and clearly, and conclude the video by inviting viewers to share their own perspective in the comments for the next episode of "${seriesName}".`
+          : `Present multiple perspectives fairly and clearly, and conclude the video by inviting viewers to share their own perspective in the comments.`;
+
+        const partsCol2 = [
+          titleDirective,
+          `${hookAndWelcome} Strictly avoid using generic default phrases like "eksplorasi visual".`,
+          `Focus the discussion on: ${topicFocus}.`,
+          durationInstruction,
+          `Narrate the entire video in Indonesian using ${voiceInstruction}.`,
+          closingCall
+        ].filter(Boolean);
+
+        document.getElementById('col2Output').value = partsCol2.join(' ');
+        titles = generateTitleSuggestions(cleanTitle, extraNotes, seriesName, epSuffix, isShorts);
+        document.getElementById('thumbHeaderSub').value = 'BEDAH SUDUT PANDANG';
+        document.getElementById('aiImagePrompt').value = `Cinematic dramatic background scenery representing ${extraNotes || cleanTitle}, high contrast volumetric lighting, strictly no people, no characters, no text, no watermark`;
+      }
+
+      const titleList = document.getElementById('titleList');
+      titleList.innerHTML = '';
+      titles.forEach((title) => {
+        const li = document.createElement('li');
+        li.className = 'flex flex-wrap items-center justify-between gap-3 rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-100';
+
+        const span = document.createElement('span');
+        span.textContent = title;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'flex items-center gap-2 shrink-0';
+
+        const useThumbBtn = document.createElement('button');
+        useThumbBtn.type = 'button';
+        useThumbBtn.className = 'px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer';
+        useThumbBtn.textContent = 'Pakai di Thumbnail';
+        useThumbBtn.onclick = () => sendTitleToThumbnailTab(title, 'tab1');
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'px-3 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer';
+        copyBtn.textContent = 'Salin';
+        copyBtn.onclick = () => copyRawString(title, copyBtn);
+
+        actionsDiv.appendChild(useThumbBtn);
+        actionsDiv.appendChild(copyBtn);
+
+        li.appendChild(span);
+        li.appendChild(actionsDiv);
+        titleList.appendChild(li);
+      });
+
+      if (isShorts) {
+        document.getElementById('thumbAspect').value = '9:16';
+        changeCanvasAspect(false);
+      }
+      document.getElementById('thumbTopTag').value = seriesName;
+
+      btnTop.disabled = false;
+      btnBot.disabled = false;
+      btnTop.innerHTML = '<span>⚡ Generate Prompt & Saran Judul</span>';
+      btnBot.innerHTML = '<span>⚡ Generate Prompt & Saran Judul</span>';
+      showToast('Prompt & Saran Judul berhasil dibuat!', 'success');
+    }
+
+    // =========================================================================
+    // SHORT VIDEO HOOK GENERATOR LOGIC (TAB 2)
+    // =========================================================================
+    const HOOK_STYLES = [
+      {
+        id: 'shocking_fact',
+        name: 'Fakta Mengejutkan / Miskonsepsi',
+        badge: 'CTR Tertinggi',
+        badgeColor: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+        icon: 'zap',
+        desc: 'Langsung mematahkan asumsi umum penonton dengan fakta yang kontras.'
+      },
+      {
+        id: 'historical_mystery',
+        name: 'Misteri Sejarah & Rasa Penasaran',
+        badge: 'Retensi Tinggi',
+        badgeColor: 'text-purple-400 bg-purple-500/10 border-purple-500/30',
+        icon: 'compass',
+        desc: 'Mengajak penonton menelusuri detail tersembunyi & konteks masa lalu.'
+      },
+      {
+        id: 'challenge_question',
+        name: 'Pertanyaan Tantangan / Retoris',
+        badge: 'Engagement',
+        badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+        icon: 'message-circle-question',
+        desc: 'Menantang pengetahuan penonton agar aktif berpikir dan berkomentar.'
+      },
+      {
+        id: 'time_contrast',
+        name: 'Kontras Waktu & Era',
+        badge: 'Storytelling',
+        badgeColor: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30',
+        icon: 'history',
+        desc: 'Membandingkan cara pandang masa kini dengan realitas garis waktu aslinya.'
+      }
+    ];
+
+    let hookState = {
+      selectedStyle: 'shocking_fact',
+      selectedHookIndex: 0,
+      generatedHooks: [],
+      generatedTitles: [],
+      parsedPoints: [],
+      hasGenerated: false
+    };
+
+    function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg, 'success');
+        }).catch(() => {
+          fallbackCopyText(text, successMsg);
+        });
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    function fallbackCopyText(text, successMsg) {
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = text;
+      tempTextArea.style.position = 'fixed';
+      tempTextArea.style.left = '-9999px';
+      tempTextArea.style.top = '0';
+      document.body.appendChild(tempTextArea);
+      tempTextArea.focus();
+      tempTextArea.select();
+      try {
+        if (document.execCommand('copy')) {
+          showToast(successMsg, 'success');
+        } else {
+          showToast('Gagal menyalin teks. Silakan salin secara manual.', 'info');
+        }
+      } catch (err) {
+        showToast('Terjadi kesalahan saat menyalin teks.', 'info');
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    async function pasteFromClipboard() {
+      const input = document.getElementById('outline-input');
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text && text.trim().length > 0) {
+            input.value = text;
+            handleOutlineChange();
+            showToast('Ringkasan berhasil ditempel dari clipboard!', 'success');
+            return;
+          }
+        }
+      } catch (e) {}
+      input.focus();
+      showToast('Silakan tekan Ctrl+V (atau Cmd+V) di dalam kotak ringkasan.', 'info');
+    }
+
+    function clearOutline() {
+      const input = document.getElementById('outline-input');
+      input.value = '';
+      hookState.hasGenerated = false;
+      hookState.generatedHooks = [];
+      hookState.generatedTitles = [];
+      handleOutlineChange();
+      resetHookOutputsToIdle();
+      showToast('Kolom ringkasan dibersihkan', 'info');
+    }
+
+    function parseOutlinePoints(rawText) {
+      const lines = rawText
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+      const points = [];
+      let currentPoint = null;
+
+      lines.forEach((line) => {
+        const numberedMatch = line.match(/^(\d+[\.\)]\s*|-+\s*|\*\s*)(.+)/);
+        if (numberedMatch) {
+          if (currentPoint) points.push(currentPoint);
+          const content = numberedMatch[2].trim();
+          const colonIndex = content.indexOf(':');
+          if (colonIndex > 0 && colonIndex < 38) {
+            currentPoint = {
+              title: content.slice(0, colonIndex).trim(),
+              body: content.slice(colonIndex + 1).trim()
+            };
+          } else {
+            currentPoint = {
+              title: `Poin ${points.length + 1}`,
+              body: content
+            };
+          }
+        } else if (currentPoint) {
+          currentPoint.body += ' ' + line;
+        } else {
+          const colonIndex = line.indexOf(':');
+          if (colonIndex > 0 && colonIndex < 38) {
+            points.push({
+              title: line.slice(0, colonIndex).trim(),
+              body: line.slice(colonIndex + 1).trim()
+            });
+          } else {
+            points.push({
+              title: `Poin ${points.length + 1}`,
+              body: line
+            });
+          }
+        }
+      });
+
+      if (currentPoint) points.push(currentPoint);
+      return points;
+    }
+
+    function handleOutlineChange() {
+      const rawText = document.getElementById('outline-input').value;
+      hookState.parsedPoints = parseOutlinePoints(rawText);
+
+      document.getElementById('point-counter').innerHTML = `
+        <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-indigo-400"></i>
+        <span>${hookState.parsedPoints.length} poin terdeteksi</span>
+      `;
+      document.getElementById('char-counter').textContent = `${rawText.length} karakter`;
+      lucide.createIcons();
+    }
+
+    function resetHookOutputsToIdle() {
+      document.getElementById('hooks-container').innerHTML = `
+        <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-6 text-xs sm:text-sm text-slate-400 text-center">
+          Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk membuat 3 pilihan hook dengan Gemini API.
+        </div>
+      `;
+
+      document.getElementById('refine-prompt-placeholder').classList.remove('hidden');
+      document.getElementById('refine-prompt-box').classList.add('hidden');
+      document.getElementById('btnCopyRefinePrompt').classList.add('hidden');
+      document.getElementById('refine-prompt-output').value = '';
+      document.getElementById('prompt-status-badge').textContent = 'Menunggu Generate';
+
+      document.getElementById('hook-titles-container').innerHTML = `
+        <div class="rounded-xl bg-studio-bg border border-studio-border px-4 py-4 text-xs sm:text-sm text-slate-400 text-center">
+          Tempel ringkasan materi di panel kiri lalu klik <strong>🪄 Generate Hook & Prompt</strong> untuk memunculkan 3 saran judul.
+        </div>
+      `;
+    }
+
+    function renderStyleSelector() {
+      const container = document.getElementById('style-selector');
+      container.innerHTML = HOOK_STYLES.map(style => {
+        const isSelected = hookState.selectedStyle === style.id;
+        return `
+          <button
+            type="button"
+            onclick="selectHookStyle('${style.id}')"
+            class="text-left p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
+              isSelected
+                ? 'bg-indigo-600/15 border-indigo-500 shadow-md shadow-indigo-500/10'
+                : 'bg-studio-bg/80 border-studio-border hover:border-slate-600 hover:bg-studio-surface/60'
+            }"
+          >
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+              isSelected ? 'bg-indigo-600 text-white' : 'bg-studio-surface text-slate-400'
+            }">
+              <i data-lucide="${style.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                <span class="text-xs font-semibold ${isSelected ? 'text-white' : 'text-slate-200'}">${style.name}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full border font-medium ${style.badgeColor}">${style.badge}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-snug">${style.desc}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectHookStyle(styleId) {
+      hookState.selectedStyle = styleId;
+      hookState.selectedHookIndex = 0;
+      renderStyleSelector();
+    }
+
+    function renderGeneratedHooks() {
+      const container = document.getElementById('hooks-container');
+      if (!hookState.hasGenerated || hookState.generatedHooks.length === 0) return;
+
+      container.innerHTML = hookState.generatedHooks.map((item, idx) => {
+        const isActive = idx === hookState.selectedHookIndex;
+        return `
+          <div
+            onclick="selectHookCard(${idx})"
+            class="group rounded-xl p-4 border transition-all cursor-pointer ${
+              isActive
+                ? 'bg-amber-500/10 border-amber-500/60 shadow-lg shadow-amber-500/5'
+                : 'bg-studio-bg border-studio-border hover:border-slate-600'
+            }"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                  isActive ? 'bg-amber-500 text-slate-950' : 'bg-studio-surface text-slate-400'
+                }">
+                  ${isActive ? '✓' : idx + 1}
+                </span>
+                <span class="text-xs font-semibold ${isActive ? 'text-amber-300' : 'text-slate-300'}">${escapeHtml(item.tag)}</span>
+              </div>
+
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-studio-surface border border-studio-border text-amber-300">
+                Teks Layar: ${escapeHtml(item.onScreenText)}
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-[15px] font-semibold text-white leading-relaxed">
+              "${escapeHtml(item.hookText)}"
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectHookCard(index) {
+      hookState.selectedHookIndex = index;
+      renderGeneratedHooks();
+      buildRefinePromptFromSelectedHook();
+    }
+
+    function buildRefinePromptFromSelectedHook() {
+      if (!hookState.hasGenerated || hookState.generatedHooks.length === 0) return;
+
+      const ctaStyle = document.getElementById('cta-style').value;
+      const activeHook = hookState.generatedHooks[hookState.selectedHookIndex];
+      const hookSentence = activeHook ? activeHook.hookText : '';
+      const onScreenText = activeHook ? activeHook.onScreenText : '';
+      const pointCount = hookState.parsedPoints.length;
+
+      const ctaInstruction = {
+        comment: 'tutup dengan kalimat pemantik diskusi yang mengundang penonton berkomentar di kolom komentar.',
+        subscribe: 'tutup dengan ajakan singkat untuk follow atau subscribe agar tidak ketinggalan pembahasan menarik berikutnya.',
+        reflective: 'tutup dengan satu pertanyaan reflektif yang membuat penonton merenungkan kembali kesimpulan video.',
+        none: 'akhiri langsung pada poin kesimpulan akhir yang tegas dan berkesan tanpa ajakan CTA tambahan.'
+      }[ctaStyle];
+
+      const styleObj = HOOK_STYLES.find(s => s.id === hookState.selectedStyle);
+      const styleLabel = styleObj ? styleObj.name : 'Fakta Mengejutkan';
+
+      const pointScopeText = pointCount > 0
+        ? `seluruh ${pointCount} poin ringkasan ini`
+        : 'seluruh poin ringkasan ini';
+
+      const promptText = `Ubah ${pointScopeText} menjadi format video pendek vertikal (YouTube Shorts, TikTok, dan Reels) dengan ritme cepat, alur padat, dan sudut pandang "${styleLabel}". Ganti bagian pembuka (3–5 detik pertama) menjadi hook yang langsung menahan perhatian penonton dengan kalimat: "${hookSentence}" (tampilkan teks layar mencolok: "${onScreenText}"). Padatkan pembahasan pada poin-poin berikutnya menggunakan bahasa narasi yang lugas, mengalir, dan mudah dipahami tanpa bertele-tele, lalu ${ctaInstruction}`;
+
+      document.getElementById('refine-prompt-placeholder').classList.add('hidden');
+      document.getElementById('refine-prompt-box').classList.remove('hidden');
+      document.getElementById('btnCopyRefinePrompt').classList.remove('hidden');
+      document.getElementById('refine-prompt-output').value = promptText;
+
+      document.getElementById('prompt-status-badge').textContent = `✓ Dibuat via Gemini API (${pointCount} poin materi)`;
+    }
+
+    function renderGeneratedHookTitles() {
+      const container = document.getElementById('hook-titles-container');
+      if (!hookState.hasGenerated || hookState.generatedTitles.length === 0) return;
+
+      container.innerHTML = hookState.generatedTitles.map((title, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-xs sm:text-sm text-slate-100">
+          <div class="flex items-start gap-2.5 flex-1 min-w-[200px]">
+            <span class="w-5 h-5 rounded-md bg-indigo-500/15 text-indigo-300 flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${idx + 1}</span>
+            <span class="leading-snug">${escapeHtml(title)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="sendTitleToThumbnailTab(${JSON.stringify(title).replace(/"/g, '&quot;')}, 'tab2')"
+              class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer">
+              Pakai di Thumbnail
+            </button>
+            <button type="button" onclick="copyTextToClipboard(${JSON.stringify(title).replace(/"/g, '&quot;')}, 'Saran judul berhasil disalin!')"
+              class="px-2.5 py-1.5 rounded-lg bg-studio-surface hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition cursor-pointer">
+              Salin
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyRefinePrompt() {
+      const text = document.getElementById('refine-prompt-output').value;
+      if (!text.trim()) return;
+      copyTextToClipboard(text, 'Prompt Penyempurnaan Catatan AI berhasil disalin!');
+    }
+
+    async function generateHooksWithGemini() {
+      const rawText = document.getElementById('outline-input').value.trim();
+      if (!rawText) {
+        showToast('Harap tempel ringkasan materi terlebih dahulu sebelum melakukan Generate.', 'info');
+        return;
+      }
+
+      const candidateKeys = getOrderedCandidateTextKeys();
+      if (candidateKeys.length === 0) {
+        openApiModal('text');
+        showToast('Tambahkan Gemini API Key di tab "API Teks" terlebih dahulu.', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('btnGenHookApi');
+      const styleObj = HOOK_STYLES.find(s => s.id === hookState.selectedStyle);
+      const styleLabel = styleObj ? styleObj.name : 'Fakta Mengejutkan / Miskonsepsi';
+      const seriesName = document.getElementById('seriesName')?.value.trim();
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Gemini Meracik Hook & Judul...</span>';
+
+      document.getElementById('hooks-container').innerHTML = `
+        <div class="rounded-xl bg-indigo-500/10 border border-indigo-500/30 px-4 py-6 text-xs sm:text-sm text-indigo-200 text-center">
+          ⏳ Menghubungi Gemini API (${GEMINI_TEXT_MODEL}) untuk menganalisis ringkasan materi...
+        </div>
+      `;
+
+      const prompt = `Anda adalah penulis skrip video pendek (YouTube Shorts, TikTok, Reels) profesional berbahasa Indonesia${seriesName ? ` untuk segmen "${seriesName}"` : ''}.
+Analisis ringkasan materi berikut dengan pendekatan psikologis "${styleLabel}":
+
+"""
+${rawText}
+"""
+
+Kembalikan HANYA JSON murni dengan struktur persis berikut:
+{
+  "hooks": [
+    {
+      "tag": "Opsi A • [Label Pendekatan Singkat]",
+      "hookText": "Kalimat pembuka 3-5 detik pertama yang sangat kuat, natural, bahasa Indonesia lisan yang memancing rasa penasaran tanpa clickbait kosong",
+      "onScreenText": "TEKS LAYAR SINGKAT 3-5 KATA KAPITAL"
+    },
+    {
+      "tag": "Opsi B • [Label Pendekatan Singkat]",
+      "hookText": "Variasi hook kedua dengan sudut pandang berbeda dari materi di atas",
+      "onScreenText": "TEKS LAYAR SINGKAT 3-5 KATA KAPITAL"
+    },
+    {
+      "tag": "Opsi C • [Label Pendekatan Singkat]",
+      "hookText": "Variasi hook ketiga yang langsung menohok inti persoalan materi",
+      "onScreenText": "TEKS LAYAR SINGKAT 3-5 KATA KAPITAL"
+    }
+  ],
+  "titles": [
+    "Judul Shorts 1 yang click-worthy bahasa Indonesia #Shorts",
+    "Judul Shorts 2 yang click-worthy bahasa Indonesia #Shorts",
+    "Judul Shorts 3 yang click-worthy bahasa Indonesia #Shorts"
+  ]
+}`;
+
+      let parsedResponse = null;
+      let lastError = 'Gagal menghubungi Gemini API.';
+
+      for (const keyItem of candidateKeys) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(keyItem.key)}`;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.75 }
+            })
+          });
+          const data = await res.json();
+          if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+            parsedResponse = JSON.parse(data.candidates[0].content.parts[0].text);
+            if (keyItem.status === 'untested') {
+              keyItem.status = 'ok';
+              keyItem.statusText = `✅ Aktif (${GEMINI_TEXT_MODEL} Siap)`;
+              await saveApiKeysToLocal();
+              renderApiKeyList();
+            }
+            break;
+          } else if (data.error) {
+            lastError = data.error.message;
+          }
+        } catch (err) {
+          lastError = err.message;
+        }
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="wand-2" class="w-4 h-4"></i><span>🪄 Generate Hook & Prompt</span>';
+      lucide.createIcons();
+
+      if (parsedResponse && Array.isArray(parsedResponse.hooks) && parsedResponse.hooks.length > 0) {
+        hookState.hasGenerated = true;
+        hookState.selectedHookIndex = 0;
+        hookState.generatedHooks = parsedResponse.hooks;
+        hookState.generatedTitles = Array.isArray(parsedResponse.titles) ? parsedResponse.titles : [];
+
+        renderGeneratedHooks();
+        buildRefinePromptFromSelectedHook();
+        renderGeneratedHookTitles();
+        showToast('Hook, Prompt & 3 Saran Judul berhasil dibuat oleh Gemini AI!', 'success');
+      } else {
+        resetHookOutputsToIdle();
+        showToast(`Gagal generate: ${lastError}`, 'info');
+      }
+    }
+
+    // =========================================================================
+    // THUMBNAIL GENERATOR (FREE IMAGE API + SAVED CHARACTER OVERLAY)
+    // =========================================================================
+    let bgImageObj = null;
+    let rawCharImageObj = null;
+    let charImageObj = null;
+    let activeThumbPreset = 'tutorial';
+
+    function applyThumbPreset(presetName) {
+      activeThumbPreset = presetName;
+
+      ['tutorial', 'bold', 'mystery'].forEach(p => {
+        const b = document.getElementById('preset_' + p);
+        if (p === presetName) {
+          b.className = 'preset-btn px-2 py-2 rounded-lg border border-indigo-500 bg-indigo-500/20 text-[11px] font-semibold text-white cursor-pointer';
+        } else {
+          b.className = 'preset-btn px-2 py-2 rounded-lg border border-studio-border bg-studio-card text-[11px] font-semibold text-slate-300 cursor-pointer';
+        }
+      });
+
+      if (presetName === 'tutorial') {
+        document.getElementById('charOffsetX').value = '-360';
+        document.getElementById('charOffsetY').value = '20';
+        document.getElementById('charScale').value = '92';
+        document.getElementById('thumbColor1').value = '#facc15';
+        document.getElementById('thumbColor2').value = '#ffffff';
+        document.getElementById('thumbStrokeColor').value = '#020617';
+        document.getElementById('rimLightColor').value = '#38bdf8';
+        document.getElementById('thumbBgTheme').value = 'blue_tech';
+      } else if (presetName === 'bold') {
+        document.getElementById('charOffsetX').value = '330';
+        document.getElementById('charOffsetY').value = '20';
+        document.getElementById('charScale').value = '95';
+        document.getElementById('thumbColor1').value = '#ffffff';
+        document.getElementById('thumbColor2').value = '#facc15';
+        document.getElementById('thumbStrokeColor').value = '#020617';
+        document.getElementById('rimLightColor').value = '#facc15';
+        document.getElementById('thumbBgTheme').value = 'teal_studio';
+      } else if (presetName === 'mystery') {
+        document.getElementById('charOffsetX').value = '0';
+        document.getElementById('charOffsetY').value = '30';
+        document.getElementById('charScale').value = '88';
+        document.getElementById('thumbColor1').value = '#ffffff';
+        document.getElementById('thumbColor2').value = '#facc15';
+        document.getElementById('thumbStrokeColor').value = '#020617';
+        document.getElementById('rimLightColor').value = '#ef4444';
+        document.getElementById('thumbBgTheme').value = 'dark_mystery';
+      }
+      renderThumbnail();
+    }
+
+    function changeCanvasAspect(shouldRender = true) {
+      const canvas = document.getElementById('thumbCanvas');
+      const aspect = document.getElementById('thumbAspect').value;
+      if (aspect === '9:16') {
+        canvas.width = 1080;
+        canvas.height = 1920;
+        document.getElementById('charOffsetX').value = '0';
+      } else {
+        canvas.width = 1280;
+        canvas.height = 720;
+        applyThumbPreset(activeThumbPreset);
+        return;
+      }
+      if (shouldRender) renderThumbnail();
+    }
+
+    function loadImageAsync(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = (e) => reject(e);
+        img.src = src;
+      });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleCharacterUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const dataUrl = await fileToDataUrl(file);
+      rawCharImageObj = await loadImageAsync(dataUrl);
+      await writeToIndexedDB(IDB_SAVED_CHARACTER_KEY, dataUrl);
+      document.getElementById('btnClearChar').classList.remove('hidden');
+      await reprocessCharacterMode();
+    }
+
+    async function clearSavedCharacter() {
+      rawCharImageObj = null;
+      charImageObj = null;
+      document.getElementById('thumbCharUpload').value = '';
+      document.getElementById('btnClearChar').classList.add('hidden');
+      await removeFromIndexedDB(IDB_SAVED_CHARACTER_KEY);
+      renderThumbnail();
+      showToast('Foto karakter dihapus.', 'info');
+    }
+
+    async function reprocessCharacterMode() {
+      if (!rawCharImageObj) return;
+
+      const mode = document.getElementById('cutoutMode').value;
+      const status = document.getElementById('thumbStatus');
+      const hint = document.getElementById('bgRemoveHint');
+
+      if (mode === 'raw') {
+        charImageObj = rawCharImageObj;
+        renderThumbnail();
+        status.textContent = '✓ Foto karakter siap digunakan.';
+        hint.textContent = 'Foto karakter dipasang di depan latar belakang hasil AI pada canvas.';
+        return;
+      }
+
+      status.textContent = '⏳ Memisahkan karakter manusia dari latar belakang (MediaPipe AI)...';
+      try {
+        if (window.segmentPersonImage) {
+          const cutoutDataUrl = await window.segmentPersonImage(rawCharImageObj);
+          charImageObj = await loadImageAsync(cutoutDataUrl);
+          renderThumbnail();
+          status.textContent = '✅ Background foto karakter berhasil dipotong & siap digabungkan!';
+        } else {
+          throw new Error('Model belum siap');
+        }
+      } catch (err) {
+        charImageObj = rawCharImageObj;
+        renderThumbnail();
+        status.textContent = '⚠️ Menampilkan foto asli.';
+      }
+    }
+
+    async function generateWithCloudflareWorker(promptText, width, height) {
+      const url = imageApiConfig.cfWorkerUrl;
+      if (!url) throw new Error('URL Cloudflare Worker belum diisi.');
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (imageApiConfig.cfWorkerToken) {
+        headers['Authorization'] = `Bearer ${imageApiConfig.cfWorkerToken}`;
+      }
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          prompt: promptText,
+          width,
+          height
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.image) {
+        throw new Error(data.error || `HTTP ${res.status} dari Cloudflare Worker`);
+      }
+
+      const base64Img = data.image.startsWith('data:')
+        ? data.image
+        : `data:image/jpeg;base64,${data.image}`;
+
+      return await loadImageAsync(base64Img);
+    }
+
+    async function generateWithPollinations(promptText, width, height) {
+      const model = imageApiConfig.pollinationsModel || 'flux';
+      const seed = Math.floor(Math.random() * 999999);
+      const encodedPrompt = encodeURIComponent(promptText);
+      const apiKeyParam = imageApiConfig.pollinationsApiKey
+        ? `&key=${encodeURIComponent(imageApiConfig.pollinationsApiKey)}`
+        : '';
+
+      const endpoints = [
+        `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=${model}&seed=${seed}&nologo=true${apiKeyParam}`,
+        `https://gen.pollinations.ai/image/${encodedPrompt}?width=${width}&height=${height}&model=${model}&seed=${seed}&nologo=true${apiKeyParam}`
+      ];
+
+      for (const imgUrl of endpoints) {
+        try {
+          const img = await loadImageAsync(imgUrl);
+          return img;
+        } catch (err) {}
+      }
+      throw new Error('Server Pollinations.ai sedang sibuk atau membatasi permintaan sementara.');
+    }
+
+    async function generateFreeAiThumbnailBg() {
+      const btn = document.getElementById('btnGenThumbAi');
+      const status = document.getElementById('thumbStatus');
+      const aspect = document.getElementById('thumbAspect').value;
+      const provider = document.getElementById('imageProviderSelect').value;
+      const userPrompt = document.getElementById('aiImagePrompt').value.trim();
+      const line1 = document.getElementById('thumbLine1').value.trim();
+
+      const width = aspect === '9:16' ? 768 : 1280;
+      const height = aspect === '9:16' ? 1344 : 720;
+
+      const baseTopic = userPrompt || line1 || currentTopicEnglish;
+      const cleanPrompt = `${baseTopic}, dramatic cinematic YouTube thumbnail background scenery, high contrast lighting, rich colors, strictly no people, no characters, no faces, no text, no watermarks`;
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Membuat Gambar AI...</span>';
+
+      try {
+        let generatedImg = null;
+        let usedSource = '';
+
+        if (provider === 'cloudflare') {
+          status.textContent = '✨ Menghubungi Cloudflare Workers AI (FLUX-1-Schnell)...';
+          generatedImg = await generateWithCloudflareWorker(cleanPrompt, width, height);
+          usedSource = 'Cloudflare Workers AI';
+        } else if (provider === 'pollinations') {
+          status.textContent = '✨ Menghubungi Pollinations.ai (Gratis)...';
+          generatedImg = await generateWithPollinations(cleanPrompt, width, height);
+          usedSource = 'Pollinations.ai';
+        } else {
+          if (imageApiConfig.cfWorkerUrl) {
+            try {
+              status.textContent = '✨ Menghubungi Cloudflare Workers AI (FLUX)...';
+              generatedImg = await generateWithCloudflareWorker(cleanPrompt, width, height);
+              usedSource = 'Cloudflare Workers AI';
+            } catch (cfErr) {
+              status.textContent = '✨ Beralih ke Pollinations.ai (Gratis)...';
+              generatedImg = await generateWithPollinations(cleanPrompt, width, height);
+              usedSource = 'Pollinations.ai';
+            }
+          } else {
+            status.textContent = '✨ Menghubungi Pollinations.ai (Gratis Tanpa API Key)...';
+            generatedImg = await generateWithPollinations(cleanPrompt, width, height);
+            usedSource = 'Pollinations.ai';
+          }
+        }
+
+        bgImageObj = generatedImg;
+        renderThumbnail();
+        const charNote = charImageObj ? ' dan otomatis digabungkan dengan karakter Anda!' : '!';
+        status.textContent = `✅ Gambar latar berhasil dibuat via ${usedSource}${charNote}`;
+        showToast(`Thumbnail selesai dibuat via ${usedSource}!`, 'success');
+      } catch (err) {
+        status.textContent = `❌ ${err.message}`;
+        showToast('Gagal generate gambar AI. Coba klik ulang atau periksa pengaturan API Gambar.', 'info');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i><span>✨ Generate Gambar AI</span>';
+        lucide.createIcons();
+      }
+    }
+
+    function drawRoundedRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let currentLine = words[0] || '';
+      for (let i = 1; i < words.length; i++) {
+        const word = words[i];
+        if (ctx.measureText(currentLine + ' ' + word).width < maxWidth) {
+          currentLine += ' ' + word;
+        } else {
+          lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    function renderThumbnail() {
+      const canvas = document.getElementById('thumbCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const isShorts = H > W;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const theme = document.getElementById('thumbBgTheme').value;
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      if (theme === 'blue_tech') {
+        grad.addColorStop(0, '#020617');
+        grad.addColorStop(0.5, '#1d4ed8');
+        grad.addColorStop(1, '#0f172a');
+      } else if (theme === 'teal_studio') {
+        grad.addColorStop(0, '#042f2e');
+        grad.addColorStop(0.5, '#0f766e');
+        grad.addColorStop(1, '#020617');
+      } else if (theme === 'red_dramatic') {
+        grad.addColorStop(0, '#1f0505');
+        grad.addColorStop(0.5, '#7f1d1d');
+        grad.addColorStop(1, '#09090b');
+      } else {
+        grad.addColorStop(0, '#090d16');
+        grad.addColorStop(0.5, '#1e293b');
+        grad.addColorStop(1, '#020617');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      if (bgImageObj && bgImageObj.complete) {
+        ctx.save();
+        const imgRatio = bgImageObj.width / bgImageObj.height;
+        const canvasRatio = W / H;
+        let drawW, drawH, offsetX, offsetY;
+        if (imgRatio > canvasRatio) {
+          drawH = H; drawW = H * imgRatio; offsetX = (W - drawW) / 2; offsetY = 0;
+        } else {
+          drawW = W; drawH = W / imgRatio; offsetX = 0; offsetY = (H - drawH) / 2;
+        }
+        ctx.drawImage(bgImageObj, offsetX, offsetY, drawW, drawH);
+        ctx.restore();
+      }
+
+      if (charImageObj && charImageObj.complete) {
+        const scalePct = parseInt(document.getElementById('charScale').value, 10) / 100;
+        const offsetX = parseInt(document.getElementById('charOffsetX').value, 10);
+        const offsetY = parseInt(document.getElementById('charOffsetY').value, 10);
+        const glowColor = document.getElementById('rimLightColor').value;
+        const glowSize = parseInt(document.getElementById('rimLightSize').value, 10);
+
+        const targetH = H * scalePct;
+        const targetW = (charImageObj.width / charImageObj.height) * targetH;
+        const posX = (W - targetW) / 2 + offsetX;
+        const posY = H - targetH + offsetY;
+
+        ctx.save();
+        if (glowSize > 0) {
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = glowSize * 1.6;
+          ctx.drawImage(charImageObj, posX, posY, targetW, targetH);
+        }
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 24;
+        ctx.drawImage(charImageObj, posX, posY, targetW, targetH);
+        ctx.restore();
+      }
+
+      const bottomGrad = ctx.createLinearGradient(0, H, 0, H * 0.35);
+      bottomGrad.addColorStop(0, 'rgba(2, 6, 23, 0.92)');
+      bottomGrad.addColorStop(0.55, 'rgba(2, 6, 23, 0.45)');
+      bottomGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+      ctx.fillStyle = bottomGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const fontFamily = document.getElementById('thumbFontFamily').value;
+      const useUppercase = document.getElementById('thumbUppercaseToggle').checked;
+      const strokeColor = document.getElementById('thumbStrokeColor').value;
+      const strokeWidth = parseInt(document.getElementById('thumbStrokeWidth').value, 10);
+      const fontScale = parseInt(document.getElementById('thumbFontScale').value, 10) / 100;
+      const shadowBlurVal = parseInt(document.getElementById('thumbShadowBlur').value, 10);
+      const textOffsetY = parseInt(document.getElementById('thumbTextOffsetY').value, 10);
+      const lineGap = parseInt(document.getElementById('thumbLineGap').value, 10);
+
+      const formatTextCase = (txt) => useUppercase ? txt.toUpperCase() : txt;
+
+      // 1. RENDER LABEL KECIL ATAS
+      const topTag = formatTextCase(document.getElementById('thumbTopTag').value.trim());
+      if (topTag) {
+        ctx.save();
+        const topTagFont = document.getElementById('topTagFontFamily').value;
+        const topTagTextColor = document.getElementById('topTagTextColor').value;
+        const topTagBgColor = document.getElementById('topTagBgColor').value;
+        const topTagScale = parseInt(document.getElementById('topTagScale').value, 10) / 100;
+
+        const tagSize = Math.round((isShorts ? 32 : 24) * topTagScale);
+        ctx.font = `800 ${tagSize}px ${topTagFont}`;
+        const padX = Math.round(18 * topTagScale);
+        const tw = ctx.measureText(topTag).width + padX * 2;
+        const th = tagSize + Math.round(20 * topTagScale);
+        const tx = 44;
+        const ty = isShorts ? 85 : 38;
+
+        ctx.fillStyle = topTagBgColor;
+        drawRoundedRect(ctx, tx, ty, tw, th, 8);
+        ctx.fill();
+
+        ctx.fillStyle = topTagTextColor;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(topTag, tx + padX, ty + th / 2 + 1);
+        ctx.restore();
+      }
+
+      // 2. RENDER SUB-JUDUL ATAS
+      const headerSub = formatTextCase(document.getElementById('thumbHeaderSub').value.trim());
+      if (headerSub) {
+        ctx.save();
+        const subFont = document.getElementById('subHeaderFontFamily').value;
+        const subTextColor = document.getElementById('subHeaderTextColor').value;
+        const subBgColor = document.getElementById('subHeaderBgColor').value;
+        const subStrokeColor = document.getElementById('subHeaderStrokeColor').value;
+        const subUseBg = document.getElementById('subHeaderBgToggle').checked;
+        const subScale = parseInt(document.getElementById('subHeaderScale').value, 10) / 100;
+
+        const subSize = Math.round((isShorts ? 42 : 46) * subScale);
+        ctx.font = `900 ${subSize}px ${subFont}`;
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+
+        const textW = ctx.measureText(headerSub).width;
+        const padX = 18;
+        const padY = 10;
+
+        if (isShorts) {
+          const boxX = 44;
+          const boxY = 165;
+          if (subUseBg) {
+            ctx.fillStyle = subBgColor;
+            drawRoundedRect(ctx, boxX, boxY, textW + padX * 2, subSize + padY * 2, 10);
+            ctx.fill();
+            ctx.fillStyle = subTextColor;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(headerSub, boxX + padX, boxY + (subSize + padY * 2) / 2 + 1);
+          } else {
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.strokeStyle = subStrokeColor;
+            ctx.lineWidth = Math.max(4, Math.round(subSize * 0.16));
+            ctx.strokeText(headerSub, boxX, boxY);
+            ctx.fillStyle = subTextColor;
+            ctx.fillText(headerSub, boxX, boxY);
+          }
+        } else {
+          const isLeftAlign = (activeThumbPreset === 'bold');
+          const anchorX = isLeftAlign ? 54 : (W - 44);
+          const topY = 38;
+
+          if (subUseBg) {
+            const boxW = textW + padX * 2;
+            const boxH = subSize + padY * 2;
+            const boxX = isLeftAlign ? anchorX : (anchorX - boxW);
+            ctx.fillStyle = subBgColor;
+            drawRoundedRect(ctx, boxX, topY, boxW, boxH, 10);
+            ctx.fill();
+
+            ctx.fillStyle = subTextColor;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(headerSub, boxX + padX, topY + boxH / 2 + 1);
+          } else {
+            ctx.textAlign = isLeftAlign ? 'left' : 'right';
+            ctx.textBaseline = 'top';
+            ctx.strokeStyle = subStrokeColor;
+            ctx.lineWidth = Math.max(4, Math.round(subSize * 0.16));
+            ctx.strokeText(headerSub, anchorX, topY);
+            ctx.fillStyle = subTextColor;
+            ctx.fillText(headerSub, anchorX, topY);
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. RENDER TEKS UTAMA
+      const line1 = formatTextCase(document.getElementById('thumbLine1').value.trim());
+      const line2 = formatTextCase(document.getElementById('thumbLine2').value.trim());
+      const color1 = document.getElementById('thumbColor1').value;
+      const color2 = document.getElementById('thumbColor2').value;
+
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+
+      if (!isShorts && activeThumbPreset === 'bold') {
+        const leftX = 54;
+        const maxW = W * 0.54;
+        let curY = 140 + textOffsetY;
+
+        if (line1) {
+          const sz1 = Math.round(88 * fontScale);
+          ctx.font = `900 ${sz1}px ${fontFamily}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          const lines1 = wrapCanvasText(ctx, line1, maxW);
+          lines1.forEach(l => {
+            if (strokeWidth > 0) {
+              ctx.strokeStyle = strokeColor;
+              ctx.lineWidth = strokeWidth;
+              ctx.strokeText(l, leftX, curY);
+            }
+            ctx.shadowColor = 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = shadowBlurVal;
+            ctx.fillStyle = color1;
+            ctx.fillText(l, leftX, curY);
+            curY += sz1 + lineGap;
+          });
+        }
+
+        if (line2) {
+          curY += 6;
+          const sz2 = Math.round(72 * fontScale);
+          ctx.font = `900 ${sz2}px ${fontFamily}`;
+          const lines2 = wrapCanvasText(ctx, line2, maxW);
+          lines2.forEach(l => {
+            const metrics = ctx.measureText(l);
+            const pad = 18;
+            ctx.fillStyle = color2;
+            drawRoundedRect(ctx, leftX - 10, curY - 6, metrics.width + pad * 2, sz2 + 12, 10);
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = strokeColor;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(l, leftX + 6, curY);
+            curY += sz2 + lineGap + 12;
+          });
+        }
+      } else {
+        const centerX = W / 2;
+        const maxW = W - 80;
+        const fSize1 = Math.round((isShorts ? 88 : 82) * fontScale);
+        const fSize2 = Math.round((isShorts ? 70 : 66) * fontScale);
+
+        let startY = (isShorts ? H * 0.64 : H - 205) + textOffsetY;
+        if (!line2) startY += 40;
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        if (line1) {
+          ctx.font = `900 ${fSize1}px ${fontFamily}`;
+          if (strokeWidth > 0) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = strokeWidth;
+            ctx.strokeText(line1, centerX, startY, maxW);
+          }
+
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = shadowBlurVal;
+          ctx.shadowOffsetY = 6;
+          ctx.fillStyle = color1;
+          ctx.fillText(line1, centerX, startY, maxW);
+        }
+
+        if (line2) {
+          const y2 = startY + fSize1 + lineGap;
+          ctx.font = `900 ${fSize2}px ${fontFamily}`;
+          if (strokeWidth > 0) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = Math.max(0, strokeWidth - 2);
+            ctx.strokeText(line2, centerX, y2, maxW);
+          }
+
+          ctx.shadowColor = 'rgba(0,0,0,0.9)';
+          ctx.shadowBlur = shadowBlurVal;
+          ctx.shadowOffsetY = 6;
+          ctx.fillStyle = color2;
+          ctx.fillText(line2, centerX, y2, maxW);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function downloadThumbnail() {
+      const canvas = document.getElementById('thumbCanvas');
+      const rawName = document.getElementById('thumbLine1').value.trim() || 'thumbnail-youtube';
+      const safeName = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+      const link = document.createElement('a');
+      link.download = `${safeName || 'thumbnail'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadAllConfigsFromLocal();
+      applyVisualStyle();
+      renderStyleSelector();
+      document.getElementById('outline-input').value = '';
+      handleOutlineChange();
+      resetHookOutputsToIdle();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderThumbnail());
+      }
+      renderThumbnail();
+      lucide.createIcons();
+    });
+  </script>
+
+
+</body>
+</html>
