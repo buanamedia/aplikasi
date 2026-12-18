@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bypass Audio - Anti-Detection Audio Lab | Buana Media</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#080d1a',
+                        panelBg: '#0f172a',
+                        cardBg: '#131A2E',
+                        bordercolor: '#1e293b',
+                        neonGreen: '#10B981',
+                        neonCyan: '#06B6D4',
+                        neonRed: '#EF4444',
+                        neonOrange: '#F59E0B',
+                        accent: '#3b82f6'
+                    },
+                    boxShadow: {
+                        neonGreenGlow: '0 0 15px rgba(16, 185, 129, 0.4)',
+                        neonCyanGlow: '0 0 15px rgba(6, 182, 212, 0.4)',
+                        neonOrangeGlow: '0 0 15px rgba(245, 158, 11, 0.4)',
+                        neonRedGlow: '0 0 15px rgba(239, 68, 68, 0.3)',
+                        cyanCardGlow: '0 0 20px rgba(6, 182, 212, 0.15)'
+                    }
+                }
+            }
+        }
+// =========================================================================
+        // TOMBOL DUKUNGAN (QRIS POPUP + FIREBASE BANNER ON-DEMAND)
+        // =========================================================================
+        let isLoadingQrisScript = false;
+
+        function handleSupportClick() {
+            if (typeof window.openQrisModal === 'function') {
+                window.openQrisModal();
+                return;
+            }
+
+            if (isLoadingQrisScript) {
+                tunjukAlert('Memuat', 'Sedang memuat jendela dukungan, mohon tunggu sebentar...', true);
+                return;
+            }
+
+            isLoadingQrisScript = true;
+
+            const btn = document.getElementById('btnDukungan');
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> <span>Memuat...</span>';
+            btn.disabled = true;
+
+            const popupScript = document.createElement('script');
+            popupScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-popup.js?v=300';
+            popupScript.onload = function() {
+                // Muat Firebase banner SETELAH wadah modal dibuat oleh qris-popup.js
+                const bannerScript = document.createElement('script');
+                bannerScript.type = 'module';
+                bannerScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-banner.js?v=' + Date.now();
+                document.body.appendChild(bannerScript);
+
+                isLoadingQrisScript = false;
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+
+                setTimeout(() => {
+                    if (typeof window.openQrisModal === 'function') {
+                        window.openQrisModal();
+                    }
+                }, 200);
+            };
+            popupScript.onerror = function() {
+                isLoadingQrisScript = false;
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                tunjukAlert('Gagal Memuat', 'Gagal memuat jendela dukungan. Periksa koneksi internet Anda.', false);
+            };
+            document.body.appendChild(popupScript);
+        }
+        
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #080d1a;
+            color: #e2e8f0;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 5px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #10B981;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+            transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .pulse-indicator {
+            animation: pulse-slow 2s infinite;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #080d1a;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+
+        [id*="qris-float"],
+        [class*="qris-float"],
+        .qris-floating-btn,
+        #qris-floating {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-gray-200 min-h-screen antialiased selection:bg-neonGreen selection:text-darkBg flex flex-col justify-between">
+
+    <div class="max-w-6xl mx-auto px-4 py-6 w-full flex-1 flex flex-col justify-between">
+
+        <div>
+            <header class="flex flex-col sm:flex-row items-center justify-between border-b border-bordercolor pb-5 mb-6 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-emerald-950/40 rounded-xl border border-neonGreen/30 shadow-neonGreenGlow flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-neonGreen text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-widest text-white flex items-center gap-2">
+                            BM BYPASS AUDIO
+                        </h1>
+                        <div class="flex items-center space-x-2 text-[11px] font-semibold tracking-wide">
+                            <a href="https://www.buanamedia.my.id" target="_blank" rel="noopener noreferrer" class="text-neonCyan hover:underline flex items-center gap-1">
+                                <span>By Buana Media</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                            </a>
+                            <span class="text-gray-600">•</span>
+                            <span class="text-gray-400 uppercase tracking-widest text-[10px]">Anti-Detection Audio Lab</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2.5 flex-wrap justify-center sm:justify-end">
+                    <button type="button" id="btnDukungan" onclick="handleSupportClick()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs font-bold tracking-wide transition shadow-md shadow-rose-600/20 cursor-pointer">
+                        <i class="fa-solid fa-mug-hot text-amber-200"></i>
+                        <span>Dukungan</span>
+                    </button>
+                    <div class="flex items-center gap-2 bg-emerald-950/40 border border-neonGreen/30 px-3.5 py-1.5 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-neonGreen pulse-indicator"></span>
+                        <span class="text-xs font-semibold text-neonGreen tracking-wide uppercase">Local DSP Engine</span>
+                    </div>
+                </div>
+            </header>
+
+            <section class="bg-panelBg border border-bordercolor rounded-2xl p-4 sm:p-5 mb-6 flex gap-4 items-start">
+                <div class="p-2.5 bg-blue-950/40 rounded-xl text-neonCyan mt-0.5 border border-cyan-900/30 shrink-0">
+                    <i class="fa-solid fa-circle-info text-base"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-slate-200 mb-1 uppercase tracking-wider">Bagaimana cara melewati proteksi AI?</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Algoritma pendeteksi hak cipta (YouTube ContentID, Shazam, ACRCloud) mengidentifikasi audio berdasarkan <span class="text-neonCyan font-semibold">Spektrogram Frekuensi</span> dan <span class="text-neonCyan font-semibold">Struktur Vokal</span>. Dengan memanipulasi pitch, membentuk struktur vokal homofon, menggeser ketukan mikro, dan menyisipkan noise penutup frekuensi, sidik jari digital (fingerprint) audio hancur bagi AI, namun tetap terdengar natural bagi telinga manusia.
+                    </p>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <div class="lg:col-span-5 flex flex-col gap-6">
+
+                    <div id="drop-zone" class="bg-panelBg border border-bordercolor hover:border-neonCyan hover:bg-cyan-950/10 rounded-2xl p-7 text-center cursor-pointer transition flex flex-col items-center justify-center gap-3">
+                        <input type="file" id="audio-file" accept="audio/*" class="hidden">
+                        
+                        <div class="w-12 h-12 rounded-2xl bg-darkBg border border-bordercolor flex items-center justify-center text-gray-400 hover:text-neonCyan transition shadow-inner">
+                            <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                        </div>
+                        
+                        <div>
+                            <h2 class="text-xs font-bold text-gray-200" id="file-name-label">Unggah File Audio Anda</h2>
+                            <p class="text-[11px] text-gray-500 mt-1">Mendukung MP3, WAV, FLAC, M4A hingga 50MB</p>
+                        </div>
+
+                        <button id="btn-demo" class="mt-1 text-[10px] text-gray-400 hover:text-white bg-darkBg hover:bg-bordercolor border border-bordercolor px-3 py-1 rounded-lg transition font-medium">
+                            Gunakan Audio Demo Sintesis
+                        </button>
+                    </div>
+
+                    <div class="bg-panelBg border border-bordercolor rounded-2xl p-5 flex flex-col gap-4">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-xs font-bold text-gray-300 uppercase tracking-widest flex items-center gap-2">
+                                <i class="fa-solid fa-wave-square text-neonGreen"></i> Studio Visualizer
+                            </h2>
+                            <span class="flex items-center gap-1.5 text-[10px] uppercase font-bold text-neonGreen tracking-widest">
+                                <span class="w-1.5 h-1.5 rounded-full bg-neonGreen pulse-indicator"></span> Real-time
+                            </span>
+                        </div>
+
+                        <div class="relative bg-darkBg rounded-xl h-36 border border-bordercolor overflow-hidden flex items-center justify-center">
+                            <canvas id="visualizer-canvas" class="absolute inset-0 w-full h-full"></canvas>
+                            
+                            <div id="visualizer-overlay" class="absolute z-10 text-center p-4">
+                                <p class="text-xs text-gray-500 font-medium">Menunggu audio diunggah...</p>
+                                <p class="text-[10px] text-gray-600 mt-1">Putar audio untuk melihat spektrum gelombang real-time.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center gap-3 text-xs text-gray-400 font-mono">
+                                <span id="current-time">0:00</span>
+                                <div class="flex-1 bg-darkBg h-1.5 rounded-full relative cursor-pointer border border-bordercolor" id="progress-container">
+                                    <div id="progress-bar" class="bg-gradient-to-r from-neonCyan to-neonGreen h-full w-0 rounded-full transition-all duration-100"></div>
+                                </div>
+                                <span id="duration-time">0:00</span>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <button id="btn-play-pause" class="flex-1 py-2.5 bg-accent hover:bg-blue-600 text-white text-xs font-bold tracking-wider rounded-xl transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-md shadow-accent/20" disabled>
+                                    <i id="play-icon" class="fa-solid fa-play"></i>
+                                    <span id="play-text">Putar Audio</span>
+                                </button>
+
+                                <button id="btn-stop" class="p-2.5 bg-darkBg border border-bordercolor hover:bg-bordercolor text-gray-400 hover:text-white rounded-xl transition flex items-center justify-center cursor-pointer">
+                                    <i class="fa-solid fa-stop"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-panelBg border border-bordercolor rounded-2xl p-5 flex flex-col gap-3">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-xs font-bold text-gray-300 uppercase tracking-widest">Estimasi Kelolosan Bypass AI</h2>
+                            <span id="bypass-percent" class="text-base font-black text-neonRed">0%</span>
+                        </div>
+
+                        <div class="w-full bg-darkBg h-2.5 rounded-full overflow-hidden p-[2px] border border-bordercolor">
+                            <div id="bypass-meter" class="h-full rounded-full transition-all duration-500 bg-neonRed w-0"></div>
+                        </div>
+
+                        <p class="text-[11px] leading-relaxed text-gray-500" id="bypass-status-info">
+                            <strong>Status:</strong> <span id="bypass-status-text" class="text-neonRed font-semibold">Berisiko Tinggi.</span> 
+                            <span id="bypass-advice">Unggah audio dan aktifkan Pitch/Speed Shift serta Mode Vokal Homofon untuk mencapai tingkat proteksi aman di atas 90%.</span>
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="lg:col-span-7 bg-panelBg border border-bordercolor rounded-2xl p-6 flex flex-col gap-5">
+                    
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-bordercolor pb-3 gap-3">
+                        <h2 class="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-neonGreen"></i> KONTROL PROTEKSI & DSP BYPASS
+                        </h2>
+                        
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <button id="btn-auto" class="flex-1 sm:flex-initial px-3.5 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-1.5 shadow-neonOrangeGlow cursor-pointer">
+                                <i class="fa-solid fa-bolt animate-pulse"></i> Auto Setting
+                            </button>
+
+                            <button id="btn-reset" class="flex-1 sm:flex-initial px-3.5 py-2 bg-darkBg hover:bg-bordercolor border border-bordercolor hover:border-neonRed text-gray-300 hover:text-neonRed text-xs font-bold uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        
+                        <div class="bg-cardBg border border-bordercolor p-4 rounded-xl flex flex-col gap-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-semibold text-gray-300">Tinggi Nada (Pitch) <span class="text-[10px] text-gray-500">(Semitones)</span></span>
+                                <span id="val-pitch" class="text-xs font-mono font-bold text-neonGreen">0.0 (Normal)</span>
+                            </div>
+                            <input type="range" id="slider-pitch" min="-6" max="6" step="0.1" value="0">
+                            <p class="text-[10px] text-gray-500 leading-normal">
+                                Mengubah frekuensi fundamental instruksional instrumen & vokal agar database sidik jari AI gagal mengenali melodi asli.
+                            </p>
+                        </div>
+
+                        <div class="bg-cardBg border border-bordercolor p-4 rounded-xl flex flex-col gap-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-semibold text-gray-300">Kecepatan (Speed) <span class="text-[10px] text-gray-500">(Ratio)</span></span>
+                                <span id="val-speed" class="text-xs font-mono font-bold text-neonGreen">1.0x (Normal)</span>
+                            </div>
+                            <input type="range" id="slider-speed" min="0.8" max="1.3" step="0.01" value="1.0">
+                            <p class="text-[10px] text-gray-500 leading-normal">
+                                Mengacak ketukan BPM mikro. Pergeseran 2-3% efektif merusak pelacakan grid tempo detektor AI.
+                            </p>
+                        </div>
+
+                        <div class="bg-cardBg border border-bordercolor p-4 rounded-xl flex flex-col gap-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-semibold text-gray-300">Saturasi Harmonik (Wave-shape)</span>
+                                <span id="val-saturation" class="text-xs font-mono font-bold text-neonGreen">Mati</span>
+                            </div>
+                            <input type="range" id="slider-saturation" min="0" max="10" step="0.5" value="0">
+                            <p class="text-[10px] text-gray-500 leading-normal">
+                                Menyuntikkan distorsi mikro non-linear untuk memodifikasi bentuk gelombang suara tanpa menurunkan kejelasan instrumen.
+                            </p>
+                        </div>
+
+                        <div class="bg-cardBg border border-bordercolor p-4 rounded-xl flex flex-col gap-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-semibold text-gray-300">Masking Noise (Anti-Watermark)</span>
+                                <span id="val-noise" class="text-xs font-mono font-bold text-neonGreen">Mati</span>
+                            </div>
+                            <input type="range" id="slider-noise" min="0" max="10" step="0.5" value="0">
+                            <p class="text-[10px] text-gray-500 leading-normal">
+                                Menyisipkan white noise psikoakustik tipis untuk menimpa data watermark tersembunyi milik proteksi AI.
+                            </p>
+                        </div>
+
+                        <div class="bg-cardBg border border-bordercolor p-4 rounded-xl flex flex-col gap-2 md:col-span-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-semibold text-gray-300">Desinkronisasi Spasial (Chamber Echo)</span>
+                                <span id="val-echo" class="text-xs font-mono font-bold text-neonGreen">Mati</span>
+                            </div>
+                            <input type="range" id="slider-echo" min="0" max="10" step="0.5" value="0">
+                            <p class="text-[10px] text-gray-500 leading-normal">
+                                Menghasilkan micro-delay stereo yang merusak fase spasial audio, mengacaukan pemindaian spektrum kiri/kanan detektor.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="bg-darkBg border border-neonCyan/30 rounded-xl p-4 sm:p-5 shadow-cyanCardGlow flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="w-2 h-2 rounded-full bg-neonCyan pulse-indicator"></span>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-neonCyan">PENGACAK VOKAL HOMOFON</h4>
+                            </div>
+                            <p class="text-[11px] text-gray-400 leading-relaxed">
+                                Modulasi formant vokal manusia untuk mengubah spektrum gelombang suku kata (<span class="text-neonCyan font-semibold">phonemes</span>). Teks Speech-to-Text AI akan tercatat salah (homofon), namun tetap jelas dipahami pendengar manusia.
+                            </p>
+                        </div>
+
+                        <div>
+                            <button id="btn-homophone" class="w-full md:w-auto px-4 py-2.5 rounded-xl border text-[11px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 bg-darkBg border-bordercolor text-gray-400 hover:text-white cursor-pointer">
+                                <i class="fa-solid fa-microphone-slash"></i>
+                                <span id="homophone-status-label">HOMOFON NONAKTIF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-cardBg border border-bordercolor p-5 rounded-xl flex flex-col gap-4 mt-auto">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div class="flex-1">
+                                <h3 class="text-xs font-bold text-gray-300 uppercase tracking-widest mb-1">RENDERING AUDIO PROTEKSI</h3>
+                                <p class="text-[11px] text-gray-500 leading-relaxed">
+                                    Proses hasil manipulasi sinyal menjadi file WAV murni (Lossless) siap pakai.
+                                </p>
+                            </div>
+                            
+                            <button id="btn-render" class="w-full sm:w-auto px-5 py-3 bg-accent hover:bg-blue-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-md shadow-accent/20" disabled>
+                                <i class="fa-solid fa-download"></i> Render & Ekspor WAV
+                            </button>
+                        </div>
+
+                        <div id="render-progress-container" class="mt-2 bg-darkBg rounded-xl p-3 hidden border border-bordercolor">
+                            <div class="flex justify-between text-[11px] font-bold text-gray-300 mb-1.5">
+                                <span class="flex items-center gap-2">
+                                    <i class="fa-solid fa-spinner animate-spin text-neonGreen"></i>
+                                    Proses Rekonstruksi Audio (Offline DSP)...
+                                </span>
+                                <span id="render-percent">0%</span>
+                            </div>
+                            <div class="w-full bg-bordercolor h-2 rounded-full overflow-hidden">
+                                <div id="render-progress-bar" class="bg-neonGreen h-full w-0 transition-all duration-100"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <footer class="mt-12 pt-5 border-t border-bordercolor text-center pb-2 text-xs text-gray-500">
+            <p>&copy; 2026 BM BYPASS AUDIO. Hak Cipta Dilindungi. | 
+                <a href="https://www.buanamedia.my.id" target="_blank" rel="noopener noreferrer" class="text-neonCyan hover:underline font-bold inline-flex items-center gap-1">
+                    Buana Media <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </p>
+        </footer>
+
+    </div>
+
+    <div id="notification-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-panelBg border border-bordercolor rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div id="modal-icon-container" class="mx-auto w-12 h-12 bg-neonRed/10 border border-neonRed/20 rounded-2xl flex items-center justify-center text-neonRed mb-4">
+                <i id="modal-icon-error" class="fa-solid fa-triangle-exclamation text-xl"></i>
+                <i id="modal-icon-success" class="fa-solid fa-circle-check text-xl hidden text-neonGreen"></i>
+            </div>
+            <h3 class="text-sm font-bold text-white mb-1" id="notification-title">Pemberitahuan</h3>
+            <p class="text-xs text-gray-400 mb-5 leading-relaxed" id="notification-message">Unggah file audio terlebih dahulu.</p>
+            <button id="notification-close-btn" class="w-full py-2.5 bg-darkBg border border-bordercolor hover:bg-bordercolor text-gray-200 text-xs font-bold tracking-wider rounded-xl transition cursor-pointer">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Web Audio API State
+        let audioCtx = null;
+        let audioBuffer = null;
+        let sourceNode = null;
+        let analyserNode = null;
+        let animationFrameId = null;
+
+        let startTime = 0;
+        let elapsedBeforePause = 0;
+        let isPlaying = false;
+        let playbackInterval = null;
+
+        // Node DSP
+        let masterGainNode = null;
+        let shaperDryGain = null;
+        let shaperWetGain = null;
+        let waveShaperNode = null;
+        
+        let delayL = null;
+        let delayR = null;
+        let delayDryGain = null;
+        let delayWetGain = null;
+
+        let noiseSourceNode = null;
+        let noiseGainNode = null;
+
+        let scramblerFilter1 = null;
+        let scramblerFilter2 = null;
+        let scramblerLfo = null;
+        let scramblerWetGain = null;
+        let scramblerDryGain = null;
+
+        // Parameter DSP
+        let dspParams = {
+            pitch: 0.0,
+            speed: 1.0,
+            saturation: 0.0,
+            noise: 0.0,
+            echo: 0.0,
+            homophone: false
+        };
+
+        // Elemen DOM
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('audio-file');
+        const fileNameLabel = document.getElementById('file-name-label');
+        const btnDemo = document.getElementById('btn-demo');
+        
+        const btnPlayPause = document.getElementById('btn-play-pause');
+        const btnStop = document.getElementById('btn-stop');
+        const playText = document.getElementById('play-text');
+        const playIcon = document.getElementById('play-icon');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+        const currentTimeLabel = document.getElementById('current-time');
+        const durationTimeLabel = document.getElementById('duration-time');
+
+        const canvas = document.getElementById('visualizer-canvas');
+        const canvasCtx = canvas.getContext('2d');
+        const visualizerOverlay = document.getElementById('visualizer-overlay');
+
+        const sliderPitch = document.getElementById('slider-pitch');
+        const valPitch = document.getElementById('val-pitch');
+        const sliderSpeed = document.getElementById('slider-speed');
+        const valSpeed = document.getElementById('val-speed');
+        const sliderSaturation = document.getElementById('slider-saturation');
+        const valSaturation = document.getElementById('val-saturation');
+        const sliderNoise = document.getElementById('slider-noise');
+        const valNoise = document.getElementById('val-noise');
+        const sliderEcho = document.getElementById('slider-echo');
+        const valEcho = document.getElementById('val-echo');
+        const btnHomophone = document.getElementById('btn-homophone');
+        const homophoneLabel = document.getElementById('homophone-status-label');
+        const btnReset = document.getElementById('btn-reset');
+        const btnAuto = document.getElementById('btn-auto');
+        
+        const bypassPercentText = document.getElementById('bypass-percent');
+        const bypassMeter = document.getElementById('bypass-meter');
+        const bypassStatusText = document.getElementById('bypass-status-text');
+        const bypassAdvice = document.getElementById('bypass-advice');
+
+        const btnRender = document.getElementById('btn-render');
+        const renderProgressContainer = document.getElementById('render-progress-container');
+        const renderProgressBar = document.getElementById('render-progress-bar');
+        const renderPercentText = document.getElementById('render-percent');
+
+        const modal = document.getElementById('notification-modal');
+        const modalIconContainer = document.getElementById('modal-icon-container');
+        const modalIconError = document.getElementById('modal-icon-error');
+        const modalIconSuccess = document.getElementById('modal-icon-success');
+        const modalTitle = document.getElementById('notification-title');
+        const modalMessage = document.getElementById('notification-message');
+        const modalCloseBtn = document.getElementById('notification-close-btn');
+
+        function tunjukAlert(tajuk, mesej, isSuccess = false) {
+            modalTitle.textContent = tajuk;
+            modalMessage.textContent = mesej;
+            
+            if (isSuccess) {
+                modalIconContainer.className = "mx-auto w-12 h-12 bg-neonGreen/10 border border-neonGreen/20 rounded-2xl flex items-center justify-center text-neonGreen mb-4";
+                modalIconError.classList.add('hidden');
+                modalIconSuccess.classList.remove('hidden');
+            } else {
+                modalIconContainer.className = "mx-auto w-12 h-12 bg-neonRed/10 border border-neonRed/20 rounded-2xl flex items-center justify-center text-neonRed mb-4";
+                modalIconError.classList.remove('hidden');
+                modalIconSuccess.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        modalCloseBtn.addEventListener('click', () => {
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        });
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function buildDspChain() {
+            if (!audioCtx || !audioBuffer) return;
+
+            if (sourceNode) {
+                try { sourceNode.stop(); } catch(e){}
+                sourceNode.disconnect();
+            }
+            if (noiseSourceNode) {
+                try { noiseSourceNode.stop(); } catch(e){}
+                noiseSourceNode.disconnect();
+            }
+            if (scramblerLfo) {
+                try { scramblerLfo.stop(); } catch(e){}
+                scramblerLfo.disconnect();
+            }
+
+            sourceNode = audioCtx.createBufferSource();
+            sourceNode.buffer = audioBuffer;
+
+            analyserNode = audioCtx.createAnalyser();
+            analyserNode.fftSize = 256;
+
+            sourceNode.playbackRate.value = dspParams.speed;
+            sourceNode.detune.value = dspParams.pitch * 100; 
+
+            // Saturation WaveShaper
+            waveShaperNode = audioCtx.createWaveShaper();
+            waveShaperNode.curve = buildDistortionCurve(dspParams.saturation * 12);
+            waveShaperNode.oversample = '4x';
+
+            shaperDryGain = audioCtx.createGain();
+            shaperWetGain = audioCtx.createGain();
+            const satWet = dspParams.saturation / 10;
+            shaperWetGain.gain.value = satWet;
+            shaperDryGain.gain.value = 1.0 - (satWet * 0.5);
+
+            sourceNode.connect(shaperDryGain);
+            sourceNode.connect(waveShaperNode);
+            waveShaperNode.connect(shaperWetGain);
+
+            const postSatNode = audioCtx.createGain();
+            shaperDryGain.connect(postSatNode);
+            shaperWetGain.connect(postSatNode);
+
+            // Spatial Echo Delay
+            delayL = audioCtx.createDelay(2.0);
+            delayR = audioCtx.createDelay(2.0);
+            const dFeedbackL = audioCtx.createGain();
+            const dFeedbackR = audioCtx.createGain();
+            delayDryGain = audioCtx.createGain();
+            delayWetGain = audioCtx.createGain();
+
+            const echoVal = dspParams.echo / 10;
+            delayL.delayTime.value = 0.22 * (echoVal + 0.1);
+            delayR.delayTime.value = 0.35 * (echoVal + 0.1);
+            dFeedbackL.gain.value = 0.25 * echoVal;
+            dFeedbackR.gain.value = 0.25 * echoVal;
+            delayWetGain.gain.value = echoVal * 0.45;
+            delayDryGain.gain.value = 1.0 - (echoVal * 0.25);
+
+            delayL.connect(dFeedbackL);
+            dFeedbackL.connect(delayL);
+            delayR.connect(dFeedbackR);
+            dFeedbackR.connect(delayR);
+
+            const splitter = audioCtx.createChannelSplitter(2);
+            const merger = audioCtx.createChannelMerger(2);
+
+            postSatNode.connect(splitter);
+            splitter.connect(delayL, 0);
+            splitter.connect(delayR, 1);
+
+            delayL.connect(merger, 0, 0);
+            delayR.connect(merger, 0, 1);
+
+            const postEchoNode = audioCtx.createGain();
+            postSatNode.connect(delayDryGain);
+            delayDryGain.connect(postEchoNode);
+            merger.connect(delayWetGain);
+            delayWetGain.connect(postEchoNode);
+
+            // Formant Shifter / Homophone Scrambler
+            scramblerFilter1 = audioCtx.createBiquadFilter();
+            scramblerFilter1.type = 'peaking';
+            scramblerFilter1.Q.value = 4.0;
+            scramblerFilter1.gain.value = 10;
+
+            scramblerFilter2 = audioCtx.createBiquadFilter();
+            scramblerFilter2.type = 'peaking';
+            scramblerFilter2.Q.value = 4.0;
+            scramblerFilter2.gain.value = 10;
+
+            scramblerFilter1.frequency.value = 800; 
+            scramblerFilter2.frequency.value = 2000;
+
+            scramblerWetGain = audioCtx.createGain();
+            scramblerDryGain = audioCtx.createGain();
+
+            if (dspParams.homophone) {
+                scramblerWetGain.gain.value = 1.0;
+                scramblerDryGain.gain.value = 0.0;
+            } else {
+                scramblerWetGain.gain.value = 0.0;
+                scramblerDryGain.gain.value = 1.0;
+            }
+
+            scramblerLfo = audioCtx.createOscillator();
+            scramblerLfo.type = 'sine';
+            scramblerLfo.frequency.value = 4.5;
+
+            const lfoGain1 = audioCtx.createGain();
+            const lfoGain2 = audioCtx.createGain();
+            lfoGain1.gain.value = 300; 
+            lfoGain2.gain.value = 500; 
+
+            scramblerLfo.connect(lfoGain1);
+            lfoGain1.connect(scramblerFilter1.frequency);
+            scramblerLfo.connect(lfoGain2);
+            lfoGain2.connect(scramblerFilter2.frequency);
+
+            postEchoNode.connect(scramblerDryGain);
+            postEchoNode.connect(scramblerFilter1);
+            scramblerFilter1.connect(scramblerFilter2);
+            scramblerFilter2.connect(scramblerWetGain);
+
+            const postScramblerNode = audioCtx.createGain();
+            scramblerDryGain.connect(postScramblerNode);
+            scramblerWetGain.connect(postScramblerNode);
+
+            scramblerLfo.start(0);
+
+            // Masking Noise Injector
+            noiseSourceNode = audioCtx.createBufferSource();
+            noiseSourceNode.buffer = createNoiseBuffer(2.0);
+            noiseSourceNode.loop = true;
+
+            noiseGainNode = audioCtx.createGain();
+            noiseGainNode.gain.value = (dspParams.noise / 10) * 0.015;
+
+            const postNoiseNode = audioCtx.createGain();
+            postScramblerNode.connect(postNoiseNode);
+            noiseSourceNode.connect(noiseGainNode);
+            noiseGainNode.connect(postNoiseNode);
+
+            noiseSourceNode.start(0);
+
+            masterGainNode = audioCtx.createGain();
+            masterGainNode.gain.value = 1.0;
+
+            postNoiseNode.connect(masterGainNode);
+            masterGainNode.connect(analyserNode);
+            analyserNode.connect(audioCtx.destination);
+        }
+
+        function createNoiseBuffer(duration) {
+            if (!audioCtx) return null;
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            return buffer;
+        }
+
+        function buildDistortionCurve(amount) {
+            const k = typeof amount === 'number' ? amount : 50;
+            const numSamples = 44100;
+            const curve = new Float32Array(numSamples
