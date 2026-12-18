@@ -639,10 +639,10 @@
     }
 
     function formatHighlightText(rawText) {
-      const escaped = String(rawText || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>');
+     const escaped = String(rawText || '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>');
       return escaped.replace(/\*([^*]+)\*/g, '<span class="blue-word">$1</span>');
     }
 
@@ -714,7 +714,9 @@
         const badgeType = (item.badge || 'free').toLowerCase() === 'paid' ? 'paid' : 'free';
         const badgeText = badgeType === 'paid' ? 'PAID' : 'FREE';
 
-        const cardStyle = item.color
+        const defaultCardColor = '#181b24';
+        const isCustomColor = item.color && item.color.toLowerCase() !== defaultCardColor;
+        const cardStyle = isCustomColor
           ? ' style="background-color: ' + item.color + '; border-color: ' + item.color + ';"'
           : '';
 
