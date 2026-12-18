@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video to Audio Extractor - Buana Media</title>
+    <!-- Library LameJS ringan untuk encoding MP3 langsung di browser -->
+    <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 540px;
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        header p.subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            letter-spacing: 0.05em;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* Dropzone */
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 28px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: rgba(15, 23, 42, 0.4);
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--primary);
+            background-color: rgba(59, 130, 246, 0.08);
+        }
+
+        .dropzone-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .dropzone-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .dropzone-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* File Info & Preview */
+        .file-info {
+            display: none;
+            background-color: rgba(15, 23, 42, 0.6);
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-top: 12px;
+            font-size: 0.85rem;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .file-info.active {
+            display: flex;
+        }
+
+        .file-details {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-meta {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-top: 2px;
+        }
+
+        /* Controls */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .filename-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .filename-wrapper:focus-within {
+            border-color: var(--primary);
+        }
+
+        .filename-wrapper input {
+            border: none;
+            border-radius: 0;
+        }
+
+        .filename-ext {
+            padding: 0 12px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            background-color: rgba(51, 65, 85, 0.4);
+            height: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Button */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: #064e3b;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        .btn-success:hover {
+            filter: brightness(1.08);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-color);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary);
+            transition: width 0.15s ease;
+        }
+
+        /* Result Player */
+        .result-box {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .result-box.active {
+            display: block;
+        }
+
+        audio {
+            width: 100%;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .error-msg {
+            display: none;
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 12px;
+        }
+
+        .error-msg.active {
+            display: block;
+        }
+
+
+        .btn-support {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 8px 18px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(to right, #e11d48, #d97706);
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-support:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        [id*="qris-float"],
+        [class*="qris-float"],
+        .qris-floating-btn,
+        #qris-floating {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+   <header>
+        <h1>Video to Audio Studio</h1>
+        <p class="subtitle">By Buana Media</p>
+        <button type="button" id="btnDukungan" class="btn-support" onclick="handleSupportClick()">
+            ☕ Dukungan
+        </button>
+    </header>
+
+    <!-- 1. Pilih Video -->
+    <div class="section">
+        <span class="section-title">1. Pilih File Video</span>
+        <div class="dropzone" id="dropzone">
+            <span class="dropzone-icon">🎬</span>
+            <div class="dropzone-text">Klik atau seret file video ke sini</div>
+            <div class="dropzone-hint">Mendukung MP4, MKV, WebM, MOV, AVI (100% Proses Lokal)</div>
+            <input type="file" id="fileInput" accept="video/*">
+        </div>
+
+        <div class="file-info" id="fileInfo">
+            <div class="file-details">
+                <strong id="fileNameDisplay">-</strong>
+                <div class="file-meta" id="fileMetaDisplay">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Pengaturan Output -->
+    <div class="section grid-2">
+        <div>
+            <label class="section-title" for="formatSelect">2. Format Audio</label>
+            <select id="formatSelect">
+                <option value="mp3" selected>MP3 (TerKompresi)</option>
+                <option value="wav">WAV (Lossless / Mentah)</option>
+            </select>
+        </div>
+        <div id="bitrateContainer">
+            <label class="section-title" for="bitrateSelect">Kualitas Bitrate</label>
+            <select id="bitrateSelect">
+                <option value="128">128 kbps (Standar)</option>
+                <option value="192" selected>192 kbps (Jernih)</option>
+                <option value="320">320 kbps (Maksimal)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 3. Nama File Hasil -->
+    <div class="section">
+        <label class="section-title" for="outputName">3. Nama File Hasil</label>
+        <div class="filename-wrapper">
+            <input type="text" id="outputName" autocomplete="off">
+            <span class="filename-ext" id="extBadge">.mp3</span>
+        </div>
+    </div>
+
+    <!-- Tombol Eksekusi -->
+    <button class="btn btn-primary" id="convertBtn" disabled>
+        Ekstrak Audio Sekarang
+    </button>
+
+    <!-- Error Notice -->
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Progress -->
+    <div class="progress-container" id="progressContainer">
+        <div class="progress-header">
+            <span id="progressStatus">Membaca data audio...</span>
+            <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <!-- Hasil & Download -->
+    <div class="result-box" id="resultBox">
+        <span class="section-title">Pratinjau & Unduh Hasil</span>
+        <audio id="audioPreview" controls></audio>
+        <a id="downloadLink" class="btn btn-success" download>
+            Unduh File Audio
+        </a>
+    </div>
+</div>
+
+<script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const fileMetaDisplay = document.getElementById('fileMetaDisplay');
+    const formatSelect = document.getElementById('formatSelect');
+    const bitrateContainer = document.getElementById('bitrateContainer');
+    const bitrateSelect = document.getElementById('bitrateSelect');
+    const outputNameInput = document.getElementById('outputName');
+    const extBadge = document.getElementById('extBadge');
+    const convertBtn = document.getElementById('convertBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressStatus = document.getElementById('progressStatus');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressFill = document.getElementById('progressFill');
+    const resultBox = document.getElementById('resultBox');
+    const audioPreview = document.getElementById('audioPreview');
+    const downloadLink = document.getElementById('downloadLink');
+
+    let selectedFile = null;
+    let currentBlobUrl = null;
+
+    // Interaksi Dropzone
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length > 0) {
+            handleFileSelect(e.dataTransfer.files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+
+    // Ubah format MP3 <-> WAV
+    formatSelect.addEventListener('change', () => {
+        const fmt = formatSelect.value;
+        extBadge.textContent = `.${fmt}`;
+        bitrateContainer.style.visibility = fmt === 'mp3' ? 'visible' : 'hidden';
+    });
+
+    function sanitizeFilename(name) {
+        return name.replace(/[<>:"/\\|?*\x00-\x1F]/g, '').trim();
+    }
+
+    function formatBytes(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function handleFileSelect(file) {
+        hideError();
+        resultBox.classList.remove('active');
+        progressContainer.classList.remove('active');
+
+        selectedFile = file;
+        fileNameDisplay.textContent = file.name;
+        fileMetaDisplay.textContent = `Ukuran: ${formatBytes(file.size)} • Tipe: ${file.type || 'Video'}`;
+        fileInfo.classList.add('active');
+
+        // Auto-fill nama output tanpa ekstensi video
+        const baseName = file.name.replace(/\.[^/.]+$/, "");
+        outputNameInput.value = `${baseName}-audio`;
+
+        convertBtn.disabled = false;
+    }
+
+    function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.classList.add('active');
+    }
+
+    function hideError() {
+        errorMsg.classList.remove('active');
+    }
+
+    function updateProgress(status, percent) {
+        progressContainer.classList.add('active');
+        progressStatus.textContent = status;
+        progressPercent.textContent = `${Math.round(percent)}%`;
+        progressFill.style.width = `${percent}%`;
+    }
+
+    // Proses Utama Konversi
+    convertBtn.addEventListener('click', async () => {
+        if (!selectedFile) return;
+
+        hideError();
+        resultBox.classList.remove('active');
+        convertBtn.disabled = true;
+        formatSelect.disabled = true;
+        bitrateSelect.disabled = true;
+
+        try {
+            updateProgress('Membaca file video ke memori...', 10);
+            const arrayBuffer = await selectedFile.arrayBuffer();
+
+            updateProgress('Mengekstrak trek audio (Decoding)...', 30);
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+            const format = formatSelect.value;
+            let audioBlob;
+
+            if (format === 'wav') {
+                updateProgress('Menyusun file WAV...', 75);
+                audioBlob = audioBufferToWavBlob(audioBuffer);
+                updateProgress('Selesai!', 100);
+            } else {
+                const kbps = parseInt(bitrateSelect.value, 10);
+                audioBlob = await audioBufferToMp3Blob(audioBuffer, kbps, (pct) => {
+                    // Mapping progres encoding MP3 dari 40% ke 99%
+                    const mapped = 40 + (pct * 0.59);
+                    updateProgress(`Mengonversi ke MP3 (${kbps} kbps)...`, mapped);
+                });
+                updateProgress('Selesai!', 100);
+            }
+
+            // Bersihkan URL sebelumnya jika ada
+            if (currentBlobUrl) {
+                URL.revokeObjectURL(currentBlobUrl);
+            }
+
+            currentBlobUrl = URL.createObjectURL(audioBlob);
+            const cleanName = sanitizeFilename(outputNameInput.value) || 'hasil-audio';
+            const finalFileName = `${cleanName}.${format}`;
+
+            audioPreview.src = currentBlobUrl;
+            downloadLink.href = currentBlobUrl;
+            downloadLink.download = finalFileName;
+            downloadLink.textContent = `Unduh ${finalFileName} (${formatBytes(audioBlob.size)})`;
+
+            resultBox.classList.add('active');
+            await audioCtx.close();
+
+        } catch (err) {
+            console.error(err);
+            showError('Gagal mengekstrak audio. Pastikan file video memiliki trek audio yang valid dan tidak rusak.');
+            progressContainer.classList.remove('active');
+        } finally {
+            convertBtn.disabled = false;
+            formatSelect.disabled = false;
+            bitrateSelect.disabled = false;
+        }
+    });
+
+    // Encoder MP3 Non-Blocking (Bertahap per chunk agar UI tidak freeze)
+    function audioBufferToMp3Blob(audioBuffer, kbps, onProgress) {
+        return new Promise((resolve, reject) => {
+            try {
+                if (typeof lamejs === 'undefined') {
+                    reject(new Error('Library LameJS gagal dimuat. Periksa koneksi internet.'));
+                    return;
+                }
+
+                const channels = audioBuffer.numberOfChannels >= 2 ? 2 : 1;
+                const sampleRate = audioBuffer.sampleRate;
+                const mp3encoder = new lamejs.Mp3Encoder(channels, sampleRate, kbps);
+                const mp3Data = [];
+
+                const leftFloat = audioBuffer.getChannelData(0);
+                const rightFloat = channels === 2 ? audioBuffer.getChannelData(1) : null;
+
+                const sampleBlockSize = 1152;
+                const totalSamples = leftFloat.length;
+                let offset = 0;
+
+                function floatTo16BitPCM(float32Arr, start, len) {
+                    const buffer = new Int16Array(len);
+                    for (let i = 0; i < len; i++) {
+                        let s = Math.max(-1, Math.min(1, float32Arr[start + i]));
+                        buffer[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                    }
+                    return buffer;
+                }
+
+                function processChunk() {
+                    const chunkIterations = 400; // Proses ~460.000 sample per frame UI
+                    for (let i = 0; i < chunkIterations && offset < totalSamples; i++) {
+                        const len = Math.min(sampleBlockSize, totalSamples - offset);
+                        const leftChunk = floatTo16BitPCM(leftFloat, offset, len);
+
+                        let mp3buf;
+                        if (channels === 2) {
+                            const rightChunk = floatTo16BitPCM(rightFloat, offset, len);
+                            mp3buf = mp3encoder.encodeBuffer(leftChunk, rightChunk);
+                        } else {
+                            mp3buf = mp3encoder.encodeBuffer(leftChunk);
+                        }
+
+                        if (mp3buf.length > 0) {
+                            mp3Data.push(mp3buf);
+                        }
+                        offset += len;
+                    }
+
+                    onProgress((offset / totalSamples) * 100);
+
+                    if (offset < totalSamples) {
+                        setTimeout(processChunk, 0);
+                    } else {
+                        const endBuf = mp3encoder.flush();
+                        if (endBuf.length > 0) {
+                            mp3Data.push(endBuf);
+                        }
+                        resolve(new Blob(mp3Data, { type: 'audio/mp3' }));
+                    }
+                }
+
+                processChunk();
+            } catch (e) {
+                reject(e);
+            }
+        });
+    }
+
+    // Encoder WAV Standar 16-bit PCM
+    function audioBufferToWavBlob(audioBuffer) {
+        const numOfChan = audioBuffer.numberOfChannels;
+        const length = audioBuffer.length * numOfChan * 2 + 44;
+        const buffer = new ArrayBuffer(length);
+        const view = new DataView(buffer);
+        const channels = [];
+        let sample;
+        let offset = 0;
+        let pos = 0;
+
+        function setUint16(data) {
+            view.setUint16(pos, data, true);
+            pos += 2;
+        }
+
+        function setUint32(data) {
+            view.setUint32(pos, data, true);
+            pos += 4;
+        }
+
+        // Header RIFF WAVE
+        setUint32(0x46464952); // "RIFF"
+        setUint32(length - 8);
+        setUint32(0x45564157); // "WAVE"
+        setUint32(0x20746d66); // "fmt "
+        setUint32(16);
+        setUint16(1); // PCM
+        setUint16(numOfChan);
+        setUint32(audioBuffer.sampleRate);
+        setUint32(audioBuffer.sampleRate * 2 * numOfChan);
+        setUint16(numOfChan * 2);
+        setUint16(16);
+        setUint32(0x61746164); // "data"
+        setUint32(length - pos - 4);
+
+        for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
+            channels.push(audioBuffer.getChannelData(i));
+        }
+
+        while (pos < length) {
+            for (let i = 0; i < numOfChan; i++) {
+                sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+                view.setInt16(pos, sample, true);
+                pos += 2;
+            }
+            offset++;
+        }
+
+        return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    // =========================================================================
+    // TOMBOL DUKUNGAN (QRIS POPUP + FIREBASE BANNER ON-DEMAND)
+    // =========================================================================
+    let isLoadingQrisScript = false;
+
+    function handleSupportClick() {
+        if (typeof window.openQrisModal === 'function') {
+            window.openQrisModal();
+            return;
+        }
+
+        if (isLoadingQrisScript) return;
+        isLoadingQrisScript = true;
+
+        const btn = document.getElementById('btnDukungan');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '⏳ Memuat...';
+        btn.disabled = true;
+
+        const popupScript = document.createElement('script');
+        popupScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-popup.js?v=300';
+        popupScript.onload = function() {
+            // Muat Firebase banner SETELAH wadah modal dibuat oleh qris-popup.js
+            const bannerScript = document.createElement('script');
+            bannerScript.type = 'module';
+            bannerScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-banner.js?v=' + Date.now();
+            document.body.appendChild(bannerScript);
+
+            isLoadingQrisScript = false;
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+
+            setTimeout(() => {
+                if (typeof window.openQrisModal === 'function') {
+                    window.openQrisModal();
+                }
+            }, 200);
+        };
+        popupScript.onerror = function() {
+            isLoadingQrisScript = false;
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            alert('Gagal memuat jendela dukungan. Periksa koneksi internet Anda.');
+        };
+        document.body.appendChild(popupScript);
+    }
+</script>
+
+
+
+</body>
+</html>
