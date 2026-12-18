@@ -51,33 +51,34 @@
 
     <!-- Header -->
     <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="p-2.5 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-xl text-white shadow-lg shadow-indigo-500/25">
-                    <i data-lucide="video" class="w-6 h-6"></i>
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center space-x-3 min-w-0">
+                <div class="p-2 sm:p-2.5 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-xl text-white shadow-lg shadow-indigo-500/25 shrink-0">
+                    <i data-lucide="video" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                 </div>
-                <div>
-                    <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
-                        Video Merger Studio <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Client-Side Engine</span>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white flex flex-wrap items-center gap-1.5 sm:gap-2 leading-tight">
+                        <span>Video Merger Studio</span>
+                        <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">Client-Side Engine</span>
                     </h1>
-                    <p class="text-xs text-slate-400">Penggabung Video Direct Render (by Buanamedia)</p>
+                    <p class="text-[11px] sm:text-xs text-slate-400 truncate">Penggabung Video Direct Render (by Buanamedia)</p>
                 </div>
             </div>
-            <div class="flex items-center space-x-2.5">
-                <button type="button" id="btnDukungan" onclick="handleSupportClick()" class="flex items-center space-x-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white transition-all shadow-md shadow-rose-600/20 cursor-pointer">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button type="button" id="btnDukungan" onclick="handleSupportClick()" class="flex-1 sm:flex-none justify-center flex items-center space-x-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white transition-all shadow-md shadow-rose-600/20 cursor-pointer whitespace-nowrap">
                     <i data-lucide="coffee" class="w-4 h-4 text-amber-200"></i>
                     <span>Dukungan</span>
                 </button>
-                <button type="button" onclick="openModal('guideModal')" class="flex items-center space-x-1.5 text-xs font-medium px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all border border-slate-700/80 hover:border-slate-600 cursor-pointer">
+                <button type="button" onclick="openModal('guideModal')" class="flex-1 sm:flex-none justify-center flex items-center space-x-1.5 text-xs font-medium px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all border border-slate-700/80 hover:border-slate-600 cursor-pointer whitespace-nowrap">
                     <i data-lucide="book-open" class="w-4 h-4 text-indigo-400"></i>
-                    <span class="hidden sm:inline">Cara Kerja</span>
+                    <span>Cara Kerja</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content Grid -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8">
         
         <!-- Left Column: Video List & Upload (7 Cols) -->
         <div class="lg:col-span-7 space-y-6">
@@ -96,7 +97,7 @@
             </div>
 
             <!-- Video List Header -->
-            <div class="flex items-center justify-between pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <div class="flex items-center space-x-2">
                     <h2 class="text-base font-bold text-white flex items-center gap-2">
                         <span>Daftar Antrean Video</span>
@@ -138,12 +139,12 @@
                 <div class="space-y-1.5">
                     <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Target Aspek Rasio</label>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="setTargetAspect('16:9')" id="btnAspect169" class="ratio-btn active border px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border-indigo-500 bg-indigo-600/20 text-indigo-300">
-                            <i data-lucide="monitor" class="w-4 h-4"></i>
+                        <button type="button" onclick="setTargetAspect('16:9')" id="btnAspect169" class="ratio-btn active border px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 border-indigo-500 bg-indigo-600/20 text-indigo-300">
+                            <i data-lucide="monitor" class="w-4 h-4 shrink-0"></i>
                             <span>16:9 (1920x1080)</span>
                         </button>
-                        <button type="button" onclick="setTargetAspect('9:16')" id="btnAspect916" class="ratio-btn border border-slate-700 bg-slate-800/40 hover:bg-slate-800 text-slate-400 px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2">
-                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                        <button type="button" onclick="setTargetAspect('9:16')" id="btnAspect916" class="ratio-btn border border-slate-700 bg-slate-800/40 hover:bg-slate-800 text-slate-400 px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                            <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i>
                             <span>9:16 (1080x1920)</span>
                         </button>
                     </div>
@@ -180,7 +181,7 @@
                 <!-- Output File Name -->
                 <div class="space-y-1.5">
                     <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nama File Output</label>
-                    <input type="text" id="outputFilename" value="gabungan_video.mp4" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
                 </div>
 
                 <!-- Render Progress Bar -->
@@ -279,7 +280,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transform translate-y-20 opacity-0 transition-all duration-300">
+    <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 bg-slate-900 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transform translate-y-20 opacity-0 transition-all duration-300">
         <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
         <span id="toastMessage" class="text-xs font-medium">Notifikasi</span>
     </div>
@@ -311,11 +312,11 @@
             const btn916 = document.getElementById('btnAspect916');
 
             if (aspect === '16:9') {
-                btn169.className = "ratio-btn active border px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border-indigo-500 bg-indigo-600/20 text-indigo-300";
-                btn916.className = "ratio-btn border border-slate-700 bg-slate-800/40 hover:bg-slate-800 text-slate-400 px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2";
+                btn169.className = "ratio-btn active border px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 border-indigo-500 bg-indigo-600/20 text-indigo-300";
+                btn916.className = "ratio-btn border border-slate-700 bg-slate-800/40 hover:bg-slate-800 text-slate-400 px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2";
             } else {
-                btn916.className = "ratio-btn active border px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border-indigo-500 bg-indigo-600/20 text-indigo-300";
-                btn169.className = "ratio-btn border border-slate-700 bg-slate-800/40 hover:bg-slate-800 text-slate-400 px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2";
+                btn916.className = "ratio-btn active border px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 border-indigo-500 bg-indigo-600/20 text-indigo-300";
+                btn169.className = "ratio-btn border border-slate-700 bg-slate-800/40 hover:bg-slate-800 text-slate-400 px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2";
             }
         }
 
@@ -405,9 +406,9 @@
             videoFiles.forEach((item, index) => {
                 html += `
                     <div class="video-card-item flex items-center justify-between p-3 bg-slate-900/90 border border-slate-800 rounded-xl hover:bg-slate-900 transition-all">
-                        <div class="flex items-center space-x-3 min-w-0">
+                        <div class="flex items-center space-x-3 min-w-0 w-full">
                             <!-- Thumbnail -->
-                            <div class="w-16 h-10 bg-slate-950 rounded-lg overflow-hidden border border-slate-800 flex-shrink-0 relative group/thumb">
+                            <div class="w-14 sm:w-16 h-10 bg-slate-950 rounded-lg overflow-hidden border border-slate-800 flex-shrink-0 relative group/thumb">
                                 <video src="${item.url}" class="w-full h-full object-cover"></video>
                                 <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover/thumb:opacity-100 transition-opacity">
                                     <i data-lucide="play" class="w-3.5 h-3.5 text-white"></i>
@@ -415,10 +416,10 @@
                             </div>
 
                             <!-- Meta -->
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">#${index + 1}</span>
-                                    <p class="text-xs font-bold text-white truncate max-w-[200px] sm:max-w-xs">${item.name}</p>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 shrink-0">#${index + 1}</span>
+                                    <p class="text-xs font-bold text-white truncate">${item.name}</p>
                                 </div>
                                 <div class="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
                                     <span>${item.size}</span>
