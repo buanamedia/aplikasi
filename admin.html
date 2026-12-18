@@ -86,8 +86,12 @@
 
     .item-list { display: flex; flex-direction: column; gap: 12px; }
     .menu-row {
-      display: grid; grid-template-columns: 68px 1fr 1.1fr 100px auto; gap: 10px; align-items: center;
+      display: grid; grid-template-columns: 68px 1fr 1.1fr 100px 46px auto; gap: 10px; align-items: center;
       background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .color-picker {
+      width: 46px; height: 38px; padding: 2px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
     }
     @media (max-width: 720px) { .menu-row { grid-template-columns: 1fr; } }
 
@@ -143,7 +147,7 @@
           <button type="button" class="btn btn-primary" id="addMenuBtn">+ Tambah Aplikasi</button>
         </div>
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
-          *Urutan kolom: <b>Ikon/URL</b> | <b>Nama Aplikasi</b> | <b>Link Tujuan</b> | <b>Status (FREE / PAID)</b>. Klik <b>Simpan ke Database</b> setelah mengedit.
+          *Urutan kolom: <b>Ikon/URL</b> | <b>Nama Aplikasi</b> | <b>Link Tujuan</b> | <b>Status (FREE / PAID)</b> | <b>Warna</b>. Klik <b>Simpan ke Database</b> setelah mengedit.
         </p>
         <div id="menuList" class="item-list"></div>
       </div>
@@ -264,8 +268,8 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
       rightAdminText: 'Admin : 087884242420',
       rightAdminUrl: 'https://wa.me/6287884242420',
       menus: [
-        { id: 1, title: 'STREAMFLOW', icon: '🌊', url: 'https://', badge: 'free' },
-        { id: 2, title: 'YT AUTO SCHEDULER', icon: '📅', url: 'https://', badge: 'paid' }
+        { id: 1, title: 'STREAMFLOW', icon: '🌊', url: 'https://', badge: 'free', color: '#1e3a5f' },
+        { id: 2, title: 'YT AUTO SCHEDULER', icon: '📅', url: 'https://', badge: 'paid', color: '#3b1f47' }
       ]
     };
 
@@ -316,7 +320,7 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
           currentConfig = {
             ...defaultConfig,
             ...data,
-            menus: rawMenus.map(m => ({ badge: 'free', ...m }))
+            menus: rawMenus.map(m => ({ badge: 'free', color: '#181b24', ...m }))
           };
         }
       } catch (e) {
@@ -381,6 +385,13 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
         badgeSelect.value = (item.badge || 'free').toLowerCase() === 'paid' ? 'paid' : 'free';
         badgeSelect.addEventListener('change', (e) => { currentConfig.menus[index].badge = e.target.value; });
 
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.className = 'color-picker';
+        colorInput.title = 'Pilih warna kartu untuk pengelompokan';
+        colorInput.value = item.color || '#181b24';
+        colorInput.addEventListener('input', (e) => { currentConfig.menus[index].color = e.target.value; });
+        
         const ctrlDiv = document.createElement('div');
         ctrlDiv.style.display = 'flex';
         ctrlDiv.style.gap = '6px';
@@ -417,6 +428,7 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
         row.appendChild(titleInput);
         row.appendChild(urlInput);
         row.appendChild(badgeSelect);
+        row.appendChild(colorInput);
         row.appendChild(ctrlDiv);
         list.appendChild(row);
       });
@@ -432,7 +444,7 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
     }
 
     document.getElementById('addMenuBtn').addEventListener('click', () => {
-      currentConfig.menus.push({ id: Date.now(), title: 'APLIKASI BARU', icon: '✨', url: 'https://', badge: 'free' });
+      currentConfig.menus.push({ id: Date.now(), title: 'APLIKASI BARU', icon: '✨', url: 'https://', badge: 'free', color: '#181b24' });
       renderForm();
     });
 
