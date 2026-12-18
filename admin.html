@@ -17,6 +17,8 @@
       --accent-hover: #6366f1;
       --danger: #ef4444;
       --success: #10b981;
+      --amber: #f59e0b;
+      --amber-hover: #d97706;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
@@ -58,6 +60,8 @@
     .btn-primary:hover { background: var(--accent-hover); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-success:hover { background: #059669; }
+    .btn-amber { background: var(--amber); color: #0f172a; font-weight: 700; }
+    .btn-amber:hover { background: var(--amber-hover); color: #fff; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-outline:hover { background: var(--surface); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 7px 10px; }
@@ -98,9 +102,96 @@
     .toast {
       position: fixed; bottom: 24px; right: 24px; background: var(--success); color: #fff;
       padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 0.85rem;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4); transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 99;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4); transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 120;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* MODAL DONATUR */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .donor-modal {
+      width: 100%; max-width: 440px; background: #0f172a; border: 1px solid #1e293b;
+      border-radius: 18px; padding: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .donor-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #1e293b; padding-bottom: 14px; margin-bottom: 18px;
+    }
+    .donor-header h2 {
+      font-size: 1.15rem; font-weight: 800; color: #fbbf24;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .modal-close-btn {
+      background: #1e293b; color: #94a3b8; border: 1px solid #334155;
+      width: 32px; height: 32px; padding: 0; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;
+    }
+    .modal-close-btn:hover { background: #334155; color: #fff; }
+
+    .donor-modal label { color: #e2e8f0; font-size: 0.78rem; font-weight: 600; margin-bottom: 5px; }
+    .donor-modal input[type="text"],
+    .donor-modal input[type="number"] {
+      background: #1e293b; border: 1px solid #334155; color: #f1f5f9;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.86rem;
+    }
+    .donor-modal input:focus { border-color: #fbbf24; }
+    .donor-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+    .donor-submit-btn {
+      width: 100%; justify-content: center; background: #f59e0b; color: #020617;
+      font-weight: 800; padding: 11px 16px; border-radius: 10px; font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+    .donor-submit-btn:hover { background: #d97706; color: #020617; }
+
+    .donor-tools {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+    }
+    .donor-tool-btn {
+      justify-content: center; background: #1e293b; border: 1px solid #334155;
+      color: #e2e8f0; padding: 8px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 9px;
+    }
+    .donor-tool-btn:hover { border-color: #fbbf24; color: #fbbf24; }
+
+    .donor-list-section {
+      margin-top: 18px; padding-top: 16px; border-top: 1px solid #1e293b;
+    }
+    .donor-list-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .donor-list-head h3 {
+      font-size: 0.74rem; font-weight: 800; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 0.8px;
+    }
+    .reset-link-btn {
+      background: transparent; color: #f87171; padding: 2px 4px;
+      font-size: 0.74rem; font-weight: 700;
+    }
+    .reset-link-btn:hover { text-decoration: underline; }
+
+    .donor-list {
+      list-style: none; display: flex; flex-direction: column; gap: 8px;
+      max-height: 210px; overflow-y: auto; padding-right: 4px;
+    }
+    .donor-item {
+      background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 10px; padding: 10px 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; font-size: 0.82rem;
+    }
+    .donor-item-name {
+      font-weight: 600; color: #34d399; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .donor-item-amount { color: #fcd34d; font-weight: 700; }
+    .donor-item-coffee { color: #fbbf24; font-weight: 700; flex-shrink: 0; }
+    .donor-empty {
+      text-align: center; color: #64748b; font-size: 0.8rem; padding: 16px 8px;
+    }
   </style>
 </head>
 <body>
@@ -133,6 +224,7 @@
         <p style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;" id="userInfo">Memuat akun...</p>
       </div>
       <div class="actions">
+        <button type="button" class="btn btn-amber" id="openDonorBtn">☕ Donatur</button>
         <a href="index.html" target="_blank" class="btn btn-outline">👁️ Lihat Halaman Publik</a>
         <button type="button" class="btn btn-success" id="saveBtn">💾 Simpan ke Database</button>
         <button type="button" class="btn btn-danger" id="logoutBtn">Keluar</button>
@@ -230,13 +322,61 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
     </div>
   </div>
 
+  <!-- MODAL INPUT DATA DONATUR -->
+  <div id="donorModal" class="modal-overlay" aria-hidden="true">
+    <div class="donor-modal">
+      <div class="donor-header">
+        <h2><span>🔥</span> Input Data Donatur (Firebase)</h2>
+        <button type="button" class="modal-close-btn" id="closeDonorBtn" title="Tutup">✕</button>
+      </div>
+
+      <form id="donationForm">
+        <div class="form-group">
+          <label for="donorName">Nama Donatur</label>
+          <input type="text" id="donorName" required placeholder="Contoh: Hamba Allah">
+        </div>
+
+        <div class="donor-grid-2">
+          <div>
+            <label for="donorAmount">Nominal (Rp)</label>
+            <input type="number" id="donorAmount" required placeholder="50000" min="1">
+          </div>
+          <div>
+            <label for="donorCoffee">Jumlah Kopi (☕)</label>
+            <input type="number" id="donorCoffee" value="1" min="1" required>
+          </div>
+        </div>
+
+        <button type="submit" class="donor-submit-btn">+ Simpan ke Firebase</button>
+      </form>
+
+      <!-- TOMBOL EXPORT & IMPORT -->
+      <div class="donor-tools">
+        <button type="button" class="donor-tool-btn" id="exportDonorBtn">⬇️ Export JSON</button>
+        <button type="button" class="donor-tool-btn" id="importDonorBtn">⬆️ Import JSON</button>
+        <input type="file" id="importDonorFile" accept=".json,application/json" style="display:none;">
+      </div>
+
+      <div class="donor-list-section">
+        <div class="donor-list-head">
+          <h3>Live Database Donatur</h3>
+          <button type="button" id="clearDataBtn" class="reset-link-btn">Reset All</button>
+        </div>
+        <ul id="donorList" class="donor-list">
+          <li class="donor-empty">Memuat data donatur...</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast">Berhasil disimpan!</div>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-    import { getDatabase, ref, get, set } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+    import { getDatabase, ref, get, set, push, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
+    // 1. Firebase Utama (Portal Admin)
     const firebaseConfig = {
       apiKey: 'AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ',
       authDomain: 'aplikasi-67284.firebaseapp.com',
@@ -251,6 +391,23 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
     const auth = getAuth(app);
     const db = getDatabase(app);
     const PORTAL_REF = ref(db, 'portal/settings');
+
+    // 2. Firebase Kedua (Database Donatur)
+    const donorApp = initializeApp({
+      databaseURL: 'https://qris-donasi-default-rtdb.asia-southeast1.firebasedatabase.app/'
+    }, 'donorApp');
+    const donorDb = getDatabase(donorApp);
+    const donationsRef = ref(donorDb, 'donations');
+
+    let latestDonations = {};
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.background = isError ? 'var(--danger)' : 'var(--success)';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
 
     const defaultConfig = {
       siteTitle: 'Portal Aplikasi Buana Media',
@@ -391,7 +548,7 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
         colorInput.title = 'Pilih warna kartu untuk pengelompokan';
         colorInput.value = item.color || '#181b24';
         colorInput.addEventListener('input', (e) => { currentConfig.menus[index].color = e.target.value; });
-        
+
         const ctrlDiv = document.createElement('div');
         ctrlDiv.style.display = 'flex';
         ctrlDiv.style.gap = '6px';
@@ -467,12 +624,169 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
 
       try {
         await set(PORTAL_REF, currentConfig);
-        const toast = document.getElementById('toast');
-        toast.textContent = '✅ Tersimpan ke Realtime Database!';
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 3000);
+        showToast('✅ Tersimpan ke Realtime Database!');
       } catch (err) {
         alert('Gagal menyimpan: ' + err.message);
+      }
+    });
+
+    // === FITUR MODAL DONATUR (INPUT, LIVE LIST, EXPORT & IMPORT) ===
+    const donorModal = document.getElementById('donorModal');
+    const openDonorBtn = document.getElementById('openDonorBtn');
+    const closeDonorBtn = document.getElementById('closeDonorBtn');
+
+    function openDonorModal() {
+      donorModal.classList.add('open');
+      donorModal.setAttribute('aria-hidden', 'false');
+    }
+    function closeDonorModal() {
+      donorModal.classList.remove('open');
+      donorModal.setAttribute('aria-hidden', 'true');
+    }
+
+    openDonorBtn.addEventListener('click', openDonorModal);
+    closeDonorBtn.addEventListener('click', closeDonorModal);
+    donorModal.addEventListener('click', (e) => {
+      if (e.target === donorModal) closeDonorModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && donorModal.classList.contains('open')) closeDonorModal();
+    });
+
+    // Simpan Donatur Baru
+    document.getElementById('donationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('donorName').value.trim();
+      const rawAmount = parseInt(document.getElementById('donorAmount').value, 10);
+      const coffee = parseInt(document.getElementById('donorCoffee').value, 10) || 1;
+      const formattedAmount = 'Rp ' + rawAmount.toLocaleString('id-ID');
+
+      try {
+        await push(donationsRef, {
+          name,
+          amount: formattedAmount,
+          coffee,
+          timestamp: Date.now()
+        });
+        document.getElementById('donationForm').reset();
+        document.getElementById('donorCoffee').value = '1';
+        showToast('✅ Data donatur berhasil dikirim!');
+      } catch (err) {
+        showToast('Gagal menyimpan donatur: ' + err.message, true);
+      }
+    });
+
+    // Tampilkan List Donatur Realtime
+    onValue(donationsRef, (snapshot) => {
+      const listEl = document.getElementById('donorList');
+      listEl.innerHTML = '';
+      const data = snapshot.val();
+      latestDonations = data || {};
+
+      if (!data) {
+        listEl.innerHTML = '<li class="donor-empty">Belum ada data donatur.</li>';
+        return;
+      }
+
+      Object.keys(data).reverse().forEach((key) => {
+        const item = data[key];
+        const li = document.createElement('li');
+        li.className = 'donor-item';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'donor-item-name';
+        nameSpan.textContent = (item.name || 'Anonim') + ' - ';
+
+        const amountStrong = document.createElement('strong');
+        amountStrong.className = 'donor-item-amount';
+        amountStrong.textContent = item.amount || 'Rp 0';
+        nameSpan.appendChild(amountStrong);
+
+        const coffeeSpan = document.createElement('span');
+        coffeeSpan.className = 'donor-item-coffee';
+        coffeeSpan.textContent = '☕ ' + (item.coffee || 1);
+
+        li.appendChild(nameSpan);
+        li.appendChild(coffeeSpan);
+        listEl.appendChild(li);
+      });
+    });
+
+    // Reset All Donatur
+    document.getElementById('clearDataBtn').addEventListener('click', async () => {
+      if (confirm('Hapus seluruh data donasi dari Firebase?')) {
+        try {
+          await remove(donationsRef);
+          showToast('🗑️ Semua data donatur dihapus.');
+        } catch (err) {
+          showToast('Gagal menghapus: ' + err.message, true);
+        }
+      }
+    });
+
+    // Export JSON
+    document.getElementById('exportDonorBtn').addEventListener('click', () => {
+      const keys = Object.keys(latestDonations || {});
+      if (keys.length === 0) {
+        showToast('Tidak ada data donatur untuk di-export.', true);
+        return;
+      }
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(latestDonations, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `data-donatur-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`✅ Export berhasil (${keys.length} donatur).`);
+    });
+
+    // Import JSON
+    const importDonorFile = document.getElementById('importDonorFile');
+    document.getElementById('importDonorBtn').addEventListener('click', () => {
+      importDonorFile.value = '';
+      importDonorFile.click();
+    });
+
+    importDonorFile.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const items = Array.isArray(parsed)
+          ? parsed
+          : (parsed && typeof parsed === 'object' ? Object.values(parsed) : []);
+
+        const validItems = items.filter(it => it && typeof it === 'object' && (it.name || it.amount));
+        if (validItems.length === 0) {
+          showToast('Format JSON tidak valid atau kosong.', true);
+          return;
+        }
+
+        if (!confirm(`Ditemukan ${validItems.length} data donatur. Tambahkan ke Firebase sekarang?`)) return;
+
+        for (const item of validItems) {
+          let formattedAmount = item.amount;
+          if (typeof formattedAmount === 'number') {
+            formattedAmount = 'Rp ' + formattedAmount.toLocaleString('id-ID');
+          } else if (!formattedAmount) {
+            formattedAmount = 'Rp 0';
+          }
+          await push(donationsRef, {
+            name: String(item.name || 'Anonim').trim(),
+            amount: String(formattedAmount),
+            coffee: parseInt(item.coffee, 10) || 1,
+            timestamp: item.timestamp || Date.now()
+          });
+        }
+        showToast(`✅ Import selesai (${validItems.length} donatur ditambahkan).`);
+      } catch (err) {
+        showToast('Gagal import JSON: ' + err.message, true);
       }
     });
   </script>
