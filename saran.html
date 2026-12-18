@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kritik, Saran & Masukan - Buana Media</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #181b24;
+      --surface: #222634;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-hover: #6366f1;
+      --danger: #ef4444;
+      --success: #10b981;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      transition: 0.18s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(129, 140, 248, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      padding: 5px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .icon-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: rgba(129, 140, 248, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .card-header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .card-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    label span.opt {
+      font-weight: 500;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 16px; /* Cegah auto-zoom di Safari iPhone */
+      outline: none;
+      transition: 0.18s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      line-height: 1.55;
+    }
+
+    /* Pilihan Kategori Cepat */
+    .category-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-btn {
+      cursor: pointer;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .cat-btn.active {
+      background: rgba(129, 140, 248, 0.18);
+      border-color: var(--accent);
+      color: #c7d2fe;
+    }
+
+    /* Rating Bintang */
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+    }
+
+    .star-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 1.45rem;
+      line-height: 1;
+      color: #334155;
+      transition: transform 0.15s ease, color 0.15s ease;
+      padding: 2px;
+    }
+
+    .star-btn.active {
+      color: var(--amber);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .rating-label {
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .char-counter {
+      text-align: right;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Honeypot anti-spam (tersembunyi dari manusia) */
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .alert {
+      display: none;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .alert.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #fca5a5;
+    }
+
+    .submit-btn {
+      width: 100%;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0f1117;
+      border: none;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.18s ease;
+      margin-top: 6px;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* State Sukses */
+    .success-view {
+      display: none;
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    .success-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+    }
+
+    .success-view h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .success-view p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .success-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      cursor: pointer;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 20px 16px; border-radius: 16px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .card-header h1 { font-size: 1.2rem; }
+      .success-actions { flex-direction: column; }
+      .success-actions a, .success-actions button { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <div class="top-nav">
+      <a href="index.html" class="back-link">← Kembali ke Portal</a>
+      <span class="brand-tag">Buana Media</span>
+    </div>
+
+    <div class="card">
+      <!-- FORM VIEW -->
+      <div id="formView">
+        <div class="card-header">
+          <div class="icon-badge">💬</div>
+          <h1>Kritik, Saran & Masukan</h1>
+          <p>Pendapat Anda membantu kami meningkatkan kualitas aplikasi dan layanan Buana Media.</p>
+        </div>
+
+        <div id="alertBox" class="alert"></div>
+
+        <form id="feedbackForm">
+          <!-- Anti-spam honeypot -->
+          <input type="text" id="websiteField" class="hp-field" tabindex="-1" autocomplete="off">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="senderName">Nama <span class="opt">Opsional</span></label>
+              <input type="text" id="senderName" maxlength="60" placeholder="Anonim">
+            </div>
+            <div class="form-group">
+              <label for="senderContact">Email / WhatsApp <span class="opt">Opsional</span></label>
+              <input type="text" id="senderContact" maxlength="80" placeholder="Untuk balasan jika perlu">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Kategori Masukan</label>
+            <div class="category-grid" id="categoryGrid">
+              <button type="button" class="cat-btn active" data-value="Saran">💡 Saran</button>
+              <button type="button" class="cat-btn" data-value="Kritik">📝 Kritik</button>
+              <button type="button" class="cat-btn" data-value="Request Fitur">🚀 Request Fitur</button>
+              <button type="button" class="cat-btn" data-value="Laporan Bug">🐞 Laporan Bug</button>
+              <button type="button" class="cat-btn" data-value="Lainnya">📌 Lainnya</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Penilaian Anda <span class="opt">Opsional</span></label>
+            <div class="rating-row" id="ratingRow">
+              <button type="button" class="star-btn" data-star="1" aria-label="1 bintang">★</button>
+              <button type="button" class="star-btn" data-star="2" aria-label="2 bintang">★</button>
+              <button type="button" class="star-btn" data-star="3" aria-label="3 bintang">★</button>
+              <button type="button" class="star-btn" data-star="4" aria-label="4 bintang">★</button>
+              <button type="button" class="star-btn" data-star="5" aria-label="5 bintang">★</button>
+              <span class="rating-label" id="ratingLabel">Belum dipilih</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="feedbackMessage">Pesan / Detail Masukan <span class="opt">Wajib</span></label>
+            <textarea id="feedbackMessage" required maxlength="1500" placeholder="Tuliskan kritik, saran, ide fitur, atau kendala yang Anda temukan..."></textarea>
+            <div class="char-counter"><span id="charCount">0</span> / 1500</div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="submit-btn">
+            <span>Kirim Masukan</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- SUCCESS VIEW -->
+      <div id="successView" class="success-view">
+        <div class="success-icon">✓</div>
+        <h2>Terima Kasih!</h2>
+        <p>Kritik, saran, atau masukan Anda telah tersimpan dan akan ditinjau oleh tim Buana Media.</p>
+        <div class="success-actions">
+          <button type="button" id="sendAgainBtn" class="btn-secondary">Kirim Masukan Lain</button>
+          <a href="index.html" class="submit-btn" style="width:auto; padding:10px 18px; margin-top:0; font-size:0.84rem; text-decoration:none;">Kembali ke Portal</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    © 2026 <a href="https://www.buanamedia.my.id" target="_blank" rel="noopener noreferrer">Buana Media</a>. Semua masukan Anda sangat berarti.
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getDatabase, ref, push } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ',
+      authDomain: 'aplikasi-67284.firebaseapp.com',
+      databaseURL: 'https://aplikasi-67284-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'aplikasi-67284',
+      storageBucket: 'aplikasi-67284.firebasestorage.app',
+      messagingSenderId: '93937162466',
+      appId: '1:93937162466:web:9450bfe8ebf727044d26bb'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const FEEDBACK_REF = ref(db, 'portal/feedback');
+
+    let selectedCategory = 'Saran';
+    let selectedRating = 0;
+
+    const ratingLabels = {
+      0: 'Belum dipilih',
+      1: 'Kurang',
+      2: 'Cukup',
+      3: 'Baik',
+      4: 'Sangat Baik',
+      5: 'Luar Biasa'
+    };
+
+    // Pilihan kategori
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedCategory = btn.dataset.value;
+      });
+    });
+
+    // Pilihan rating bintang
+    document.querySelectorAll('.star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.dataset.star, 10);
+        selectedRating = (selectedRating === val) ? 0 : val;
+        document.querySelectorAll('.star-btn').forEach((s) => {
+          s.classList.toggle('active', parseInt(s.dataset.star, 10) <= selectedRating);
+        });
+        document.getElementById('ratingLabel').textContent = ratingLabels[selectedRating];
+      });
+    });
+
+    // Hitung karakter pesan
+    const messageEl = document.getElementById('feedbackMessage');
+    const charCountEl = document.getElementById('charCount');
+    messageEl.addEventListener('input', () => {
+      charCountEl.textContent = messageEl.value.length;
+    });
+
+    function showError(msg) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = 'alert error';
+    }
+
+    function clearError() {
+      const box = document.getElementById('alertBox');
+      box.textContent = '';
+      box.className = 'alert';
+    }
+
+    // Submit form
+    document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+
+      // Honeypot check
+      if (document.getElementById('websiteField').value.trim() !== '') return;
+
+      const message = messageEl.value.trim();
+      if (message.length < 5) {
+        showError('Mohon tuliskan pesan minimal 5 karakter.');
+        return;
+      }
+
+      // Cooldown sederhana 15 detik agar tidak double-submit
+      const lastSubmit = parseInt(localStorage.getItem('bm_feedback_last') || '0', 10);
+      if (Date.now() - lastSubmit < 15000) {
+        showError('Mohon tunggu beberapa detik sebelum mengirim masukan lagi.');
+        return;
+      }
+
+      const name = document.getElementById('senderName').value.trim() || 'Anonim';
+      const contact = document.getElementById('senderContact').value.trim();
+      const submitBtn = document.getElementById('submitBtn');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Mengirim...';
+
+      try {
+        await push(FEEDBACK_REF, {
+          name,
+          contact,
+          category: selectedCategory,
+          rating: selectedRating,
+          message,
+          status: 'baru',
+          timestamp: Date.now()
+        });
+
+        localStorage.setItem('bm_feedback_last', String(Date.now()));
+        document.getElementById('feedbackForm').reset();
+        charCountEl.textContent = '0';
+        selectedRating = 0;
+        document.querySelectorAll('.star-btn').forEach(s => s.classList.remove('active'));
+        document.getElementById('ratingLabel').textContent = ratingLabels[0];
+
+        document.getElementById('formView').style.display = 'none';
+        document.getElementById('successView').style.display = 'block';
+      } catch (err) {
+        showError('Gagal mengirim masukan: ' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Kirim Masukan</span>';
+      }
+    });
+
+    // Tombol kirim masukan lagi
+    document.getElementById('sendAgainBtn').addEventListener('click', () => {
+      document.getElementById('successView').style.display = 'none';
+      document.getElementById('formView').style.display = 'block';
+      clearError();
+    });
+  </script>
+</body>
+</html>
