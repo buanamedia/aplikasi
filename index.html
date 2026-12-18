@@ -808,5 +808,370 @@
       }, 300);
     });
   </script>
+
+<!-- === FLOATING KRITIK, SARAN & MASUKAN === -->
+<style>
+  .fb-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 900;
+    background: #818cf8;
+    color: #0f1117;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .fb-fab:hover {
+    background: #6366f1;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .fb-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 16px;
+  }
+  .fb-overlay.open { display: flex; }
+
+  .fb-modal {
+    width: 100%;
+    max-width: 390px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #181b24;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 20px;
+    color: #f1f5f9;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .fb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .fb-head h3 { font-size: 1rem; font-weight: 800; margin: 0; }
+  .fb-close {
+    background: #222634;
+    color: #94a3b8;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .fb-close:hover { color: #fff; background: #334155; }
+
+  .fb-group { margin-bottom: 12px; }
+  .fb-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+  .fb-group label span { color: #94a3b8; font-weight: 500; }
+
+  .fb-modal input[type="text"],
+  .fb-modal textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0f1117;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 16px; /* Cegah auto-zoom Safari iPhone */
+    font-family: inherit;
+    outline: none;
+  }
+  .fb-modal input:focus,
+  .fb-modal textarea:focus { border-color: #818cf8; }
+  .fb-modal textarea { min-height: 95px; resize: vertical; }
+
+  .fb-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fb-cat {
+    cursor: pointer;
+    background: #0f1117;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .fb-cat.active {
+    background: rgba(129, 140, 248, 0.2);
+    border-color: #818cf8;
+    color: #c7d2fe;
+  }
+
+  .fb-stars {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #0f1117;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
+  .fb-star {
+    background: none;
+    border: none;
+    font-size: 1.35rem;
+    color: #334155;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+  .fb-star.active { color: #f59e0b; }
+  .fb-star-text { margin-left: auto; font-size: 0.74rem; color: #94a3b8; }
+
+  .fb-alert {
+    display: none;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    margin-bottom: 10px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  .fb-submit {
+    width: 100%;
+    cursor: pointer;
+    background: #818cf8;
+    color: #0f1117;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+  .fb-submit:hover { background: #6366f1; color: #fff; }
+  .fb-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .fb-hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+
+  .fb-success { display: none; text-align: center; padding: 14px 4px; }
+  .fb-success h4 { font-size: 1.1rem; font-weight: 800; margin: 8px 0 6px; color: #34d399; }
+  .fb-success p { font-size: 0.82rem; color: #94a3b8; margin-bottom: 16px; }
+
+  @media (max-width: 520px) {
+    .fb-fab { right: 14px; bottom: 14px; padding: 11px 14px; }
+    .fb-overlay { align-items: center; justify-content: center; padding: 12px; }
+  }
+</style>
+
+<button type="button" id="fbOpenBtn" class="fb-fab" aria-label="Beri Saran">
+  <span>💬</span>
+  <span>Saran</span>
+</button>
+
+<div id="fbOverlay" class="fb-overlay" aria-hidden="true">
+  <div class="fb-modal">
+    <div class="fb-head">
+      <h3>💬 Kritik & Saran</h3>
+      <button type="button" id="fbCloseBtn" class="fb-close" aria-label="Tutup">✕</button>
+    </div>
+
+    <div id="fbFormWrap">
+      <div id="fbAlert" class="fb-alert"></div>
+      <form id="fbForm">
+        <input type="text" id="fbHp" class="fb-hp" tabindex="-1" autocomplete="off">
+
+        <div class="fb-group">
+          <label for="fbName">Nama <span>Opsional</span></label>
+          <input type="text" id="fbName" maxlength="60" placeholder="Anonim">
+        </div>
+
+        <div class="fb-group">
+          <label for="fbContact">Email / WA <span>Opsional</span></label>
+          <input type="text" id="fbContact" maxlength="80" placeholder="Jika perlu dibalas">
+        </div>
+
+        <div class="fb-group">
+          <label>Kategori</label>
+          <div class="fb-cats" id="fbCats">
+            <button type="button" class="fb-cat active" data-val="Saran">💡 Saran</button>
+            <button type="button" class="fb-cat" data-val="Kritik">📝 Kritik</button>
+            <button type="button" class="fb-cat" data-val="Request Fitur">🚀 Fitur</button>
+            <button type="button" class="fb-cat" data-val="Laporan Bug">🐞 Bug</button>
+          </div>
+        </div>
+
+        <div class="fb-group">
+          <label>Rating <span>Opsional</span></label>
+          <div class="fb-stars" id="fbStars">
+            <button type="button" class="fb-star" data-star="1">★</button>
+            <button type="button" class="fb-star" data-star="2">★</button>
+            <button type="button" class="fb-star" data-star="3">★</button>
+            <button type="button" class="fb-star" data-star="4">★</button>
+            <button type="button" class="fb-star" data-star="5">★</button>
+            <span class="fb-star-text" id="fbStarText">Belum dipilih</span>
+          </div>
+        </div>
+
+        <div class="fb-group">
+          <label for="fbMessage">Pesan <span>Wajib</span></label>
+          <textarea id="fbMessage" required maxlength="1500" placeholder="Tulis kritik, saran, atau ide Anda..."></textarea>
+        </div>
+
+        <button type="submit" id="fbSubmitBtn" class="fb-submit">Kirim Masukan</button>
+      </form>
+    </div>
+
+    <div id="fbSuccessWrap" class="fb-success">
+      <div style="font-size:2rem;">✅</div>
+      <h4>Terima Kasih!</h4>
+      <p>Masukan Anda sudah tersimpan dan akan kami tinjau.</p>
+      <button type="button" id="fbDoneBtn" class="fb-submit">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getDatabase, ref, push } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+  const fbConfig = {
+    apiKey: 'AIzaSyC8kqllDlUpdMLjZqp20ngVc3G0gJqafKQ',
+    authDomain: 'aplikasi-67284.firebaseapp.com',
+    databaseURL: 'https://aplikasi-67284-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'aplikasi-67284',
+    storageBucket: 'aplikasi-67284.firebasestorage.app',
+    messagingSenderId: '93937162466',
+    appId: '1:93937162466:web:9450bfe8ebf727044d26bb'
+  };
+
+  const fbApp = getApps().find(a => a.name === 'feedbackApp') || initializeApp(fbConfig, 'feedbackApp');
+  const fbDb = getDatabase(fbApp);
+  const fbRef = ref(fbDb, 'portal/feedback');
+
+  const overlay = document.getElementById('fbOverlay');
+  const formWrap = document.getElementById('fbFormWrap');
+  const successWrap = document.getElementById('fbSuccessWrap');
+  const alertBox = document.getElementById('fbAlert');
+  const starText = document.getElementById('fbStarText');
+
+  let category = 'Saran';
+  let rating = 0;
+  const labels = { 0: 'Belum dipilih', 1: 'Kurang', 2: 'Cukup', 3: 'Baik', 4: 'Sangat Baik', 5: 'Luar Biasa' };
+
+  function openFb() {
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeFb() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    setTimeout(() => {
+      formWrap.style.display = 'block';
+      successWrap.style.display = 'none';
+      alertBox.style.display = 'none';
+    }, 150);
+  }
+
+  document.getElementById('fbOpenBtn').addEventListener('click', openFb);
+  document.getElementById('fbCloseBtn').addEventListener('click', closeFb);
+  document.getElementById('fbDoneBtn').addEventListener('click', closeFb);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeFb(); });
+
+  document.querySelectorAll('.fb-cat').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fb-cat').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      category = btn.dataset.val;
+    });
+  });
+
+  document.querySelectorAll('.fb-star').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = parseInt(btn.dataset.star, 10);
+      rating = (rating === val) ? 0 : val;
+      document.querySelectorAll('.fb-star').forEach(s => {
+        s.classList.toggle('active', parseInt(s.dataset.star, 10) <= rating);
+      });
+      starText.textContent = labels[rating];
+    });
+  });
+
+  document.getElementById('fbForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    alertBox.style.display = 'none';
+
+    if (document.getElementById('fbHp').value.trim() !== '') return;
+
+    const message = document.getElementById('fbMessage').value.trim();
+    if (message.length < 5) {
+      alertBox.textContent = 'Pesan minimal 5 karakter.';
+      alertBox.style.display = 'block';
+      return;
+    }
+
+    const last = parseInt(localStorage.getItem('bm_feedback_last') || '0', 10);
+    if (Date.now() - last < 15000) {
+      alertBox.textContent = 'Tunggu beberapa detik sebelum mengirim lagi.';
+      alertBox.style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('fbSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim...';
+
+    try {
+      await push(fbRef, {
+        name: document.getElementById('fbName').value.trim() || 'Anonim',
+        contact: document.getElementById('fbContact').value.trim(),
+        category,
+        rating,
+        message,
+        status: 'baru',
+        timestamp: Date.now()
+      });
+      localStorage.setItem('bm_feedback_last', String(Date.now()));
+      document.getElementById('fbForm').reset();
+      rating = 0;
+      document.querySelectorAll('.fb-star').forEach(s => s.classList.remove('active'));
+      starText.textContent = labels[0];
+      formWrap.style.display = 'none';
+      successWrap.style.display = 'block';
+    } catch (err) {
+      alertBox.textContent = 'Gagal mengirim: ' + err.message;
+      alertBox.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Kirim Masukan';
+    }
+  });
+</script>
+<!-- === END FLOATING KRITIK & SARAN === -->
+  
 </body>
 </html>
