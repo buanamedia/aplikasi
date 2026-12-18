@@ -714,7 +714,11 @@
         const badgeType = (item.badge || 'free').toLowerCase() === 'paid' ? 'paid' : 'free';
         const badgeText = badgeType === 'paid' ? 'PAID' : 'FREE';
 
-        return '<a href="' + item.url + '" class="menu-card">' +
+        const cardStyle = item.color
+          ? ' style="background-color: ' + item.color + '; border-color: ' + item.color + ';"'
+          : '';
+
+        return '<a href="' + item.url + '" class="menu-card"' + cardStyle + '>' +
           '<button type="button" class="star-btn ' + (isStarred ? 'starred' : '') + '" data-id="' + item.id + '" title="Simpan ke Favorit">' +
             (isStarred ? '★' : '☆') +
           '</button>' +
