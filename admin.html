@@ -50,21 +50,22 @@
       font-size: 0.72rem; padding: 4px 10px; border-radius: 99px; font-weight: 700;
     }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button, .btn {
-      cursor: pointer; border: none; border-radius: 10px; padding: 10px 16px;
-      font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;
-      transition: 0.2s; text-decoration: none;
+      cursor: pointer; border: 1px solid transparent; border-radius: 9px;
+      height: 36px; padding: 0 13px;
+      font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+      transition: 0.18s ease; text-decoration: none; white-space: nowrap;
     }
-    .btn-primary { background: var(--accent); color: #0f1117; font-weight: 700; }
-    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover { background: #059669; }
-    .btn-amber { background: var(--amber); color: #0f172a; font-weight: 700; }
-    .btn-amber:hover { background: var(--amber-hover); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: var(--surface); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 7px 10px; }
+    .btn-primary { background: rgba(129, 140, 248, 0.18); border-color: rgba(129, 140, 248, 0.35); color: #c7d2fe; }
+    .btn-primary:hover { background: var(--accent); color: #0f1117; }
+    .btn-success { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.38); color: #6ee7b7; }
+    .btn-success:hover { background: var(--success); color: #052e16; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
+    .btn-amber:hover { background: var(--amber); color: #0f172a; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: rgba(255, 255, 255, 0.2); background: #2b3042; }
+    .btn-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.28); color: #fca5a5; }
     .btn-danger:hover { background: var(--danger); color: #fff; }
 
     .grid-layout { display: grid; grid-template-columns: 1fr 370px; gap: 24px; }
@@ -88,14 +89,22 @@
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
 
-    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    .item-list { display: flex; flex-direction: column; gap: 6px; }
     .menu-row {
-      display: grid; grid-template-columns: 68px 1fr 1.1fr 100px 46px auto; gap: 10px; align-items: center;
-      background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      display: grid; grid-template-columns: 54px 1fr 1.15fr 78px 34px auto; gap: 6px; align-items: center;
+      background: var(--bg); padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .menu-row input[type="text"],
+    .menu-row select {
+      height: 30px; padding: 0 8px; font-size: 0.76rem; border-radius: 7px;
+    }
+    .menu-row .row-ctrl-btn {
+      height: 28px; width: 28px; padding: 0; justify-content: center;
+      font-size: 0.72rem; border-radius: 7px;
     }
     .color-picker {
-      width: 46px; height: 38px; padding: 2px; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+      width: 34px; height: 30px; padding: 2px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 7px; cursor: pointer;
     }
     @media (max-width: 720px) { .menu-row { grid-template-columns: 1fr; } }
 
@@ -350,11 +359,11 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
         <button type="submit" class="donor-submit-btn">+ Simpan ke Firebase</button>
       </form>
 
-      <!-- TOMBOL EXPORT & IMPORT -->
+      <!-- TOMBOL EXPORT & IMPORT CSV -->
       <div class="donor-tools">
-        <button type="button" class="donor-tool-btn" id="exportDonorBtn">⬇️ Export JSON</button>
-        <button type="button" class="donor-tool-btn" id="importDonorBtn">⬆️ Import JSON</button>
-        <input type="file" id="importDonorFile" accept=".json,application/json" style="display:none;">
+        <button type="button" class="donor-tool-btn" id="exportDonorBtn">⬇️ Export CSV</button>
+        <button type="button" class="donor-tool-btn" id="importDonorBtn">⬆️ Import CSV</button>
+        <input type="file" id="importDonorFile" accept=".csv,text/csv" style="display:none;">
       </div>
 
       <div class="donor-list-section">
@@ -514,7 +523,7 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
         iconInput.type = 'text';
         iconInput.placeholder = 'Ikon/URL';
         iconInput.style.textAlign = 'center';
-        iconInput.style.fontSize = '1.1rem';
+        iconInput.style.fontSize = '0.78rem';
         iconInput.value = item.icon || '';
         iconInput.addEventListener('input', (e) => { currentConfig.menus[index].icon = e.target.value; });
 
@@ -551,26 +560,24 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
 
         const ctrlDiv = document.createElement('div');
         ctrlDiv.style.display = 'flex';
-        ctrlDiv.style.gap = '6px';
+        ctrlDiv.style.gap = '4px';
         ctrlDiv.style.justifyContent = 'flex-end';
 
         const upBtn = document.createElement('button');
         upBtn.type = 'button';
-        upBtn.className = 'btn btn-outline';
-        upBtn.style.padding = '6px 9px';
+        upBtn.className = 'btn btn-outline row-ctrl-btn';
         upBtn.textContent = '↑';
         upBtn.addEventListener('click', () => moveMenu(index, -1));
 
         const downBtn = document.createElement('button');
         downBtn.type = 'button';
-        downBtn.className = 'btn btn-outline';
-        downBtn.style.padding = '6px 9px';
+        downBtn.className = 'btn btn-outline row-ctrl-btn';
         downBtn.textContent = '↓';
         downBtn.addEventListener('click', () => moveMenu(index, 1));
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'btn btn-danger';
+        delBtn.className = 'btn btn-danger row-ctrl-btn';
         delBtn.textContent = '✕';
         delBtn.addEventListener('click', () => {
           currentConfig.menus.splice(index, 1);
@@ -724,27 +731,69 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
       }
     });
 
-    // Export JSON
+    // Helper escape CSV
+    function csvEscape(val) {
+      const str = String(val ?? '');
+      return /[",\n\r]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+    }
+
+    // Helper parse 1 baris CSV (mendukung tanda kutip & koma/titik koma)
+    function parseCsvLine(line, delimiter = ',') {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    // Export CSV (dengan UTF-8 BOM agar rapi dibuka di Excel)
     document.getElementById('exportDonorBtn').addEventListener('click', () => {
-      const keys = Object.keys(latestDonations || {});
-      if (keys.length === 0) {
+      const values = Object.values(latestDonations || {});
+      if (values.length === 0) {
         showToast('Tidak ada data donatur untuk di-export.', true);
         return;
       }
+      const rows = ['Nama,Nominal,Kopi,Timestamp'];
+      values.forEach((item) => {
+        const cleanAmount = String(item.amount || '0').replace(/[^\d]/g, '') || '0';
+        rows.push([
+          csvEscape(item.name || 'Anonim'),
+          csvEscape(cleanAmount),
+          csvEscape(item.coffee || 1),
+          csvEscape(item.timestamp || Date.now())
+        ].join(','));
+      });
+
       const dateStr = new Date().toISOString().slice(0, 10);
-      const blob = new Blob([JSON.stringify(latestDonations, null, 2)], { type: 'application/json' });
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `data-donatur-${dateStr}.json`;
+      a.download = `data-donatur-${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast(`✅ Export berhasil (${keys.length} donatur).`);
+      showToast(`✅ Export CSV berhasil (${values.length} donatur).`);
     });
 
-    // Import JSON
+    // Import CSV
     const importDonorFile = document.getElementById('importDonorFile');
     document.getElementById('importDonorBtn').addEventListener('click', () => {
       importDonorFile.value = '';
@@ -756,37 +805,47 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
       if (!file) return;
 
       try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        const items = Array.isArray(parsed)
-          ? parsed
-          : (parsed && typeof parsed === 'object' ? Object.values(parsed) : []);
-
-        const validItems = items.filter(it => it && typeof it === 'object' && (it.name || it.amount));
-        if (validItems.length === 0) {
-          showToast('Format JSON tidak valid atau kosong.', true);
+        const rawText = (await file.text()).replace(/^\uFEFF/, '');
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) {
+          showToast('File CSV kosong.', true);
           return;
         }
 
-        if (!confirm(`Ditemukan ${validItems.length} data donatur. Tambahkan ke Firebase sekarang?`)) return;
+        // Deteksi otomatis pemisah koma atau titik koma (dari Excel Indonesia)
+        const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+        const firstCols = parseCsvLine(lines[0], delimiter).map(c => c.toLowerCase());
+        const startIdx = (firstCols[0] === 'nama' || firstCols[0] === 'name') ? 1 : 0;
 
-        for (const item of validItems) {
-          let formattedAmount = item.amount;
-          if (typeof formattedAmount === 'number') {
-            formattedAmount = 'Rp ' + formattedAmount.toLocaleString('id-ID');
-          } else if (!formattedAmount) {
-            formattedAmount = 'Rp 0';
-          }
-          await push(donationsRef, {
-            name: String(item.name || 'Anonim').trim(),
-            amount: String(formattedAmount),
-            coffee: parseInt(item.coffee, 10) || 1,
-            timestamp: item.timestamp || Date.now()
+        const validItems = [];
+        for (let i = startIdx; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i], delimiter);
+          const name = (cols[0] || '').trim();
+          if (!name) continue;
+          const rawAmount = parseInt(String(cols[1] || '0').replace(/[^\d]/g, ''), 10) || 0;
+          const coffee = parseInt(cols[2], 10) || 1;
+          const timestamp = parseInt(cols[3], 10) || Date.now();
+          validItems.push({
+            name,
+            amount: 'Rp ' + rawAmount.toLocaleString('id-ID'),
+            coffee,
+            timestamp
           });
         }
-        showToast(`✅ Import selesai (${validItems.length} donatur ditambahkan).`);
+
+        if (validItems.length === 0) {
+          showToast('Tidak ada data valid di file CSV.', true);
+          return;
+        }
+
+        if (!confirm(`Ditemukan ${validItems.length} data donatur dari CSV. Tambahkan ke Firebase sekarang?`)) return;
+
+        for (const item of validItems) {
+          await push(donationsRef, item);
+        }
+        showToast(`✅ Import CSV selesai (${validItems.length} donatur ditambahkan).`);
       } catch (err) {
-        showToast('Gagal import JSON: ' + err.message, true);
+        showToast('Gagal import CSV: ' + err.message, true);
       }
     });
   </script>
