@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Watermark Studio - By Buana Media</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--panel);
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .brand-title h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-left: 1.85rem;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      white-space: nowrap;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      height: fit-content;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+      font-weight: 600;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    label {
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label span.val {
+      color: var(--primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--panel-light);
+      border: 1px dashed #64748b;
+      color: var(--text);
+      padding: 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .file-btn:hover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 0.25rem;
+      border-radius: 8px;
+      gap: 0.25rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--panel-light);
+      color: var(--text);
+    }
+
+    input[type="text"], input[type="color"], select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid #475569;
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    input[type="color"] {
+      height: 38px;
+      padding: 0.2rem;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+
+    .preset-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.15);
+    }
+
+    .export-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      padding: 0.9rem;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .workspace {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      background: #050810;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 420px;
+      max-height: 70vh;
+      border: 1px solid var(--border);
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 70vh;
+      display: block;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .placeholder-text {
+      position: absolute;
+      color: var(--muted);
+      text-align: center;
+      pointer-events: none;
+      padding: 1rem;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--bg);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+    }
+
+    .play-btn {
+      background: var(--panel-light);
+      border: none;
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      min-width: 80px;
+    }
+
+    .play-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.1s linear;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+.header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-support {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: linear-gradient(to right, #e11d48, #d97706);
+      color: #ffffff;
+      border: none;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-support:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-support:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    [id*="qris-float"],
+    [class*="qris-float"],
+    .qris-floating-btn,
+    #qris-floating {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-title">
+      <h1>🎬 Video Watermark Studio</h1>
+      <span class="brand-sub">By Buana Media</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btnDukungan" class="btn-support" onclick="handleSupportClick()">
+        ☕ Dukungan
+      </button>
+      <span class="badge">🔒 100% Diproses Lokal di Browser</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Panel Kontrol -->
+    <aside class="sidebar">
+      <div>
+        <div class="section-title">1. Sumber Video</div>
+        <label for="videoInput" class="file-btn">
+          📁 Pilih File Video (MP4 / WebM / MOV)
+        </label>
+        <input type="file" id="videoInput" accept="video/*" />
+        <div id="videoFileName" style="font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; word-break: break-all;"></div>
+      </div>
+
+      <div>
+        <div class="section-title">2. Jenis Watermark</div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tabImage" onclick="switchMode('image')">Gambar / Logo</button>
+          <button class="tab-btn" id="tabText" onclick="switchMode('text')">Teks</button>
+        </div>
+
+        <!-- Mode Gambar -->
+        <div id="imageControls" style="margin-top: 0.75rem;">
+          <label for="watermarkInput" class="file-btn">
+            🖼️ Pilih Gambar Watermark (PNG / JPG)
+          </label>
+          <input type="file" id="watermarkInput" accept="image/*" />
+          <div id="wmFileName" style="font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; word-break: break-all;"></div>
+        </div>
+
+        <!-- Mode Teks -->
+        <div id="textControls" class="hidden" style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem;">
+          <div class="control-group">
+            <label>Isi Teks</label>
+            <input type="text" id="wmText" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <div class="control-group">
+              <label>Warna Teks</label>
+              <input type="color" id="wmColor" value="#ffffff" />
+            </div>
+            <div class="control-group">
+              <label>Bayangan (Shadow)</label>
+              <select id="wmShadow">
+                <option value="yes">Aktif (Jelas)</option>
+                <option value="no">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">3. Ukuran & Transparansi</div>
+        <div class="control-group" style="margin-bottom: 0.85rem;">
+          <label>Ukuran (Skala) <span class="val" id="scaleVal">25%</span></label>
+          <input type="range" id="wmScale" min="5" max="150" value="25" />
+        </div>
+
+        <div class="control-group">
+          <label>Transparansi (Opacity) <span class="val" id="opacityVal">80%</span></label>
+          <input type="range" id="wmOpacity" min="0" max="100" value="80" />
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">4. Posisi Watermark</div>
+        <div class="preset-grid" style="margin-bottom: 0.85rem;">
+          <button class="preset-btn" onclick="setPreset('top-left')">↖ Kiri Atas</button>
+          <button class="preset-btn" onclick="setPreset('top-center')">↑ Tengah Atas</button>
+          <button class="preset-btn" onclick="setPreset('top-right')">↗ Kanan Atas</button>
+          <button class="preset-btn" onclick="setPreset('center-left')">← Kiri Tengah</button>
+          <button class="preset-btn" onclick="setPreset('center')">• Tengah</button>
+          <button class="preset-btn" onclick="setPreset('center-right')">→ Kanan Tengah</button>
+          <button class="preset-btn" onclick="setPreset('bottom-left')">↙ Kiri Bawah</button>
+          <button class="preset-btn" onclick="setPreset('bottom-center')">↓ Tengah Bawah</button>
+          <button class="preset-btn" onclick="setPreset('bottom-right')">↘ Kanan Bawah</button>
+        </div>
+
+        <div class="control-group" style="margin-bottom: 0.65rem;">
+          <label>Posisi Horizontal (X) <span class="val" id="posXVal">90%</span></label>
+          <input type="range" id="wmPosX" min="0" max="100" value="90" />
+        </div>
+
+        <div class="control-group">
+          <label>Posisi Vertikal (Y) <span class="val" id="posYVal">90%</span></label>
+          <input type="range" id="wmPosY" min="0" max="100" value="90" />
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">5. Simpan Hasil</div>
+        <div class="export-box">
+          <div class="control-group">
+            <label for="outputFileName" style="font-weight: 600; color: #e2e8f0;">📝 Nama File Video Hasil Download</label>
+            <input type="text" id="outputFileName" />
+          </div>
+
+          <button id="exportBtn" class="btn-primary" disabled onclick="toggleExport()">
+            ⬇️ Proses & Unduh Video
+          </button>
+
+          <div class="progress-container" id="progressBox">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+          <p id="exportStatus" style="font-size: 0.8rem; color: var(--muted); text-align: center;"></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area Preview -->
+    <section class="workspace">
+      <div class="canvas-wrapper">
+        <div class="placeholder-text" id="placeholderText">
+          Pilih video terlebih dahulu untuk melihat pratinjau.<br/>
+          <small>Tips: Anda juga bisa menggeser (drag) watermark langsung di layar video.</small>
+        </div>
+        <canvas id="previewCanvas"></canvas>
+      </div>
+
+      <div class="player-controls">
+        <button class="play-btn" id="playPauseBtn" disabled onclick="togglePlay()">▶ Play</button>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" disabled />
+        <span id="timeDisplay" style="font-size: 0.85rem; font-variant-numeric: tabular-nums; min-width: 95px; text-align: right;">00:00 / 00:00</span>
+      </div>
+
+      <div class="status-bar">
+        <span id="resolutionInfo">Resolusi: -</span>
+        <span>Geser watermark pada layar untuk mengatur posisi secara bebas</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Elemen Video Tersembunyi untuk Pemrosesan -->
+  <video id="sourceVideo" playsinline crossorigin="anonymous" style="display: none;"></video>
+
+  <script>
+    const videoInput = document.getElementById('videoInput');
+    const watermarkInput = document.getElementById('watermarkInput');
+    const sourceVideo = document.getElementById('sourceVideo');
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const wmScale = document.getElementById('wmScale');
+    const wmOpacity = document.getElementById('wmOpacity');
+    const wmPosX = document.getElementById('wmPosX');
+    const wmPosY = document.getElementById('wmPosY');
+    const wmText = document.getElementById('wmText');
+    const wmColor = document.getElementById('wmColor');
+    const wmShadow = document.getElementById('wmShadow');
+    const outputFileNameInput = document.getElementById('outputFileName');
+
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const seekBar = document.getElementById('seekBar');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const exportBtn = document.getElementById('exportBtn');
+    const progressBox = document.getElementById('progressBox');
+    const progressBar = document.getElementById('progressBar');
+    const exportStatus = document.getElementById('exportStatus');
+
+    let wmMode = 'image';
+    let wmImage = null;
+    let originalBaseName = 'watermarked-video';
+    let isDragging = false;
+    let isExporting = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let currentWmBounds = { x: 0, y: 0, w: 0, h: 0 };
+
+    function switchMode(mode) {
+      wmMode = mode;
+      document.getElementById('tabImage').classList.toggle('active', mode === 'image');
+      document.getElementById('tabText').classList.toggle('active', mode === 'text');
+      document.getElementById('imageControls').classList.toggle('hidden', mode !== 'image');
+      document.getElementById('textControls').classList.toggle('hidden', mode !== 'text');
+      renderFrame();
+    }
+
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      document.getElementById('videoFileName').textContent = file.name;
+      const dotIndex = file.name.lastIndexOf('.');
+      originalBaseName = dotIndex > 0 ? file.name.substring(0, dotIndex) + '-watermark' : file.name + '-watermark';
+      
+      // Otomatis isi kolom nama file jika masih kosong
+      if (!outputFileNameInput.value.trim()) {
+        outputFileNameInput.value = originalBaseName;
+      }
+
+      const url = URL.createObjectURL(file);
+      sourceVideo.src = url;
+      sourceVideo.load();
+    });
+
+    sourceVideo.addEventListener('loadedmetadata', () => {
+      canvas.width = sourceVideo.videoWidth;
+      canvas.height = sourceVideo.videoHeight;
+      document.getElementById('placeholderText').style.display = 'none';
+      document.getElementById('resolutionInfo').textContent = `Resolusi: ${canvas.width} x ${canvas.height} px`;
+
+      playPauseBtn.disabled = false;
+      seekBar.disabled = false;
+      exportBtn.disabled = false;
+      seekBar.max = sourceVideo.duration || 100;
+
+      sourceVideo.currentTime = 0.1;
+      updateTimeDisplay();
+    });
+
+    sourceVideo.addEventListener('seeked', renderFrame);
+
+    watermarkInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      document.getElementById('wmFileName').textContent = file.name;
+      const img = new Image();
+      img.onload = () => {
+        wmImage = img;
+        renderFrame();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    [wmScale, wmOpacity, wmPosX, wmPosY, wmText, wmColor, wmShadow].forEach(el => {
+      el.addEventListener('input', () => {
+        document.getElementById('scaleVal').textContent = wmScale.value + '%';
+        document.getElementById('opacityVal').textContent = wmOpacity.value + '%';
+        document.getElementById('posXVal').textContent = wmPosX.value + '%';
+        document.getElementById('posYVal').textContent = wmPosY.value + '%';
+        renderFrame();
+      });
+    });
+
+    function setPreset(pos) {
+      const map = {
+        'top-left': [5, 5],
+        'top-center': [50, 5],
+        'top-right': [95, 5],
+        'center-left': [5, 50],
+        'center': [50, 50],
+        'center-right': [95, 50],
+        'bottom-left': [5, 95],
+        'bottom-center': [50, 95],
+        'bottom-right': [95, 95]
+      };
+      const [x, y] = map[pos];
+      wmPosX.value = x;
+      wmPosY.value = y;
+      document.getElementById('posXVal').textContent = x + '%';
+      document.getElementById('posYVal').textContent = y + '%';
+      renderFrame();
+    }
+
+    function renderFrame() {
+      if (!canvas.width || !canvas.height) return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(sourceVideo, 0, 0, canvas.width, canvas.height);
+
+      const opacity = parseInt(wmOpacity.value, 10) / 100;
+      const scale = parseInt(wmScale.value, 10) / 100;
+      const posXRatio = parseInt(wmPosX.value, 10) / 100;
+      const posYRatio = parseInt(wmPosY.value, 10) / 100;
+
+      ctx.save();
+      ctx.globalAlpha = opacity;
+
+      if (wmMode === 'image' && wmImage) {
+        const targetW = canvas.width * scale;
+        const aspect = wmImage.height / wmImage.width;
+        const targetH = targetW * aspect;
+
+        const maxX = Math.max(0, canvas.width - targetW);
+        const maxY = Math.max(0, canvas.height - targetH);
+        const drawX = maxX * posXRatio;
+        const drawY = maxY * posYRatio;
+
+        ctx.drawImage(wmImage, drawX, drawY, targetW, targetH);
+        currentWmBounds = { x: drawX, y: drawY, w: targetW, h: targetH };
+
+      } else if (wmMode === 'text' && wmText.value.trim() !== '') {
+        const text = wmText.value;
+        const fontSize = Math.max(14, Math.round(canvas.width * 0.15 * scale));
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        ctx.textBaseline = 'top';
+
+        const metrics = ctx.measureText(text);
+        const targetW = metrics.width;
+        const targetH = fontSize * 1.15;
+
+        const maxX = Math.max(0, canvas.width - targetW);
+        const maxY = Math.max(0, canvas.height - targetH);
+        const drawX = maxX * posXRatio;
+        const drawY = maxY * posYRatio;
+
+        if (wmShadow.value === 'yes') {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+          ctx.shadowBlur = Math.max(4, fontSize * 0.12);
+          ctx.shadowOffsetX = 2;
+          ctx.shadowOffsetY = 2;
+        }
+
+        ctx.fillStyle = wmColor.value;
+        ctx.fillText(text, drawX, drawY);
+        currentWmBounds = { x: drawX, y: drawY, w: targetW, h: targetH };
+      }
+
+      ctx.restore();
+    }
+
+    function animationLoop() {
+      if (!sourceVideo.paused && !sourceVideo.ended) {
+        renderFrame();
+        seekBar.value = sourceVideo.currentTime;
+        updateTimeDisplay();
+
+        if (isExporting && sourceVideo.duration) {
+          const pct = Math.min(100, (sourceVideo.currentTime / sourceVideo.duration) * 100);
+          progressBar.style.width = pct.toFixed(1) + '%';
+          exportStatus.textContent = `Merender video lokal... ${pct.toFixed(0)}%`;
+        }
+
+        requestAnimationFrame(animationLoop);
+      }
+    }
+
+    function togglePlay() {
+      if (isExporting) return;
+      if (sourceVideo.paused) {
+        sourceVideo.play();
+        playPauseBtn.textContent = '⏸ Pause';
+        animationLoop();
+      } else {
+        sourceVideo.pause();
+        playPauseBtn.textContent = '▶ Play';
+      }
+    }
+
+    sourceVideo.addEventListener('ended', () => {
+      playPauseBtn.textContent = '▶ Play';
+      if (isExporting) {
+        finishExport();
+      }
+    });
+
+    seekBar.addEventListener('input', () => {
+      if (isExporting) return;
+      sourceVideo.currentTime = parseFloat(seekBar.value);
+      updateTimeDisplay();
+    });
+
+    function updateTimeDisplay() {
+      const cur = formatTime(sourceVideo.currentTime || 0);
+      const dur = formatTime(sourceVideo.duration || 0);
+      timeDisplay.textContent = `${cur} / ${dur}`;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (isExporting) return;
+      isDragging = true;
+      updatePositionFromPointer(e);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging || isExporting) return;
+      updatePositionFromPointer(e);
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    function updatePositionFromPointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      const maxX = Math.max(1, canvas.width - currentWmBounds.w);
+      const maxY = Math.max(1, canvas.height - currentWmBounds.h);
+
+      const targetX = clickX - currentWmBounds.w / 2;
+      const targetY = clickY - currentWmBounds.h / 2;
+
+      const pctX = Math.min(100, Math.max(0, Math.round((targetX / maxX) * 100)));
+      const pctY = Math.min(100, Math.max(0, Math.round((targetY / maxY) * 100)));
+
+      wmPosX.value = pctX;
+      wmPosY.value = pctY;
+      document.getElementById('posXVal').textContent = pctX + '%';
+      document.getElementById('posYVal').textContent = pctY + '%';
+      renderFrame();
+    }
+
+    function getSafeFileName(ext) {
+      let rawName = outputFileNameInput.value.trim();
+      if (!rawName) {
+        rawName = originalBaseName;
+      }
+      rawName = rawName.replace(/\.(mp4|webm|mov|mkv)$/i, '');
+      rawName = rawName.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').trim();
+      return `${rawName || 'watermarked-video'}.${ext}`;
+    }
+
+    function toggleExport() {
+      if (isExporting) {
+        cancelExport();
+      } else {
+        startExport();
+      }
+    }
+
+    function startExport() {
+      isExporting = true;
+      recordedChunks = [];
+      sourceVideo.pause();
+      sourceVideo.currentTime = 0;
+
+      exportBtn.textContent = '⏹ Batalkan Proses';
+      exportBtn.classList.add('btn-danger');
+      playPauseBtn.disabled = true;
+      seekBar.disabled = true;
+      outputFileNameInput.disabled = true;
+      progressBox.style.display = 'block';
+      progressBar.style.width = '0%';
+      exportStatus.textContent = 'Menyiapkan perekaman...';
+
+      const canvasStream = canvas.captureStream(30);
+      let combinedStream = canvasStream;
+
+      try {
+        const videoStream = sourceVideo.captureStream ? sourceVideo.captureStream() : sourceVideo.mozCaptureStream();
+        const audioTracks = videoStream.getAudioTracks();
+        if (audioTracks.length > 0) {
+          combinedStream = new MediaStream([
+            ...canvasStream.getVideoTracks(),
+            ...audioTracks
+          ]);
+        }
+      } catch (err) {
+        console.warn('Audio track tidak dapat diambil, mengekspor video saja:', err);
+      }
+
+      const mimeTypes = [
+        'video/mp4;codecs=avc1',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const selectedMime = mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) || '';
+
+      mediaRecorder = new MediaRecorder(combinedStream, {
+        mimeType: selectedMime,
+        videoBitsPerSecond: 5000000
+      });
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          recordedChunks.push(e.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        if (!isExporting) return;
+        const ext = selectedMime.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(recordedChunks, { type: selectedMime || 'video/webm' });
+        const downloadUrl = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = getSafeFileName(ext);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        resetExportUI(`Selesai! Tersimpan sebagai ${a.download}`);
+      };
+
+      mediaRecorder.start(200);
+      sourceVideo.play();
+      animationLoop();
+    }
+
+    function finishExport() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    function cancelExport() {
+      isExporting = false;
+      sourceVideo.pause();
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      resetExportUI('Proses dibatalkan.');
+    }
+
+    function resetExportUI(msg) {
+      isExporting = false;
+      exportBtn.textContent = '⬇️ Proses & Unduh Video';
+      exportBtn.classList.remove('btn-danger');
+      playPauseBtn.disabled = false;
+      seekBar.disabled = false;
+      outputFileNameInput.disabled = false;
+      playPauseBtn.textContent = '▶ Play';
+      exportStatus.textContent = msg;
+    }
+
+    // =========================================================================
+    // TOMBOL DUKUNGAN (QRIS POPUP + FIREBASE BANNER ON-DEMAND)
+    // =========================================================================
+    let isLoadingQrisScript = false;
+
+    function handleSupportClick() {
+      if (typeof window.openQrisModal === 'function') {
+        window.openQrisModal();
+        return;
+      }
+
+      if (isLoadingQrisScript) return;
+      isLoadingQrisScript = true;
+
+      const btn = document.getElementById('btnDukungan');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '⏳ Memuat...';
+      btn.disabled = true;
+
+      const popupScript = document.createElement('script');
+      popupScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-popup.js?v=300';
+      popupScript.onload = function() {
+        // Muat Firebase banner SETELAH wadah modal dibuat oleh qris-popup.js
+        const bannerScript = document.createElement('script');
+        bannerScript.type = 'module';
+        bannerScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-banner.js?v=' + Date.now();
+        document.body.appendChild(bannerScript);
+
+        isLoadingQrisScript = false;
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+
+        setTimeout(() => {
+          if (typeof window.openQrisModal === 'function') {
+            window.openQrisModal();
+          }
+        }, 200);
+      };
+      popupScript.onerror = function() {
+        isLoadingQrisScript = false;
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        alert('Gagal memuat jendela dukungan. Periksa koneksi internet Anda.');
+      };
+      document.body.appendChild(popupScript);
+    }
+  </script>
+
+  
+</body>
+</html>
