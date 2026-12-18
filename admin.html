@@ -41,10 +41,10 @@
     .dashboard { display: none; max-width: 1220px; margin: 0 auto; padding: 24px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; background: var(--panel); padding: 20px 24px; border-radius: 18px;
-      border: 1px solid var(--border); margin-bottom: 24px;
+      gap: 14px; background: var(--panel); padding: 18px 22px; border-radius: 18px;
+      border: 1px solid var(--border); margin-bottom: 22px;
     }
-    header h1 { font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    header h1 { font-size: 1.15rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .badge {
       background: rgba(16, 185, 129, 0.15); color: var(--success);
       font-size: 0.72rem; padding: 4px 10px; border-radius: 99px; font-weight: 700;
@@ -106,12 +106,49 @@
       width: 34px; height: 30px; padding: 2px; background: var(--bg);
       border: 1px solid var(--border); border-radius: 7px; cursor: pointer;
     }
-    @media (max-width: 720px) { .menu-row { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+      .dashboard { padding: 12px; }
+      header { padding: 14px; gap: 12px; margin-bottom: 14px; }
+      header h1 { font-size: 1.05rem; }
+      .actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .actions button, .actions .btn { width: 100%; justify-content: center; height: 38px; }
+      .card { padding: 14px; margin-bottom: 14px; border-radius: 14px; }
+      .menu-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 10px;
+      }
+      .menu-row input[type="text"],
+      .menu-row select {
+        height: 36px;
+        font-size: 16px;
+      }
+      .menu-row input[placeholder="Nama Aplikasi"],
+      .menu-row input[placeholder*="https://"] {
+        grid-column: 1 / -1;
+      }
+      .color-picker {
+        width: 100%;
+        height: 36px;
+      }
+      .menu-row .row-ctrl-btn {
+        height: 36px;
+        width: 36px;
+        font-size: 0.85rem;
+      }
+      input[type="text"], input[type="url"], input[type="number"], input[type="email"], input[type="password"], select, textarea {
+        font-size: 16px;
+      }
+    }
 
     .toast {
-      position: fixed; bottom: 24px; right: 24px; background: var(--success); color: #fff;
-      padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 0.85rem;
+      position: fixed; bottom: 20px; right: 20px; background: var(--success); color: #fff;
+      padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: 0.85rem;
       box-shadow: 0 10px 25px rgba(0,0,0,0.4); transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 120;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .toast { left: 12px; right: 12px; bottom: 12px; }
     }
     .toast.show { transform: translateY(0); opacity: 1; }
 
@@ -147,10 +184,14 @@
     .donor-modal input[type="text"],
     .donor-modal input[type="number"] {
       background: #1e293b; border: 1px solid #334155; color: #f1f5f9;
-      padding: 10px 12px; border-radius: 10px; font-size: 0.86rem;
+      padding: 10px 12px; border-radius: 10px; font-size: 16px;
     }
     .donor-modal input:focus { border-color: #fbbf24; }
     .donor-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 420px) {
+      .donor-modal { padding: 18px 16px; }
+      .donor-grid-2, .donor-tools { grid-template-columns: 1fr; }
+    }
 
     .donor-submit-btn {
       width: 100%; justify-content: center; background: #f59e0b; color: #020617;
@@ -243,7 +284,7 @@
     <div class="grid-layout">
       <!-- KOLOM KIRI ADMIN: DAFTAR KARTU APLIKASI -->
       <div class="card" style="align-self:start;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
           <h2 style="border:none; margin:0; padding:0;">🗂️ Daftar Kartu Aplikasi</h2>
           <button type="button" class="btn btn-primary" id="addMenuBtn">+ Tambah Aplikasi</button>
         </div>
