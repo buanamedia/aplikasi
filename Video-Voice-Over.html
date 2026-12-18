@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Voice Over & Scene Guide Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  [id*="qris-float"],
+    [class*="qris-float"],
+    .qris-floating-btn,
+    #qris-floating {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+          Video Voice-Over & Scene Studio
+        </h1>
+        <p class="text-xs text-slate-400 mt-0.5">By Buana Media &bull; Analisis Video Otomatis ke Naskah VO & Panduan Adegan</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="openApiModalBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium transition">
+          <span id="apiStatusDot" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          <span>Pengaturan API</span>
+        </button>
+
+        <button type="button" id="btnDukungan" onclick="handleSupportClick()" class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-sm font-semibold transition shadow-sm shadow-rose-950/50 cursor-pointer disabled:opacity-70">
+          <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+          <span>Dukungan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Kolom Kiri: Input & Upload Video -->
+    <section class="lg:col-span-5 space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <h2 class="text-base font-semibold text-white border-b border-slate-800 pb-3">1. Unggah Video & Konteks</h2>
+
+        <!-- Dropzone Upload -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">File Video (MP4, MKV, WEBM, MOV)</label>
+          <div id="dropZone" class="border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-xl p-5 text-center cursor-pointer transition bg-slate-950/50">
+            <input type="file" id="videoInput" accept="video/*" class="hidden" />
+            <div id="uploadPrompt">
+              <svg class="w-9 h-9 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <p class="text-sm font-medium text-slate-200">Klik atau seret file video ke sini</p>
+              <p class="text-xs text-slate-500 mt-1">Mendukung video pendek maupun panjang</p>
+            </div>
+            <div id="fileInfo" class="hidden text-left">
+              <p id="fileName" class="text-sm font-semibold text-emerald-400 truncate"></p>
+              <p id="fileMeta" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Preview -->
+        <div id="previewContainer" class="hidden">
+          <video id="videoPreview" controls class="w-full rounded-lg border border-slate-800 bg-black max-h-52"></video>
+        </div>
+
+        <!-- Input Channel -->
+        <div>
+          <label for="channelName" class="block text-xs font-medium text-slate-300 mb-1.5">Nama Channel / Brand</label>
+          <input type="text" id="channelName" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <!-- Gaya Bahasa -->
+        <div>
+          <label for="toneStyle" class="block text-xs font-medium text-slate-300 mb-1.5">Gaya Bahasa & Format</label>
+          <select id="toneStyle" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <option value="tutorial_santai">Tutorial Informatif & Santai (Cocok untuk YouTube Reguler)</option>
+            <option value="tutorial_cepat">Tutorial Cepat & Padat (Cocok untuk Shorts / Reels)</option>
+            <option value="storytelling">Storytelling / Fakta Menarik</option>
+            <option value="promosi_produk">Review / Promosi Produk & Aplikasi</option>
+          </select>
+        </div>
+
+        <!-- Catatan Tambahan / Poin Penting -->
+        <div>
+          <label for="contextNotes" class="block text-xs font-medium text-slate-300 mb-1.5">Poin Penjelasan / Fitur yang Dibahas (Opsional)</label>
+          <textarea id="contextNotes" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+        </div>
+
+        <!-- Tombol Generate -->
+        <button id="generateBtn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>Generate Naskah VO & Panduan</span>
+        </button>
+
+        <!-- Progress Status -->
+        <div id="statusBox" class="hidden bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-xs space-y-2">
+          <div class="flex items-center gap-2 text-emerald-400 font-medium">
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            <span id="statusText">Memproses...</span>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="progressBar" class="bg-emerald-500 h-1.5 transition-all duration-300" style="width: 15%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kolom Kanan: Hasil Output -->
+    <section class="lg:col-span-7 space-y-5">
+      
+      <!-- Card 1: Naskah Voice-Over Bersih -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+          <div>
+            <h2 class="text-base font-semibold text-white">Naskah Voice-Over (Siap Voice Generator)</h2>
+            <p class="text-xs text-slate-400">Bersih tanpa simbol teknis agar dibaca natural oleh AI TTS</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="copyVoBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+              Salin Naskah
+            </button>
+            <button id="downloadAllBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-xs font-medium text-emerald-400 border border-emerald-500/30 transition">
+              Unduh .TXT
+            </button>
+          </div>
+        </div>
+        <textarea id="voOutput" rows="12" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-4 text-sm text-slate-200 leading-relaxed focus:outline-none resize-y"></textarea>
+      </div>
+
+      <!-- Card 2: Panduan Penempatan Adegan -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+          <div>
+            <h2 class="text-base font-semibold text-white">Panduan Penempatan Naskah & Timestamp</h2>
+            <p class="text-xs text-slate-400">Sinkronisasi adegan layar dan catatan editing</p>
+          </div>
+          <button id="copyGuideBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+            Salin Panduan
+          </button>
+        </div>
+        <div id="guideOutput" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-4 text-sm text-slate-300 space-y-3 min-h-[180px] max-h-[400px] overflow-y-auto">
+          <p class="text-slate-500 text-xs">Hasil panduan per adegan akan tampil di sini setelah video selesai dianalisis.</p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Modal Pengaturan API -->
+  <div id="apiModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">Pengaturan Gemini API</h3>
+        <button id="closeApiModalBtn" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="apiKeyInput" class="block text-xs font-medium text-slate-300 mb-1">Gemini API Key</label>
+          <input type="password" id="apiKeyInput" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          <p class="text-[11px] text-slate-400 mt-1">API Key tersimpan aman secara lokal di browser Anda.</p>
+        </div>
+
+        <div>
+          <label for="modelSelect" class="block text-xs font-medium text-slate-300 mb-1">Model Gemini</label>
+          <select id="modelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Cepat & Akurat untuk Video)</option>
+  <option value="gemini-2.5-pro">gemini-2.5-pro (Analisis Detail Mendalam)</option>
+</select>
+        </div>
+
+        <div id="apiTestResult" class="hidden text-xs p-2.5 rounded-lg"></div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button id="testApiBtn" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700">
+          Cek Koneksi
+        </button>
+        <button id="saveApiBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">
+          Simpan Pengaturan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State & Storage Keys
+    const STORAGE_KEY = 'bm_vo_gemini_key';
+    const MODEL_KEY = 'bm_vo_gemini_model';
+    let selectedFile = null;
+    let lastGuideText = '';
+
+    // DOM Elements
+    const apiModal = document.getElementById('apiModal');
+    const openApiModalBtn = document.getElementById('openApiModalBtn');
+    const closeApiModalBtn = document.getElementById('closeApiModalBtn');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelSelect = document.getElementById('modelSelect');
+    const saveApiBtn = document.getElementById('saveApiBtn');
+    const testApiBtn = document.getElementById('testApiBtn');
+    const apiTestResult = document.getElementById('apiTestResult');
+    const apiStatusDot = document.getElementById('apiStatusDot');
+
+    const dropZone = document.getElementById('dropZone');
+    const videoInput = document.getElementById('videoInput');
+    const uploadPrompt = document.getElementById('uploadPrompt');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileNameEl = document.getElementById('fileName');
+    const fileMetaEl = document.getElementById('fileMeta');
+    const previewContainer = document.getElementById('previewContainer');
+    const videoPreview = document.getElementById('videoPreview');
+
+    const channelNameInput = document.getElementById('channelName');
+    const toneStyleSelect = document.getElementById('toneStyle');
+    const contextNotesInput = document.getElementById('contextNotes');
+    const generateBtn = document.getElementById('generateBtn');
+
+    const statusBox = document.getElementById('statusBox');
+    const statusText = document.getElementById('statusText');
+    const progressBar = document.getElementById('progressBar');
+
+    const voOutput = document.getElementById('voOutput');
+    const guideOutput = document.getElementById('guideOutput');
+    const copyVoBtn = document.getElementById('copyVoBtn');
+    const copyGuideBtn = document.getElementById('copyGuideBtn');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+
+    // Init API Settings
+   function loadApiSettings() {
+  const savedKey = localStorage.getItem(STORAGE_KEY) || '';
+  let savedModel = localStorage.getItem(MODEL_KEY) || 'gemini-3.5-flash-lite';
+
+  // Migrasi otomatis jika masih tersimpan model lama
+  if (savedModel === 'gemini-2.5-flash') {
+    savedModel = 'gemini-3.5-flash-lite';
+    localStorage.setItem(MODEL_KEY, savedModel);
+  }
+
+  apiKeyInput.value = savedKey;
+  modelSelect.value = savedModel;
+  updateApiDot(Boolean(savedKey));
+}
+
+    function updateApiDot(hasKey) {
+      apiStatusDot.className = hasKey
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-500'
+        : 'w-2.5 h-2.5 rounded-full bg-rose-500';
+    }
+
+    openApiModalBtn.addEventListener('click', () => {
+      apiTestResult.classList.add('hidden');
+      apiModal.classList.remove('hidden');
+      apiModal.classList.add('flex');
+    });
+
+    closeApiModalBtn.addEventListener('click', () => {
+      apiModal.classList.add('hidden');
+      apiModal.classList.remove('flex');
+    });
+
+    saveApiBtn.addEventListener('click', () => {
+      const key = apiKeyInput.value.trim();
+      const model = modelSelect.value;
+      localStorage.setItem(STORAGE_KEY, key);
+      localStorage.setItem(MODEL_KEY, model);
+      updateApiDot(Boolean(key));
+      apiModal.classList.add('hidden');
+      apiModal.classList.remove('flex');
+    });
+
+    testApiBtn.addEventListener('click', async () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        showApiTest('Masukkan API Key terlebih dahulu.', false);
+        return;
+      }
+      testApiBtn.disabled = true;
+      testApiBtn.textContent = 'Mengecek...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (!res.ok) throw new Error('API Key tidak valid atau ditolak.');
+        showApiTest('Koneksi berhasil! API Key aktif.', true);
+      } catch (err) {
+        showApiTest(err.message, false);
+      } finally {
+        testApiBtn.disabled = false;
+        testApiBtn.textContent = 'Cek Koneksi';
+      }
+    });
+
+    function showApiTest(msg, ok) {
+      apiTestResult.textContent = msg;
+      apiTestResult.className = `text-xs p-2.5 rounded-lg ${ok ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-rose-950 text-rose-300 border border-rose-800'}`;
+      apiTestResult.classList.remove('hidden');
+    }
+
+    // File Upload Handling
+    dropZone.addEventListener('click', () => videoInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-emerald-500');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-emerald-500');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-emerald-500');
+      if (e.dataTransfer.files.length) {
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+    videoInput.addEventListener('change', (e) => {
+      if (e.target.files.length) {
+        handleFileSelect(e.target.files[0]);
+      }
+    });
+
+    function handleFileSelect(file) {
+      if (!file.type.startsWith('video/')) {
+        alert('Harap pilih file video yang valid.');
+        return;
+      }
+      selectedFile = file;
+      uploadPrompt.classList.add('hidden');
+      fileInfo.classList.remove('hidden');
+      fileNameEl.textContent = file.name;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      fileMetaEl.textContent = `Ukuran: ${sizeMB} MB • Tipe: ${file.type}`;
+
+      const url = URL.createObjectURL(file);
+      videoPreview.src = url;
+      previewContainer.classList.remove('hidden');
+    }
+
+    // Progress Helper
+    function setStatus(text, percent) {
+      statusBox.classList.remove('hidden');
+      statusText.textContent = text;
+      progressBar.style.width = `${percent}%`;
+    }
+
+    // Upload Video via Gemini File API (Resumable Upload)
+    async function uploadVideoToGemini(file, apiKey) {
+      setStatus('Menginisialisasi unggahan video ke Gemini...', 20);
+      const mimeType = file.type || 'video/mp4';
+
+      // Step 1: Start resumable upload
+      const startRes = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: {
+          'X-Goog-Upload-Protocol': 'resumable',
+          'X-Goog-Upload-Command': 'start',
+          'X-Goog-Upload-Header-Content-Length': file.size.toString(),
+          'X-Goog-Upload-Header-Content-Type': mimeType,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          file: { display_name: file.name }
+        })
+      });
+
+      if (!startRes.ok) {
+        const errData = await startRes.json().catch(() => ({}));
+        throw new Error(errData.error?.message || 'Gagal memulai unggahan file ke Gemini.');
+      }
+
+      const uploadUrl = startRes.headers.get('X-Goog-Upload-URL');
+      if (!uploadUrl) throw new Error('URL unggahan tidak ditemukan dari server.');
+
+      // Step 2: Upload binary bytes
+      setStatus('Mengunggah file video ke server pemrosesan...', 45);
+      const uploadRes = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Length': file.size.toString(),
+          'X-Goog-Upload-Offset': '0',
+          'X-Goog-Upload-Command': 'upload, finalize'
+        },
+        body: file
+      });
+
+      if (!uploadRes.ok) {
+        throw new Error('Gagal mengunggah data video.');
+      }
+
+      const fileData = await uploadRes.json();
+      const fileUri = fileData.file.uri;
+      const fileName = fileData.file.name;
+
+      // Step 3: Poll until file state is ACTIVE
+      setStatus('Menunggu pemrosesan frame video oleh AI...', 65);
+      let state = fileData.file.state;
+      while (state === 'PROCESSING') {
+        await new Promise(r => setTimeout(r, 3000));
+        const checkRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${encodeURIComponent(apiKey)}`);
+        const checkData = await checkRes.json();
+        state = checkData.state;
+        if (state === 'FAILED') {
+          throw new Error('Pemrosesan video gagal di sisi server Gemini.');
+        }
+      }
+
+      return { fileUri, mimeType };
+    }
+
+    // Generate VO & Scene Guide
+    generateBtn.addEventListener('click', async () => {
+      const apiKey = localStorage.getItem(STORAGE_KEY) || '';
+      const model = localStorage.getItem(MODEL_KEY) || 'gemini-3.5-flash-lite';
+
+      if (!apiKey) {
+        openApiModalBtn.click();
+        return;
+      }
+      if (!selectedFile) {
+        alert('Silakan unggah file video terlebih dahulu.');
+        return;
+      }
+
+      generateBtn.disabled = true;
+      voOutput.value = '';
+      guideOutput.innerHTML = '<p class="text-slate-400 text-xs">Sedang menyusun naskah dan memetakan timestamp adegan...</p>';
+
+      try {
+        const { fileUri, mimeType } = await uploadVideoToGemini(selectedFile, apiKey);
+
+        setStatus('Menonton video dan menyusun naskah voice-over...', 85);
+
+        const channel = channelNameInput.value.trim();
+        const tone = toneStyleSelect.options[toneStyleSelect.selectedIndex].text;
+        const notes = contextNotesInput.value.trim();
+
+        const prompt = `Tonton dan analisis seluruh adegan dalam video ini secara detail dari awal sampai akhir.
+Tugas kamu adalah membuatkan dua hal dalam bahasa Indonesia yang natural:
+
+1. Naskah Voice-Over (voiceover_script):
+- Buat narasi utuh yang mengalir dan sinkron dengan urutan adegan di layar.
+- SANGAT PENTING: Tulis teks bersih khusus untuk dibaca mesin Text-to-Speech (AI Voice Generator). Jangan gunakan tanda bintang, pagar, tanda kurung, bullet point, emoji, atau simbol teknis apa pun.
+- Ubah penulisan simbol/domain/angka agar mudah dibaca AI Voice (misalnya tulis "buanamedia dot my dot id" bukan "buanamedia.my.id", tulis "seratus persen" bukan "100%").
+- Pisahkan antar bagian dengan paragraf baru agar jeda napas AI Voice terdengar alami.
+
+2. Panduan Penempatan Adegan (scene_guide):
+- Berikan daftar rincian timestamp akurat (contoh: 00:00 - 00:15) yang menjelaskan adegan apa yang tampil di layar pada detik tersebut, bagian naskah mana yang dibacakan, serta catatan editing jika ada bagian loading/render panjang yang sebaiknya dipercepat.
+
+Informasi tambahan dari pembuat video:
+- Nama Channel: ${channel || 'Tidak disebutkan'}
+- Gaya Bahasa: ${tone}
+- Poin Pembahasan: ${notes || 'Sesuaikan sepenuhnya dengan apa yang terlihat di video'}
+
+Kembalikan respons HANYA dalam format JSON valid dengan struktur berikut:
+{
+  "voiceover_script": "Teks lengkap naskah voice over...",
+  "scene_guide": [
+    {
+      "timestamp": "00:00 - 00:15",
+      "scene_title": "Judul singkat adegan",
+      "description": "Penjelasan adegan di layar, bagian narasi yang masuk, dan tips editing bila perlu."
+    }
+  ]
+}`;
+
+        const genRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { file_data: { mime_type: mimeType, file_uri: fileUri } },
+                { text: prompt }
+              ]
+            }],
+            generationConfig: {
+              response_mime_type: 'application/json',
+              temperature: 0.4
+            }
+          })
+        });
+
+        if (!genRes.ok) {
+          const errJson = await genRes.json().catch(() => ({}));
+          throw new Error(errJson.error?.message || 'Gagal menghasilkan naskah dari Gemini.');
+        }
+
+        const genData = await genRes.json();
+        const rawText = genData.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Respons kosong dari model AI.');
+
+        const parsed = JSON.parse(rawText);
+
+        // Render VO Script
+        voOutput.value = (parsed.voiceover_script || '').trim();
+
+        // Render Scene Guide
+        renderSceneGuide(parsed.scene_guide || []);
+
+        setStatus('Selesai! Naskah voice-over dan panduan adegan siap digunakan.', 100);
+        setTimeout(() => statusBox.classList.add('hidden'), 4000);
+
+      } catch (err) {
+        console.error(err);
+        statusBox.classList.add('hidden');
+        alert('Terjadi kesalahan: ' + err.message);
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+
+    function renderSceneGuide(scenes) {
+      if (!scenes.length) {
+        guideOutput.innerHTML = '<p class="text-slate-400 text-xs">Tidak ada data panduan adegan.</p>';
+        lastGuideText = '';
+        return;
+      }
+
+      guideOutput.innerHTML = '';
+      const plainLines = [];
+
+      scenes.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center gap-2';
+
+        const badge = document.createElement('span');
+        badge.className = 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-xs font-semibold border border-emerald-500/30';
+        badge.textContent = item.timestamp;
+
+        const title = document.createElement('span');
+        title.className = 'text-xs font-semibold text-white';
+        title.textContent = item.scene_title;
+
+        header.appendChild(badge);
+        header.appendChild(title);
+
+        const desc = document.createElement('p');
+        desc.className = 'text-xs text-slate-300 leading-relaxed';
+        desc.textContent = item.description;
+
+        card.appendChild(header);
+        card.appendChild(desc);
+        guideOutput.appendChild(card);
+
+        plainLines.push(`• ${item.timestamp} (${item.scene_title}): ${item.description}`);
+      });
+
+      lastGuideText = plainLines.join('\n\n');
+    }
+
+    // Copy & Download Actions
+    copyVoBtn.addEventListener('click', () => {
+      if (!voOutput.value) return;
+      navigator.clipboard.writeText(voOutput.value);
+      const orig = copyVoBtn.textContent;
+      copyVoBtn.textContent = 'Tersalin!';
+      setTimeout(() => copyVoBtn.textContent = orig, 1500);
+    });
+
+    copyGuideBtn.addEventListener('click', () => {
+      if (!lastGuideText) return;
+      navigator.clipboard.writeText(lastGuideText);
+      const orig = copyGuideBtn.textContent;
+      copyGuideBtn.textContent = 'Tersalin!';
+      setTimeout(() => copyGuideBtn.textContent = orig, 1500);
+    });
+
+    downloadAllBtn.addEventListener('click', () => {
+      if (!voOutput.value) return;
+      const fullContent = `=== NASKAH VOICE-OVER ===\n\n${voOutput.value}\n\n\n=== PANDUAN PENEMPATAN ADEGAN ===\n\n${lastGuideText}`;
+      const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      const baseName = selectedFile ? selectedFile.name.replace(/\.[^/.]+$/, '') : 'video';
+      a.href = URL.createObjectURL(blob);
+      a.download = `${baseName}-voiceover-guide.txt`;
+      a.click();
+    });
+
+    // Boot
+    loadApiSettings();
+
+// =========================================================================
+    // TOMBOL DUKUNGAN (QRIS POPUP + FIREBASE BANNER ON-DEMAND)
+    // =========================================================================
+    let isLoadingQrisScript = false;
+
+    function handleSupportClick() {
+      if (typeof window.openQrisModal === 'function') {
+        window.openQrisModal();
+        return;
+      }
+
+      if (isLoadingQrisScript) return;
+      isLoadingQrisScript = true;
+
+      const btn = document.getElementById('btnDukungan');
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Memuat...</span>';
+        btn.disabled = true;
+      }
+
+      const popupScript = document.createElement('script');
+      popupScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-popup.js?v=300';
+      popupScript.onload = function() {
+        const bannerScript = document.createElement('script');
+        bannerScript.type = 'module';
+        bannerScript.src = 'https://raw.githack.com/buanamedia/qris/main/qris-banner.js?v=' + Date.now();
+        document.body.appendChild(bannerScript);
+
+        isLoadingQrisScript = false;
+        if (btn) {
+          btn.innerHTML = originalHtml;
+          btn.disabled = false;
+        }
+
+        setTimeout(() => {
+          if (typeof window.openQrisModal === 'function') {
+            window.openQrisModal();
+          }
+        }, 200);
+      };
+      popupScript.onerror = function() {
+        isLoadingQrisScript = false;
+        if (btn) {
+          btn.innerHTML = originalHtml;
+          btn.disabled = false;
+        }
+        alert('Gagal memuat jendela dukungan. Periksa koneksi internet Anda.');
+      };
+      document.body.appendChild(popupScript);
+    }
+  </script>
+</body>
+</html>
