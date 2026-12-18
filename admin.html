@@ -364,8 +364,8 @@ Tingkatkan produktivitas konten Anda sekarang 🚀"></textarea>
         titleInput.addEventListener('input', (e) => { currentConfig.menus[index].title = e.target.value; });
 
         const urlInput = document.createElement('input');
-        urlInput.type = 'url';
-        urlInput.placeholder = 'https://link-tujuan.com';
+        urlInput.type = 'text';
+        urlInput.placeholder = 'https://... atau nama-file.html';
         urlInput.value = item.url || '';
         urlInput.addEventListener('input', (e) => { currentConfig.menus[index].url = e.target.value; });
 
